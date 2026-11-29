@@ -83,6 +83,9 @@ function esc(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 const FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+function refTitle(x) { return (state.lang !== 'fa' && x.titleEn) ? x.titleEn : x.title; }
+function refSubtitle(x) { return (state.lang !== 'fa' && x.subtitleEn) ? x.subtitleEn : (x.subtitle || ''); }
+function refDescription(x) { return (state.lang !== 'fa' && x.descriptionEn) ? x.descriptionEn : (x.description || ''); }
 function num(n) {
   const s = String(n == null ? 0 : n);
   return state.lang === 'fa' ? s.replace(/\d/g, d => FA[+d]) : s;
@@ -394,7 +397,7 @@ function academyView() {
   const onlyFav = state.tab.academyFav || false;
   const items = state.refs.filter(x =>
     (!state.category || x.category === state.category) &&
-    (!onlyFav || state.favorites.has(x.title)) && matches(x, q));
+    (!onlyFav || state.favorites.has(x.title)) && matches({ ...x, title: x.title + ' ' + (x.titleEn || ''), subtitle: (x.subtitle || '') + ' ' + (x.subtitleEn || '') }, q));
   return `
     <div class="glass card course-card" data-act="go" data-id="course">
       <div class="course-badge">📘</div>
@@ -418,7 +421,7 @@ function academyView() {
       <div class="list-item" style="--i:${i}" data-act="article" data-id="${esc(x.title)}">
         <div class="avatar">${x.category === 'cmd-commands' ? '›_' : x.category === 'cpl-commands' ? '▤' : x.category === 'keywords' ? '#' : '◈'}</div>
         <div class="col" style="flex:1">
-          <span class="item-title">${esc(x.title)}</span><span class="item-sub">${esc(x.subtitle || '')}</span>
+          <span class="item-title">${esc(refTitle(x))}</span><span class="item-sub">${esc(refSubtitle(x))}</span>
         </div>
         <button class="star ${state.favorites.has(x.title) ? 'on' : ''}" data-act="fav" data-id="${esc(x.title)}">★</button>
       </div>`).join('') : empty(t('مطلبی یافت نشد', 'No guides found'))}`;
@@ -438,7 +441,7 @@ function helpdeskView() {
       ${items.length ? items.map((x, i) => `
         <div class="list-item" style="--i:${i}" data-act="article" data-id="${esc(x.title)}">
           <div class="avatar">◈</div><div class="col" style="flex:1">
-            <span class="item-title">${esc(x.title)}</span><span class="item-sub">${esc(x.subtitle || '')}</span>
+            <span class="item-title">${esc(refTitle(x))}</span><span class="item-sub">${esc(refSubtitle(x))}</span>
           </div><span class="tag">${esc(catLabel(x.category))}</span>
         </div>`).join('') : empty(t('مطلبی یافت نشد', 'No guides found'))}`;
   } else if (tab === 1) {
@@ -448,7 +451,7 @@ function helpdeskView() {
         const sla = slaOf(x);
         return `<div class="list-item" style="--i:${i}" data-act="ticket" data-id="${esc(x.id)}">
           <div class="avatar">◉</div><div class="col" style="flex:1">
-            <span class="item-title">${esc(x.title)}</span>
+            <span class="item-title">${esc(refTitle(x))}</span>
             <span class="item-sub">${esc(x.displayNo || ('T-' + x.ticketNo))} • ${esc(x.site || '')} • ${esc(x.assigneeId || '')}</span>
           </div><span class="tag ${(x.priority || 'p3').toLowerCase()}">${esc(x.priority || 'P3')}</span>
           <span class="${sla.cls}" style="font-size:11px">${sla.label}</span>
@@ -481,8 +484,8 @@ function favoritesView() {
   const favs = state.refs.filter(x => state.favorites.has(x.title));
   return `<div class="glass card"><h2>★ ${t('مقالات برگزیده', 'Favorite guides')}</h2></div>
     ${favs.length ? favs.map((x, i) => `<div class="list-item" style="--i:${i}" data-act="article" data-id="${esc(x.title)}">
-      <div class="avatar">★</div><div class="col" style="flex:1"><span class="item-title">${esc(x.title)}</span>
-      <span class="item-sub">${esc(x.subtitle || '')}</span></div>
+      <div class="avatar">★</div><div class="col" style="flex:1"><span class="item-title">${esc(refTitle(x))}</span>
+      <span class="item-sub">${esc(refSubtitle(x))}</span></div>
       <button class="star on" data-act="fav" data-id="${esc(x.title)}">★</button></div>`).join('') : empty(t('از آکادمی یک مطلب را ستارهدار کنید', 'Star a guide in Academy'))}
     <div class="hr"></div>
     <div class="glass card"><h2>${t('یادداشتهای من', 'My notes')}</h2>
@@ -680,8 +683,8 @@ function searchView() {
     };
     add(t('سرورها', 'Servers'), '▣', state.data.servers || [], x => x.name, x => `${x.ip} • ${x.site}`, 'copy');
     add(t('دفتر تلفن', 'Phonebook'), '☎', state.data.phone || [], x => x.name, x => x.mobile || x.phone, 'call');
-    add(t('آکادمی', 'Academy'), '◈', state.refs, x => x.title, x => x.subtitle, 'article');
-    add(t('دانشنامه', 'Knowledge'), '◈', state.data.cheats || [], x => x.title, x => x.subtitle, 'article');
+    add(t('آکادمی', 'Academy'), '◈', state.refs, refTitle, refSubtitle, 'article');
+    add(t('دانشنامه', 'Knowledge'), '◈', state.data.cheats || [], refTitle, refSubtitle, 'article');
     add(t('موجودی IP', 'IP inventory'), '▦', state.data.ips || [], x => x.ip, x => `${x.site} • ${x.computerName}`, 'copy');
     add(t('Rahkaran'), '▤', state.data.rahkaran || [], x => x.companyName, x => x.ip, 'copy');
     add(t('تیکتها', 'Tickets'), '◉', state.data.tickets || [], x => x.title, x => x.displayNo || ('T-' + x.ticketNo), 'ticket');
@@ -752,14 +755,14 @@ function articleModal() {
         <span class="spacer"></span>
         <button class="star ${state.favorites.has(x.title) ? 'on' : ''}" data-act="fav" data-id="${esc(x.title)}">★</button>
       </div>
-      <h2>${esc(x.title)}</h2>
-      ${x.subtitle ? `<div class="muted">${esc(x.subtitle)}</div>` : ''}
+      <h2>${esc(refTitle(x))}</h2>
+      ${refSubtitle(x) ? `<div class="muted">${esc(refSubtitle(x))}</div>` : ''}
       <div class="hr"></div>
       ${x.command ? `<div class="row"><span class="muted">${t('دستور / مرجع', 'Command / reference')}</span><span class="spacer"></span>
         <button class="chip" data-act="copy" data-id="${esc(x.command)}">⧉ ${t('کپی', 'Copy')}</button></div>
         <div class="cmd" style="margin-top:6px">${esc(x.command)}</div>
         ${/^https?:/.test(x.command) ? `<button class="btn solid" data-act="openlink" data-id="${esc(x.command)}">${t('باز کردن ویدیو / درس', 'Open video / lesson')}</button>` : ''}` : ''}
-      ${x.description ? `<div class="hr"></div><div>${esc(x.description)}</div>` : ''}
+      ${refDescription(x) ? `<div class="hr"></div><div>${esc(refDescription(x))}</div>` : ''}
       ${x.tags ? `<div class="hr"></div><div class="dim"># ${esc(x.tags)}</div>` : ''}
     </div></div>`;
 }
@@ -776,7 +779,7 @@ function ticketModal() {
         <span class="spacer"></span><span class="${sla.cls}">${sla.label}</span></div>
       <h2>${esc(x.title)}</h2>
       <div class="muted">${esc(x.displayNo || ('T-' + x.ticketNo))} • ${esc(x.status || '')} • ${esc(x.site || '')} • ${esc(x.assigneeId || '')}</div>
-      <div class="hr"></div><div>${esc(x.description || '')}</div>
+      <div class="hr"></div><div>${esc(refDescription(x))}</div>
       <div class="hr"></div><h3>${t('پاسخها', 'Comments')} (${num(comments.length)})</h3>
       ${comments.map(c => `<div class="glass card" style="--i:0"><div class="row"><span class="primary">${esc(c.authorId)}</span>
         ${c.isInternal ? `<span class="tag warn">${t('داخلی', 'Internal')}</span>` : ''}<span class="spacer"></span><span class="dim">${ago(c.createdAt)}</span></div>

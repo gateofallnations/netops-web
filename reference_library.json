@@ -1,1322 +1,1817 @@
 [
-  {
-    "category": "cmd-commands",
-    "title": "ipconfig /all — تنظیمات کامل شبکه",
-    "subtitle": "نمایش IP، ماسک، دروازه، DNS، DHCP و MAC",
-    "command": "ipconfig /all",
-    "description": "مرجع اصلی برای بررسی آدرس IP، ماسک subnet، دروازهی پیشفرض، سرورهای DNS، وضعیت DHCP و آدرس فیزیکی کارت شبکه.",
-    "tags": "ipconfig ip network dhcp dns mac adapter"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "ipconfig /release و /renew",
-    "subtitle": "آزادسازی و تمدید اجارهی DHCP",
-    "command": "ipconfig /release\nipconfig /renew",
-    "description": "وقتی آدرس IP اشتباه یا旧的 است، اجارهی DHCP را آزاد و مجدداً درخواست کنید.",
-    "tags": "dhcp ip renew release network"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "ipconfig /flushdns",
-    "subtitle": "پاک کردن کش DNS",
-    "command": "ipconfig /flushdns",
-    "description": "کش نامهای DNS را پاک میکند تا آدرسهای تغییرکرده مجدداً رزولوو شوند.",
-    "tags": "dns cache flush resolve"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "ipconfig /registerdns",
-    "subtitle": "ثبت مجدد نام در DNS",
-    "command": "ipconfig /registerdns",
-    "description": "در محیط دامین، رکورد DNS کاربر را دوباره ثبت میکند.",
-    "tags": "dns domain register active directory"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "ipconfig /displaydns",
-    "subtitle": "نمایش محتویات کش DNS",
-    "command": "ipconfig /displaydns",
-    "description": "رکوردهای کششده را برای عیبیابی رزولوشن نمایش میدهد.",
-    "tags": "dns cache display"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "ping تست اتصال",
-    "subtitle": "ارسال بستهی ICMP و اندازهگیری زمان رفتوبرگشت",
-    "command": "ping -t 8.8.8.8",
-    "description": "سوئیچ -t تا停止 دستی ادامه میدهد؛ برای تست پایداری لینک مناسب است.",
-    "tags": "ping icmp latency connectivity"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "ping با MTU و DF",
-    "subtitle": "کشف حداکثر اندازهی بسته بدون fragmentation",
-    "command": "ping -f -l 1472 8.8.8.8",
-    "description": "اگر خطای Packet needs to be fragmented دیدید، MTU مسیر کمتر از ۱۵۰۰ است (معمولاً VPN/tunnel).",
-    "tags": "mtu fragmentation df vpn ping"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "tracert — مسیر بستهها",
-    "subtitle": "نمایش روترهای میانی",
-    "command": "tracert -d 8.8.8.8",
-    "description": "سوئیچ -d از رزولوشن نام جلوگیری میکند و مسیر سریعتر نشان داده میشود.",
-    "tags": "tracert route hop latency"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "pathping — تحلیل دقیق مسیر",
-    "subtitle": "ترکیب tracert + آمار packet loss",
-    "command": "pathping -n 192.168.50.8",
-    "description": "پس از چند دقیقه درصد ازدسترفتن بسته در هر hop را نشان میدهد؛ برایتشخیص روتر معیوب عالی است.",
-    "tags": "pathping loss hop diagnostics"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "netstat — اتصالات و پورتهای باز",
-    "subtitle": "نمایش اتصالاتactive و PID متناظر",
-    "command": "netstat -ano",
-    "description": "ستون آخر PID است؛ با tasklist /FI \"PID eq 1234\" میشود فرداشناس شد.",
-    "tags": "netstat port pid connection listen"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "netstat فیلتر شده",
-    "subtitle": "جستجوی پورت خاص",
-    "command": "netstat -ano | findstr :3389",
-    "description": "برای پیدا کردن اشغالکنندهی پورت 3389، 443 یا 8080.",
-    "tags": "netstat port findstr rdp"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "arp -a — جدول ARP",
-    "subtitle": "نمایش نگاشت IP به MAC",
-    "command": "arp -a",
-    "description": "برای تشخیص تداخل IP یا کش اشتباه در شبکه محلی.",
-    "tags": "arp mac ip conflict cache"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "arp -d — پاک کردن کش ARP",
-    "subtitle": "حذف ورودیهای کش ARP",
-    "command": "arp -d *",
-    "description": "بعد از تغییر آدرس MAC یا تداخل IP، کش را پاک کنید.",
-    "tags": "arp cache flush conflict"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "nslookup — بررسی DNS",
-    "subtitle": "رزولوشن نام و انواع رکورد",
-    "command": "nslookup google.com\nnslookup -type=mx example.com",
-    "description": "برای تست اینکه مشکل از DNS هست یا اتصال؛ نوع رکورد را با -type تغییر دهید.",
-    "tags": "dns nslookup mx a record resolve"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "whoami — کاربر جاری",
-    "subtitle": "نمایش حساب کاربری و گروهها",
-    "command": "whoami /all",
-    "description": "برای بررسی هویت و عضویت در گروههای محلی/دامین.",
-    "tags": "whoami user group security"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "hostname — نام میزبان",
-    "subtitle": "نمایش نام کامپیوتر",
-    "command": "hostname",
-    "description": "معادل سریع systeminfo برای فقط نام دستگاه.",
-    "tags": "hostname computer name"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "tasklist — لیست پروセスها",
-    "subtitle": "نمایش فرآیندهای در حال اجرا",
-    "command": "tasklist /svc",
-    "description": "همراه با /svc سرویسهای مرتبط با هر پروCESS را هم نشان میدهد.",
-    "tags": "tasklist process service"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "taskkill — پایان پروسه",
-    "subtitle": "بستن اجباری بر اساس PID یا نام",
-    "command": "taskkill /F /PID 1234\ntaskkill /F /IM chrome.exe",
-    "description": "/F یعنی اجباری؛ قبل از آن PID را با netstat یا tasklist پیدا کنید.",
-    "tags": "taskkill process kill pid"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "systeminfo — اطلاعات سیستم",
-    "subtitle": "گزارش کامل سختافزار و وینDOWS",
-    "command": "systeminfo",
-    "description": "شامل نام سیستم، OS، RAM، کارتهای شبکه و تاریخ نصب آپدیتها.",
-    "tags": "systeminfo os hardware inventory"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "sfc /scannow — تعمیر فایلهای سیستم",
-    "subtitle": "اسکن و تعمیر فایلهای محافظتشدیه ویندوز",
-    "command": "sfc /scannow",
-    "description": "در صورت خرابی فایلهای سیستم اجرا شود؛ اگر结果为 couldn't repair، DISM /Online /Cleanup-Image /RestoreHealth را امتحان کنید.",
-    "tags": "sfc dism repair system files"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "chkdsk — بررسی دیسک",
-    "subtitle": "یافتن و تعمیر خطاهای فایل سیستم",
-    "command": "chkdsk C: /f /r",
-    "description": "/f تعمیر میکند، /r سکتورهای بد را بازیابی میکند؛ در ریستارت بعدی اجرا میشود.",
-    "tags": "chkdsk disk error filesystem repair"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "shutdown — خاموش/ریستارت",
-    "subtitle": "کنترل خاموشی محلی یاremote",
-    "command": "shutdown /r /t 0\nshutdown /s /m \\\\SRV01 /t 60 /c \"Maintenance\"",
-    "description": "برای ریستارت سرور از راه دور از /m استفاده شود.",
-    "tags": "shutdown restart remote maintenance"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "net user — حسابهای کاربری",
-    "subtitle": "مدیریت کاربران محلی",
-    "command": "net user\nnet user kourosh * /add",
-    "description": "لیست کاربران، ایجاد کاربر و ست کردن رمز (با * رمز بهصورت پنهان خواسته میشود).",
-    "tags": "net user account local user"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "net localgroup — گروهها",
-    "subtitle": "اضافه کردن کاربر به گروه",
-    "command": "net localgroup administrators kourosh /add",
-    "description": "برای دادن دسترسی ادمین محلی.",
-    "tags": "net group administrators permissions"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "net share — پوشههای بهاشتراکگذاشته",
-    "subtitle": "مدیریت Shareها",
-    "command": "net share\nnet share ShareName /delete",
-    "description": "نمایش اشتراکها و حذف یک اشتراک به نام مشخص.",
-    "tags": "net share smb folder delete"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "net use — اتصال به share",
-    "subtitle": "نقشهکردن درایو شبکهای",
-    "command": "net use Z: \\\\SERVER\\Share /user:DOMAIN\\user",
-    "description": "برای دسترسی به پوشهی مشترک با اعتبارنامه.",
-    "tags": "net use mapping smb drive"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "net start / net stop",
-    "subtitle": "مدیریت سرویسها",
-    "command": "net start\nnet stop Spooler",
-    "description": "لیست سرویسهای در حال اجرا و_stop/start سرویس.",
-    "tags": "net service start stop spooler"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "sc — کنترل سرویس",
-    "subtitle": "پیکربندی سرویسها",
-    "command": "sc query\nsc config Spooler start= auto",
-    "description": "ابزار پیشرفتهتر از net برای نوع startup و وضعیت سرویس.",
-    "tags": "sc service config startup"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "gpupdate /force",
-    "subtitle": "اعمال سیاستهای گروه",
-    "command": "gpupdate /force",
-    "description": "پس از تغییر GPO در دامین، سیاستها را فوراً روی کلاینت اعمال میکند.",
-    "tags": "gpo gpupdate domain policy"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "gpresult — نتیجهی سیاستها",
-    "subtitle": "گزارش GPOهای اعمالشده",
-    "command": "gpresult /h C:\\gp.html",
-    "description": "گزارش HTML از سیاستهای اعمالشده روی کاربر و کامپیوتر.",
-    "tags": "gpresult gpo report policy"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "robocopy — کپی قدرتمند",
-    "subtitle": "همگامسازی پوشهها",
-    "command": "robocopy C:\\Source D:\\Backup /MIR /R:2 /W:5",
-    "description": "/MIR آینه میکند (حذف فایلهای اضافی در مقصد)؛ مراقب باشید.",
-    "tags": "robocopy backup mirror copy"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "xcopy",
-    "subtitle": "کپی پوشه قدیمی",
-    "command": "xcopy C:\\Data D:\\Data /E /I /H",
-    "description": "جایگزین قدیمی robocopy؛ /E شامل پوشههای خالی.",
-    "tags": "xcopy copy folder"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "dir /s /b",
-    "subtitle": "لیست فایلها بهصورت مسیر کامل",
-    "command": "dir C:\\Logs\\*.log /s /b",
-    "description": "/s زیرپوشهها، /b فقط مسیرها (بدون سربرگ).",
-    "tags": "dir list files recursive"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "findstr — جستجو در متن",
-    "subtitle": "جستجوی رشتهای در فایلها",
-    "command": "findstr /i /n \"error\" C:\\Logs\\*.log",
-    "description": "/i غیرحساس به حروف، /n شماره خط.",
-    "tags": "findstr grep search text log"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "tree /f",
-    "subtitle": "نمایش درختی پوشهها",
-    "command": "tree C:\\Project /f",
-    "description": "/f فایلها را هم داخل درخت نشان میدهد.",
-    "tags": "tree folder structure"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "attrib",
-    "subtitle": "نمایش/تغییر ویژگی فایل",
-    "command": "attrib -h -r -s C:\\autorun.inf",
-    "description": "برای نمایش فایلهای مخفی سیستمی.",
-    "tags": "attrib hidden readonly system"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "icacls — مجوزها",
-    "subtitle": "مدیریت ACL فایلها",
-    "command": "icacls C:\\Data /grant Users:(RX)",
-    "description": "جایگزین cacls برای تنظیم مجوز NTFS.",
-    "tags": "icacls permissions acl ntfs"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "takeown — مالکیت فایل",
-    "subtitle": "گرفتن مالکیت",
-    "command": "takeown /F C:\\Data /R",
-    "description": "وقتی دسترسی به فایل به دلیل مالکیتTrad Buying نیست.",
-    "tags": "takeown ownership permission"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "mklink — لینک نمادین",
-    "subtitle": "ایجاد junction و symlink",
-    "command": "mklink /D C:\\Link D:\\RealFolder",
-    "description": "/D لینک دایرکتوری؛ بدون آن لینک فایل است.",
-    "tags": "mklink symlink junction"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "subst — درایو مجازی",
-    "subtitle": "نقشهکردن پوشه به حرف درایو",
-    "command": "subst Z: C:\\Users\\kourosh\\Desktop",
-    "description": "برای دستگیری سریع به پوشهی طولانی.",
-    "tags": "subst drive shortcut"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "route — جدول مسیریابی",
-    "subtitle": "نمایش و اضافه کردن مسیر",
-    "command": "route print\nroute add 10.10.0.0 mask 255.255.0.0 192.168.1.1 -p",
-    "description": "-p مسیر را دائمی میکند.",
-    "tags": "route table gateway static"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "netsh winsock reset",
-    "subtitle": "ریست پشتهnetwork",
-    "command": "netsh winsock reset",
-    "description": "پس از اجرا حتماً ریستارت کنید؛ برای خطای No Internet Access.",
-    "tags": "winsock reset network internet"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "netsh advfirewall",
-    "subtitle": "قواعد فایروال ویندوز",
-    "command": "netsh advfirewall firewall add rule name=\"Allow8080\" dir=in action=allow protocol=TCP localport=8080",
-    "description": "باز کردن پورت در فایروال ویندوز از خط فرمان.",
-    "tags": "firewall port rule netsh"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "powercfg /energy",
-    "subtitle": "گزارش مصرف انرژی",
-    "command": "powercfg /energy",
-    "description": "گزارش HTML از مشکلات مصرف و بیداریهای غیرمنتظره.",
-    "tags": "powercfg energy battery report"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "powercfg /systemsleepdiagnostics",
-    "subtitle": "تشخیص خواب سیستم",
-    "command": "powercfg /systemsleepdiagnostics",
-    "description": "مشخص میکند کدام فرآیند مانع خواب یا سبب بیداری شده است.",
-    "tags": "powercfg sleep wake diagnostics"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "driverquery",
-    "subtitle": "لیست درایورها",
-    "command": "driverquery /v /fo csv",
-    "description": "برای بررسی نسخهی درایورها و تاریخ آنها.",
-    "tags": "driver version driverquery"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "query user — نشستها",
-    "subtitle": "کاربران واردشده به سرور",
-    "command": "query user",
-    "description": "برای دیدن نشستهای RDP active و شناسهی آنها.",
-    "tags": "query user rdp session logoff"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "reg query / reg add",
-    "subtitle": "دستکاری رجیستری",
-    "command": "reg query HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\nreg add HKCU\\Software\\MyApp /v Test /t REG_SZ /d Value",
-    "description": "مرجع سریع برای خواندن و نوشتن کلیدها.",
-    "tags": "registry reg query add windows"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "certutil -hashfile",
-    "subtitle": "محاسبه هش فایل",
-    "command": "certutil -hashfile C:\\setup.exe SHA256",
-    "description": "برای تأیید صحت فایل دانلودشده.",
-    "tags": "hash sha256 certutil integrity"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "curl -I",
-    "subtitle": "دریافت هدرهای HTTP",
-    "command": "curl -I https://example.com",
-    "description": "بدون دانلود بدنه، کد وضعیت و هدرها را نشان میدهد.",
-    "tags": "curl http header status web"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "cmdkey /list",
-    "subtitle": "اعتبارنامههای ذخیرهشده",
-    "command": "cmdkey /list",
-    "description": "نمایش یا حذف credentialهای ذخیرهشده ویندوز.",
-    "tags": "cmdkey credentials saved password"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "net accounts",
-    "subtitle": "سیاست رمز عبور",
-    "command": "net accounts",
-    "description": "حداقل طول رمز، قفل شدن حساب و مدت قفل را نشان میدهد.",
-    "tags": "password policy lockout accounts"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "diskpart",
-    "subtitle": "مدیریت دیسکها",
-    "command": "diskpart\nlist disk\nlist volume",
-    "description": "ابزار خط فرمانی برای پارتیشنبندی؛ با احتیاط استفاده شود.",
-    "tags": "diskpart disk partition volume"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "bcdedit — بوت",
-    "subtitle": "تنظیمات بوت ویندوز",
-    "command": "bcdedit /enum all",
-    "description": "برای بررسی ورودیهای بوت؛ تغییرات اشتباه سیستم را بوتناپذیر میکند.",
-    "tags": "bcdedit boot startup recovery"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "bootrec — تعمیر بوت",
-    "subtitle": "ابزار ریکاوری بوت",
-    "command": "bootrec /fixmbr\nbootrec /fixboot\nbootrec /rebuildbcd",
-    "description": "از محیط ریکاوری ویندوز اجرا میشود.",
-    "tags": "bootrec recovery fixboot mbr"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "setx — متغیر محیطی",
-    "subtitle": "تنظیم متغیر دائمی",
-    "command": "setx JAVA_HOME \"C:\\Program Files\\Java\\jdk\"",
-    "description": "برخلاف set، مقدار دائمی میشود.",
-    "tags": "setx environment variable path"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "fc — مقایسه فایل",
-    "subtitle": "مقایسه دو فایل",
-    "command": "fc file1.txt file2.txt",
-    "description": "تفاوتهای دو فایل متنی را نشان میدهد.",
-    "tags": "fc compare diff text"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "cleanmgr — پاکسازی دیسک",
-    "subtitle": "آزادکردن فضای دیسک",
-    "command": "cleanmgr /sageset:1\ncleanmgr /sagerun:1",
-    "description": "پاککردن فایلهای موقت و Recycle Bin.",
-    "tags": "cleanmgr disk cleanup temp"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "taskschd.msc — زمانبندی وظایف",
-    "subtitle": "Task Scheduler",
-    "command": "taskschd.msc",
-    "description": "اجرای اسکریپت در زمانبندی؛ معادل GUI schtasks.",
-    "tags": "task scheduler schtasks cron"
-  },
-  {
-    "category": "cmd-commands",
-    "title": "schtasks",
-    "subtitle": "زمانبندی از خط فرمان",
-    "command": "schtasks /create /tn Backup /tr \"C:\\backup.bat\" /sc daily /st 02:00",
-    "description": "ایجاد تسکdaily بدون باز کردن GUI.",
-    "tags": "schtasks task schedule daily"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "ncpa.cpl — اتصالات شبکه",
-    "subtitle": "کارتهای شبکه و اتصالات",
-    "command": "ncpa.cpl",
-    "description": "مدیریت کارتnetwork، ویPIN، bridge و تغییر IP. قابلاجرا فقط در ویندوز.",
-    "tags": "cpl network adapter nic ip"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "appwiz.cpl — uninstallprogramها",
-    "subtitle": "برنامهها و ویژگیها",
-    "command": "appwiz.cpl",
-    "description": "فهرست نرمافزارهای نصبشده و حaktiv کردن ویژگیهای ویندوز.",
-    "tags": "cpl uninstall programs features"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "devmgmt.msc — Device Manager",
-    "subtitle": "مدیریت دستگاهها و درایورها",
-    "command": "devmgmt.msc",
-    "description": "بررسی خطاهای=device، بهروزرسانی یا uninstall درایور.",
-    "tags": "mmc device driver error"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "services.msc — سرویسها",
-    "subtitle": "مدیریت سرویسهای ویندوز",
-    "command": "services.msc",
-    "description": "start/stop و نوع Startup سرویسها مانند Print Spooler و DHCP Client.",
-    "tags": "mmc service startup"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "compmgmt.msc — مدیریت کامپیوتر",
-    "subtitle": "ترکیب ابزارهای مدیریتی",
-    "command": "compmgmt.msc",
-    "description": "شامل Event Viewer، Device Manager، Disk Management، Services و Shared Folders.",
-    "tags": "mmc computer management"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "diskmgmt.msc — مدیریت دیسک",
-    "subtitle": "پارتیشنها و حجمها",
-    "command": "diskmgmt.msc",
-    "description": "تغییر حرف درایو، فرمت، گسترش پارتیشن و inicialize دیسک.",
-    "tags": "mmc disk partition volume"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "eventvwr.msc — مشاهده وقایع",
-    "subtitle": "لاگهای سیستم وprogram",
-    "command": "eventvwr.msc",
-    "description": "مرجع اصلی عیبیابی: Application، System، Security و Setup logs.",
-    "tags": "event log error warning diagnostic"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "gpedit.msc — سیاست گروه محلی",
-    "subtitle": "ویرایش GPO محلی",
-    "command": "gpedit.msc",
-    "description": "تنظیم سیاستهای امنیتی و سیستمی (در نسخه Home موجود نیست).",
-    "tags": "gpo group policy local"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "secpol.msc — امنیت محلی",
-    "subtitle": "سیاستهای امنیتی",
-    "command": "secpol.msc",
-    "description": "قواعد حسابها، رمزها، ممیزی و IPsec.",
-    "tags": "security policy audit password"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "lusrmgr.msc — کاربران محلی",
-    "subtitle": "مدیریت کاربران و گروهها",
-    "command": "lusrmgr.msc",
-    "description": "ایجاد کاربر و عضویت در گروههای محلی.",
-    "tags": "local users groups administrator"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "dcomcnfg — سرویسهایComponent",
-    "subtitle": "تنظیمات DCOM",
-    "command": "dcomcnfg",
-    "description": "مجوزها و پیکربندی DCOM برای نرمافزارهای قدیمی.",
-    "tags": "dcom component permissions"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "sysdm.cpl — خصوصیات سیستم",
-    "subtitle": "نام کامپیوتر، دامین و سختافزار",
-    "command": "sysdm.cpl",
-    "description": "تبهای Computer Name، Hardware، Advanced، System Protection.",
-    "tags": "cpl system properties domain"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "firewall.cpl — فایروال ویندوز",
-    "subtitle": "تنظیمات فایروال ساده",
-    "command": "firewall.cpl",
-    "description": "فعال/غیرفعال و اجازه دادن به برنامهها.",
-    "tags": "firewall cpl allow app"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "wf.msc — فایروال پیشرفته",
-    "subtitle": "قواعد ورودی و خروجی",
-    "command": "wf.msc",
-    "description": "ایجاد قاعده برای پورت، پروتکل و ناحیهnetwork.",
-    "tags": "firewall advanced rule inbound outbound"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control /name Microsoft.NetworkAndSharingCenter",
-    "subtitle": "مرکز شبکه و اشتراکگذاری",
-    "command": "control /name Microsoft.NetworkAndSharingCenter",
-    "description": "نمایش نقشهnetwork، وضعیت اتصال و تنظیمات اشتراکگذاری.",
-    "tags": "network center sharing cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control /name Microsoft.WindowsFirewall",
-    "subtitle": "فایروال ویندوز (مسیر کنترلپنل)",
-    "command": "control /name Microsoft.WindowsFirewall",
-    "description": "معادل GUI باز کردن فایروال از Control Panel.",
-    "tags": "firewall controlpanel cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control /name Microsoft.UserAccounts",
-    "subtitle": "حسابهای کاربری",
-    "command": "control /name Microsoft.UserAccounts",
-    "description": "مدیریت حسابها و کنترل حساب کاربری (UAC).",
-    "tags": "user accounts uac cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "intl.cpl — تنظیمات منطقه",
-    "subtitle": "زبان، تاریخ و واحدها",
-    "command": "intl.cpl",
-    "description": "تغییر قالب تاریخ/زمان و فرمت اعداد.",
-    "tags": "region language locale cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "timedate.cpl — تاریخ و زمان",
-    "subtitle": "تنظیم ساعت و همگامسازی",
-    "command": "timedate.cpl",
-    "description": "تنظیم منطقهی زمانی و سرویس Windows Time.",
-    "tags": "time date timezone ntp cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "powercfg.cpl — گزینههای برق",
-    "subtitle": "plan برق و خواب",
-    "command": "powercfg.cpl",
-    "description": "انتخاب High performance یا Power saver و زمان خاموشی صفحه.",
-    "tags": "power plan sleep cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "inetcpl.cpl — گزینههای اینترنت",
-    "subtitle": "تنظیمات Internet Explorer/Proxy",
-    "command": "inetcpl.cpl",
-    "description": "پروکسی، امنیت و سابقه؛ جایگزین تنظیماتproxy در مرورگرها.",
-    "tags": "proxy internet options cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "main.cpl — ماوس",
-    "subtitle": "تنظیمات ماوس",
-    "command": "main.cpl",
-    "description": "سرعت نشانگر، دکمهها و wheel.",
-    "tags": "mouse cpl pointer"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "mmsys.cpl — صداها",
-    "subtitle": "دستگاههای صوتی",
-    "command": "mmsys.cpl",
-    "description": "انتخاب ورودی/خروجی صدا و صداهای سیستم.",
-    "tags": "sound audio device cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "sndvol.exe — میکسر صدا",
-    "subtitle": "کنترل حجم برنامهها",
-    "command": "sndvol.exe",
-    "description": "تنظیم جداگانهی صدای هرprogram.",
-    "tags": "volume mixer audio"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control folders — گزینههای فایل اکسپلورر",
-    "subtitle": "نمایش فایلهای مخفی و پسوندها",
-    "command": "control folders",
-    "description": "فعال کردن نمایش فایلهای مخفی و postfix نام فایل.",
-    "tags": "explorer hidden extension folder options"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control admintools — ابزارهای مدیریتی",
-    "subtitle": "پوشه Administrative Tools",
-    "command": "control admintools",
-    "description": "دسترسی سریع به mmcها و ابزارهای سروری.",
-    "tags": "admin tools control panel"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control schedtasks — Task Scheduler",
-    "subtitle": "زمانبندی وظایف",
-    "command": "control schedtasks",
-    "description": "معادل taskschd.msc از طریق Control Panel.",
-    "tags": "task scheduler cpl schedule"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control userpasswords2",
-    "subtitle": "حسابها با کنترل پیشرفته",
-    "command": "control userpasswords2",
-    "description": "اینترفیس قدیمیتر برای کاربران و لاگین خودکار.",
-    "tags": "user accounts autologon cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "netplwiz — کاربران شبکه",
-    "subtitle": "مدیریت کاربران و لاگین",
-    "command": "netplwiz",
-    "description": "غیرفعال کردن نیاز به رمز در ورود به ویندوز.",
-    "tags": "netplwiz autologin user"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "certmgr.msc — گواهینامهها",
-    "subtitle": "مدیریت certificateها",
-    "command": "certmgr.msc",
-    "description": "ریشههای مورد اعتماد، گواهینامههای شخصی و CRL.",
-    "tags": "certificate trust ssl cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "perfmon.msc — مانیتور عملکرد",
-    "subtitle": "شاخصهایperformance",
-    "command": "perfmon.msc",
-    "description": "نمایش زنده CPU، RAM، دیسک و شبکه.",
-    "tags": "performance monitor counter"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "resmon — مانیتور منابع",
-    "subtitle": "نمایش منابع به تفکیکprogram",
-    "command": "resmon",
-    "description": "برای تشخیصprogramی که دیسک یاnetwork را اشغال کرده.",
-    "tags": "resource monitor performance"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "taskmgr — Task Manager",
-    "subtitle": "پروسهها و عملکرد",
-    "command": "taskmgr",
-    "description": "پایان پروسه، Startup apps و جزئیات عملکرد.",
-    "tags": "task manager process cpu memory"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "regedit — ویرایشگر رجیستری",
-    "subtitle": "ویرایش رجیستری",
-    "command": "regedit",
-    "description": "فقط در صورت اطمینان؛ قبل از تغییر Export بگیرید.",
-    "tags": "registry editor regedit backup"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "msinfo32 — اطلاعات سیستم",
-    "subtitle": "گزارش کامل سختافزار/نرمافزار",
-    "command": "msinfo32",
-    "description": "خروجی قابل ذخیرهی NFO/HTML از تنظیمات سیستم.",
-    "tags": "system information inventory msinfo"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "dxdiag — ابزار DirectX",
-    "subtitle": "اطلاعات گرافیک و صدا",
-    "command": "dxdiag",
-    "description": "برای عیبیابی مشکلات نمایش و game.",
-    "tags": "directx graphics display diagnostic"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "cleanmgr — پاکسازی دیسک",
-    "subtitle": "حذف فایلهای موقت",
-    "command": "cleanmgr",
-    "description": "ابزار GUI پاکسازی دیسک.",
-    "tags": "disk cleanup temp cpl"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "dfrgui — بهینهسازی درایو",
-    "subtitle": "Defragment و TRIM",
-    "command": "dfrgui",
-    "description": "برای HDD defrag و برای SSD بهینهسازی.",
-    "tags": "defrag optimize ssd disk"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "printmanagement.msc — چاپگرها",
-    "subtitle": "مدیریت چاپگرها و صفها",
-    "command": "printmanagement.msc",
-    "description": "نصب درایور، صف چاپ و پرینتسرور.",
-    "tags": "printer print server queue"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "odbcad32 — منابع داده ODBC",
-    "subtitle": "تنظیم DSN",
-    "command": "odbcad32",
-    "description": "برای اتصالprogramها به دیتابیس از طریق ODBC.",
-    "tags": "odbc dsn database connection"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control /name Microsoft.ProgramsAndFeatures",
-    "subtitle": "برنامهها و ویژگیها",
-    "command": "control /name Microsoft.ProgramsAndFeatures",
-    "description": "همان appwiz.cpl از طریق Control Panel.",
-    "tags": "cpl uninstall program"
-  },
-  {
-    "category": "cpl-commands",
-    "title": "control /name Microsoft.RegionalAndLanguageOptions",
-    "subtitle": "زبان و منطقه",
-    "command": "control /name Microsoft.RegionalAndLanguageOptions",
-    "description": "معادل intl.cpl.",
-    "tags": "cpl region language"
-  },
-  {
-    "category": "keywords",
-    "title": "IP Address",
-    "subtitle": "آدرس منطقی هر دستگاه درnetwork",
-    "command": "IPv4 / IPv6 — 192.168.1.10",
-    "description": "آدرس ۳۲بیتی (IPv4) یا ۱۲۸بیتی (IPv6) که مسیریابی را ممکن میسازد.",
-    "tags": "ip address网络 آدرس آیپی"
-  },
-  {
-    "category": "keywords",
-    "title": "Subnet Mask",
-    "subtitle": "مشخصکنندهی قسمتnetwork و host",
-    "command": "255.255.255.0 = /24",
-    "description": "با AND کردن IP و ماسک، آدرسnetwork بهدست میآید.",
-    "tags": "subnet mask cidr network"
-  },
-  {
-    "category": "keywords",
-    "title": "CIDR",
-    "subtitle": "روش کوتاهنویسی ماسک",
-    "command": "/24 /25 /30",
-    "description": "عدد بعد از slash تعداد بیتهایnetwork است.",
-    "tags": "cidr prefix subnet"
-  },
-  {
-    "category": "keywords",
-    "title": "Default Gateway",
-    "subtitle": "دروازهی پیشفرض به خارج ازnetwork",
-    "command": "192.168.1.1",
-    "description": "وقتی مقصد outside subnet باشد، بسته به این روتر فرستاده میشود.",
-    "tags": "gateway router default"
-  },
-  {
-    "category": "keywords",
-    "title": "DNS",
-    "subtitle": "سامانهی نامدامنه",
-    "command": "example.com → 93.184.216.34",
-    "description": "نامها را به IP ترجمه میکند؛ بدونมัน مرورگرها کار نمیکنند.",
-    "tags": "dns domain name resolve"
-  },
-  {
-    "category": "keywords",
-    "title": "DHCP",
-    "subtitle": "تخصیص خودکار IP",
-    "command": "lease / renew / release",
-    "description": "آدرس، ماسک، gateway و DNS را بهصورت خودکار میدهد.",
-    "tags": "dhcp lease ip automatic"
-  },
-  {
-    "category": "keywords",
-    "title": "NAT",
-    "subtitle": "ترجمه آدرس شبکه",
-    "command": "private → public IP",
-    "description": "چند دستگاه خصوصی را پشت یک IP عمومی قرار میدهد.",
-    "tags": "nat translation router private public"
-  },
-  {
-    "category": "keywords",
-    "title": "VLAN",
-    "subtitle": "شبکه محلی مجازی",
-    "command": "VLAN 10 = Sales, VLAN 20 = IT",
-    "description": "تقسیک logical سوئیچ بدون کابلکشی جداگانه.",
-    "tags": "vlan switch trunk dot1q"
-  },
-  {
-    "category": "keywords",
-    "title": "Trunk",
-    "subtitle": "پورت حامل چند VLAN",
-    "command": "switchport mode trunk",
-    "description": "برای اتصال سوئیچها و حمل تگ 802.1Q.",
-    "tags": "trunk dot1q switch"
-  },
-  {
-    "category": "keywords",
-    "title": "STP",
-    "subtitle": "پروتکل درخت پوشا",
-    "command": "802.1D / RSTP 802.1w",
-    "description": "جلوگیری از حلقهی لایه ۲ با مسدودکردن پورت اضافی.",
-    "tags": "stp loop spanning tree"
-  },
-  {
-    "category": "keywords",
-    "title": "OSPF",
-    "subtitle": "پروتکل مسیریابی داخلی",
-    "command": "Area 0 / LSA / neighbor",
-    "description": "IGP مبتنی بر لینکstate برای شبکههای داخلی بزرگ.",
-    "tags": "ospf igp routing area"
-  },
-  {
-    "category": "keywords",
-    "title": "BGP",
-    "subtitle": "پروتکل مسیریابیbetween خودمختار",
-    "command": "AS 15169 / peer",
-    "description": "پروتکل اصلی اینترنت و ارتباط میان ISPها.",
-    "tags": "bgp as autonomous internet routing"
-  },
-  {
-    "category": "keywords",
-    "title": "MTU",
-    "subtitle": "حداکثر واحد انتقال",
-    "command": "1500 bytes (Ethernet)",
-    "description": "بزرگتر از MTU موجب fragmentation یا drop میشود.",
-    "tags": "mtu mss fragmentation jumbo"
-  },
-  {
-    "category": "keywords",
-    "title": "MSS",
-    "subtitle": "حداکثر سایز segment TCP",
-    "command": "MTU - 40 = 1460",
-    "description": "در TCP handshake مذاکره میشود.",
-    "tags": "mss tcp mtu handshake"
-  },
-  {
-    "category": "keywords",
-    "title": "ARP",
-    "subtitle": "پروتکل تفکیک آدرس",
-    "command": "IP → MAC",
-    "description": "آدرس IP را به آدرس فیزیکی کارتnetwork تبدیل میکند.",
-    "tags": "arp mac cache resolution"
-  },
-  {
-    "category": "keywords",
-    "title": "MAC Address",
-    "subtitle": "آدرس فیزیکی کارتnetwork",
-    "command": "00:1A:2B:3C:4D:5E",
-    "description": "در لایه ۲ برای تحویل frame داخل LAN استفاده میشود.",
-    "tags": "mac address nic layer2"
-  },
-  {
-    "category": "keywords",
-    "title": "Latency",
-    "subtitle": "تأخیر",
-    "command": "ping = 12 ms",
-    "description": "زمان رفتوبازگشت بسته؛ بالا بودن آن تجربهیbad VoIP را ایجاد میکند.",
-    "tags": "latency ping delay jitter"
-  },
-  {
-    "category": "keywords",
-    "title": "Jitter",
-    "subtitle": "تغییرات تأخیر",
-    "command": "VoIP jitter < 30 ms",
-    "description": "نوسان latency؛ برای صدا و ویدیو مهمتر از latency مطلق است.",
-    "tags": "jitter voip quality"
-  },
-  {
-    "category": "keywords",
-    "title": "Packet Loss",
-    "subtitle": "ازدسترفتن بسته",
-    "command": "2% loss",
-    "description": "علت معمول: congestion، کابل معیوب یا روتر overloaded.",
-    "tags": "packet loss pathping quality"
-  },
-  {
-    "category": "keywords",
-    "title": "Bandwidth",
-    "subtitle": "پهنای باند",
-    "command": "1 Gbps",
-    "description": "حداکثر نرخ transfer؛ با throughput متفاوت است.",
-    "tags": "bandwidth throughput speed"
-  },
-  {
-    "category": "keywords",
-    "title": "Duplex",
-    "subtitle": "حالت ارسال همزمان",
-    "command": "full / half duplex",
-    "description": "عدم تطابق duplex/switches یکی از علتهای عملکردbad شبکه است.",
-    "tags": "duplex collision switch"
-  },
-  {
-    "category": "keywords",
-    "title": "CRC",
-    "subtitle": "بررسی خطای frame",
-    "command": "CRC error counter",
-    "description": "خطای CRC معمولاً به کابل یا پورت معیوب اشاره دارد.",
-    "tags": "crc error layer2 cable"
-  },
-  {
-    "category": "keywords",
-    "title": "PoE",
-    "subtitle": "تغذیه از طریق کابلnetwork",
-    "command": "802.3af / at / bt",
-    "description": "تلفن IP و دوربین را با همان کابل RJ45 تغذیه میکند.",
-    "tags": "poe power over ethernet camera"
-  },
-  {
-    "category": "keywords",
-    "title": "ACL",
-    "subtitle": "لیست کنترل دسترسی",
-    "command": "permit ip 10.0.0.0/8 any",
-    "description": "قواعد اجازه/منع روی روتر یا فایروال.",
-    "tags": "acl access list firewall rule"
-  },
-  {
-    "category": "keywords",
-    "title": "VPN",
-    "subtitle": "شبکه خصوصی مجازی",
-    "command": "IPsec / SSL / WireGuard",
-    "description": "ارتباطرمزگذاریشده رویnetwork عمومی.",
-    "tags": "vpn tunnel ipsec ssl remote"
-  },
-  {
-    "category": "keywords",
-    "title": "TCP",
-    "subtitle": "پروتکل انتقال مطمئن",
-    "command": "SYN → SYN-ACK → ACK",
-    "description": "اتصالگرا، با تضمین تحویل و کنترل جریان.",
-    "tags": "tcp handshake port protocol"
-  },
-  {
-    "category": "keywords",
-    "title": "UDP",
-    "subtitle": "پروتکل سریع بدون اتصال",
-    "command": "DNS / VoIP / DHCP",
-    "description": "بدون تضمین تحویل؛ برای ترافیک realtime مناسب است.",
-    "tags": "udp protocol dns voip"
-  },
-  {
-    "category": "keywords",
-    "title": "Port",
-    "subtitle": "درگاه منطقیprogram",
-    "command": "80 HTTP, 443 HTTPS, 3389 RDP",
-    "description": "یک IP میتواند thousands از اتصالات را با پورتهای مختلف manage کند.",
-    "tags": "port tcp udp service"
-  },
-  {
-    "category": "keywords",
-    "title": "Socket",
-    "subtitle": "ترکیب IP + Port",
-    "command": "192.168.1.10:443",
-    "description": "یک انتهای اتصالnetwork را مشخص میکند.",
-    "tags": "socket ip port connection"
-  },
-  {
-    "category": "keywords",
-    "title": "TTL",
-    "subtitle": "طول عمر بسته",
-    "command": "ttl=64 / ttl=128",
-    "description": "در هر hop یک واحد کم میشود؛ صفر شدن یعنی بسته دور میزند.",
-    "tags": "ttl hop traceroute"
-  },
-  {
-    "category": "keywords",
-    "title": "QoS",
-    "subtitle": "کیفیت خدمات",
-    "command": "DSCP EF / AF41",
-    "description": "اولویتبندی ترافیک (مثلاً صدا قبل از دانلود).",
-    "tags": "qos dscp priority traffic"
-  },
-  {
-    "category": "keywords",
-    "title": "SNMP",
-    "subtitle": "پروتکل مدیریت سادهnetwork",
-    "command": "OID / community / trap",
-    "description": "برای مانیتورینگ روترها، سوئیچها و سرورها.",
-    "tags": "snmp oid monitoring trap"
-  },
-  {
-    "category": "keywords",
-    "title": "Syslog",
-    "subtitle": "لاگ متمرکز",
-    "command": "severity 0..7",
-    "description": "دستگاهها لاگهای خود را به سرور مرکزی میفرستند.",
-    "tags": "syslog log severity monitoring"
-  },
-  {
-    "category": "keywords",
-    "title": "NTP",
-    "subtitle": "همگامسازی زمان",
-    "command": "pool.ntp.org",
-    "description": "زمان نادرست باعث شکست احرازهویت و لاگهای ناهماهنگ میشود.",
-    "tags": "ntp time sync kerberos"
-  },
-  {
-    "category": "keywords",
-    "title": "LDAP",
-    "subtitle": "پروتکل دایرکتوری",
-    "command": "dc=example,dc=com",
-    "description": "برای جستجو در Active Directory و کاربرانorganization.",
-    "tags": "ldap active directory directory"
-  },
-  {
-    "category": "keywords",
-    "title": "RADIUS",
-    "subtitle": "احرازهویت متمرکز",
-    "command": "AAA / 1812",
-    "description": "برای WiFi enterprise و VPN.",
-    "tags": "radius aaa authentication wifi"
-  },
-  {
-    "category": "keywords",
-    "title": "Kerberos",
-    "subtitle": "احرازهویت دامین",
-    "command": "TGT / ticket / KDC",
-    "description": " سیستم تکتکمحور ویندوز دامین؛ وابسته به زمان دقیق (NTP).",
-    "tags": "kerberos ticket domain authentication"
-  },
-  {
-    "category": "keywords",
-    "title": "SLA",
-    "subtitle": "توافق سطح خدمات",
-    "command": "P1 = 15m response",
-    "description": "مهلت تعهدشده برای پاسخ و حل مشکل.",
-    "tags": "sla response resolution priority"
-  },
-  {
-    "category": "keywords",
-    "title": "MTTR",
-    "subtitle": "میانگین زمان تعمیر",
-    "command": "resolved_at - created_at",
-    "description": "یکی از مهمترین KPIهای هلپدسک.",
-    "tags": "mttr kpi helpdesk report"
-  },
-  {
-    "category": "keywords",
-    "title": "NOC",
-    "subtitle": "مرکز عملیاتnetwork",
-    "command": "24/7 monitoring",
-    "description": "تیمی که وضعیتnetwork را بهصورت مداوم پایش میکند.",
-    "tags": "noc operations monitoring team"
-  },
-  {
-    "category": "keywords",
-    "title": "SIEM",
-    "subtitle": "مدیریت وقایع امنیتی",
-    "command": "Splunk / Wazuh / QRadar",
-    "description": "جمعآوری و تحلیل لاگها برای تشخیص حوادث امنیتی.",
-    "tags": "siem log security incident"
-  },
-  {
-    "category": "keywords",
-    "title": "IDS / IPS",
-    "subtitle": "تشخیص/پیشگیری نفوذ",
-    "command": "signature / anomaly",
-    "description": "IDS هشدار میدهد، IPS ترافیک مخرب را مسدود میکند.",
-    "tags": "ids ips intrusion detection"
-  },
-  {
-    "category": "keywords",
-    "title": "WAF",
-    "subtitle": "فایروالprogram وب",
-    "command": "OWASP Top 10",
-    "description": "حملاتی مانند SQLi و XSS را در لایه HTTP مسدود میکند.",
-    "tags": "waf web owasp http"
-  },
-  {
-    "category": "keywords",
-    "title": "DMZ",
-    "subtitle": "منطقه میانیnetwork",
-    "command": "public servers",
-    "description": "قرار دادن سرورهای عمومی جدا ازnetwork داخلی.",
-    "tags": "dmz firewall network security"
-  },
-  {
-    "category": "keywords",
-    "title": "Hashing",
-    "subtitle": "انگشتنگاشت ثباتطول",
-    "command": "SHA-256 / bcrypt",
-    "description": "یکطرفه است؛ برای رمزها و بررسی صحت فایل.",
-    "tags": "hash sha256 password integrity"
-  },
-  {
-    "category": "keywords",
-    "title": "Encryption",
-    "subtitle": "رمزگذاری برگشتپذیر",
-    "command": "AES / RSA",
-    "description": "با کلید درست قابل رمزگشایی است.",
-    "tags": "encryption aes rsa confidential"
-  },
-  {
-    "category": "keywords",
-    "title": "Encoding",
-    "subtitle": "تبدیل قالب نمایش",
-    "command": "Base64 / UTF-8",
-    "description": "رمزگذاری نیست؛ فقط شکل نمایش数据 را عوض میکند.",
-    "tags": "encoding base64 utf8"
-  },
-  {
-    "category": "keywords",
-    "title": "RAID",
-    "subtitle": "آرایه دیسکها",
-    "command": "RAID 0/1/5/6/10",
-    "description": "ترکیب سرعت و/یا تحمل خطا.",
-    "tags": "raid disk storage redundancy"
-  },
-  {
-    "category": "keywords",
-    "title": "Port Forwarding",
-    "subtitle": "هدایت پورت",
-    "command": "WAN 3389 → LAN 192.168.1.5",
-    "description": "دسترسی به سرویس داخلی از بیرون؛ ریسک امنیتی دارد.",
-    "tags": "port forward nat firewall rdp"
-  },
-  {
-    "category": "keywords",
-    "title": "Broadcast",
-    "subtitle": "ارسال همگانی",
-    "command": "255.255.255.255",
-    "description": "بسته به تمام دستگاههایnetwork محلی ارسال میشود.",
-    "tags": "broadcast multicast unicast"
-  },
-  {
-    "category": "keywords",
-    "title": "Subnetting",
-    "subtitle": "تقسیم شبکه",
-    "command": "/24 → 4× /26",
-    "description": "کاهش broadcast domain و بهینهسازی آدرسها.",
-    "tags": "subnetting cidr network design"
-  },
-  {
-    "category": "quick-reference",
-    "title": "چیتشیت سابنتینگ سریع",
-    "subtitle": "مرجع محاسبهی سریع CIDR و هاستها",
-    "command": "/24 = 255.255.255.0 → 254 hosts\n/25 = 255.255.255.128 → 126 hosts\n/26 = 255.255.255.192 → 62 hosts\n/27 = 255.255.255.224 → 30 hosts\n/28 = 255.255.255.240 → 14 hosts\n/30 = 255.255.255.252 → 2 hosts",
-    "description": "تعداد هاستهای قابلاستفاده همیشه ۲^هیت_هاست منهای ۲ است (شبکه و broadcast).",
-    "tags": "subnet cidr cheat sheet hosts"
-  },
-  {
-    "category": "quick-reference",
-    "title": "پورتهای پرکاربرد",
-    "subtitle": "مرجع سریع شماره پورتها",
-    "command": "20/21 FTP · 22 SSH · 23 Telnet\n25 SMTP · 53 DNS · 67/68 DHCP\n80 HTTP · 110 POP3 · 123 NTP\n143 IMAP · 389 LDAP · 443 HTTPS\n445 SMB · 3389 RDP · 5900 VNC\n1433 MSSQL · 3306 MySQL · 5432 PostgreSQL",
-    "description": "هنگام باز کردن قاعده فایروال، حتماً پروتکل TCP یا UDP را هم مشخص کنید.",
-    "tags": "ports tcp udp firewall cheat sheet"
-  },
-  {
-    "category": "quick-reference",
-    "title": "کدهای وضعیت HTTP",
-    "subtitle": "پاسخهای سرور وب",
-    "command": "200 OK · 201 Created · 204 No Content\n301 Moved · 302 Found · 304 Not Modified\n400 Bad Request · 401 Unauthorized · 403 Forbidden\n404 Not Found · 405 Method Not Allowed\n408 Timeout · 429 Too Many Requests\n500 Server Error · 502 Bad Gateway · 503 Unavailable · 504 Gateway Timeout",
-    "description": "برای عیبیابی سامانهها و APIها.",
-    "tags": "http status codes api web cheat sheet"
-  },
-  {
-    "category": "quick-reference",
-    "title": "ریست کاملnetwork ویندوز",
-    "subtitle": "دستورات استاندارد رفع خطای No Internet",
-    "command": "ipconfig /release\nipconfig /renew\nipconfig /flushdns\nnetsh winsock reset\nnetsh int ip reset\nnetsh advfirewall reset",
-    "description": "پس از اجرا حتماً کامپیوتر را ریستارت کنید.",
-    "tags": "windows network reset winsock firewall cheat sheet"
-  },
-  {
-    "category": "quick-reference",
-    "title": "عیبیابی گامبهگامnetwork",
-    "subtitle": "رویهی پیشنهادی هلپدسک",
-    "command": "1. ipconfig /all        → آدرس و DNS\n2. ping 127.0.0.1        → پشته TCP/IP\n3. ping gateway         → لینک محلی\n4. ping 8.8.8.8          →connectivity خارجی\n5. nslookup example.com  → DNS\n6. tracert -d 8.8.8.8    → مسیر\n7. netstat -ano          → پورت/پروسه",
-    "description": "همیشه از نزدیکترین لایه به دورترین تست کنید.",
-    "tags": "troubleshooting workflow ping nslookup cheat sheet"
-  },
-  {
-    "category": "quick-reference",
-    "title": "دستورات MikroTik پایه",
-    "subtitle": "مرجع RouterOS",
-    "command": "/ip address print\n/ip route print\n/ip firewall filter print\n/ip firewall nat print\n/ip neighbor print\n/log print follow\n/system resource print\n/interface print detail",
-    "description": "دستورها از طریق WinBox یا SSH اجرا میشوند؛ روی موبایل فقط مرجعاند.",
-    "tags": "mikrotik routeros cheat sheet router"
-  },
-  {
-    "category": "quick-reference",
-    "title": "دستورات FortiGate پایه",
-    "subtitle": "مرجع FortiOS CLI",
-    "command": "get system status\nget system interface physical\nshow firewall policy\nshow firewall address\nshow router static\ndiagnose network ping <src> <dst>\ndiagnose sys top\nexecute log read",
-    "description": "برای مشاهدهی سریع وضعیت policy و اتصال.",
-    "tags": "fortigate fortiOS firewall cheat sheet"
-  },
-  {
-    "category": "quick-reference",
-    "title": "مدیریت سرویسهای ویندوز",
-    "subtitle": "مرجع سرویسها",
-    "command": "services.msc\net start\nnet stop Spooler\nsc query\nsc config Spooler start= auto\ntasklist /svc\ntaskkill /F /IM spoolsv.exe",
-    "description": "Print Spooler یکی از پرتکرارترین سرویسهای مشکلدار است.",
-    "tags": "windows services spooler sc cheat sheet"
-  },
-  {
-    "category": "quick-reference",
-    "title": "Active Directory پرکاربرد",
-    "subtitle": "مرجع دامین",
-    "command": "dsa.msc\ngpupdate /force\ngpresult /h C:\\gp.html\nnet user /domain\nnet group /domain\nwhoami /groups\nnltest /dsgetdc:domain.local",
-    "description": "برای عیبیابی عضویت دامین و GP.",
-    "tags": "active directory domain gpo user cheat sheet"
-  },
-  {
-    "category": "quick-reference",
-    "title": "SQL پرکاربرد",
-    "subtitle": "مرجع کوئریهای اساسی",
-    "command": "SELECT * FROM users WHERE id = 1;\nUPDATE users SET name = 'Ali' WHERE id = 1;\nINSERT INTO users (name) VALUES ('Ali');\nDELETE FROM users WHERE id = 1;\nSELECT COUNT(*) FROM tickets;\nGROUP BY status ORDER BY 1 DESC;",
-    "description": "همیشه قبل از UPDATE/DELETE یک SELECT با همان WHERE بگیرید.",
-    "tags": "sql select update delete cheat sheet database"
-  },
-  {
-    "category": "quick-reference",
-    "title": "مسیریابی و route سریع",
-    "subtitle": "مرجع روترها",
-    "command": "show ip interface brief\nshow ip route\nshow running-config\nshow arp\nshow cdp neighbors\nshow logging\nping <ip> source <interface>\ntraceroute <ip>",
-    "description": " Spanning-tree و STP را همیشه با show spanning-tree بررسی کنید.",
-    "tags": "cisco ios router cheat sheet route"
-  },
-  {
-    "category": "quick-reference",
-    "title": "امنیتnetwork چکلیست",
-    "subtitle": "موارد سریع بررسی امنیت",
-    "command": "✓ فایروال فقط پورتهای لازم باز\n✓ RDP به بیرون باز نباشد\n✓ رمزهای پیشفرض تغییر کردهاند\n✓ آپدیتهای امنیتی نصباند\n✓ لاگها به سرور مرکزی میروند\n✓ حساب ادمین پیشفرض غیرفعال است",
-    "description": "چکلیست سریع قبل از تحویل سرور یا سامانهnew.",
-    "tags": "security checklist firewall rdp hardening cheat sheet"
-  }
+ {
+  "category": "cmd-commands",
+  "title": "ipconfig /all — تنظیمات کامل شبکه",
+  "subtitle": "نمایش IP، ماسک، دروازه، DNS، DHCP و MAC",
+  "command": "ipconfig /all",
+  "description": "مرجع اصلی برای بررسی آدرس IP، ماسک زیرشبکه، دروازه‌ی پیش‌فرض، سرورهای DNS، وضعیت DHCP و آدرس فیزیکی کارت شبکه.",
+  "tags": "ipconfig ip network dhcp dns mac adapter",
+  "titleEn": "ipconfig /all — Full network configuration",
+  "subtitleEn": "Shows IP, mask, gateway, DNS, DHCP and MAC",
+  "descriptionEn": "The primary reference for checking the IP address, subnet mask, default gateway, DNS servers, DHCP state and the physical address of the adapter."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "ipconfig /release و /renew",
+  "subtitle": "آزادسازی و تمدید اجاره‌ی DHCP",
+  "command": "ipconfig /release\nipconfig /renew",
+  "description": "وقتی آدرس IP اشتباه یا قدیمی است، اجاره‌ی DHCP را آزاد و دوباره درخواست کنید.",
+  "tags": "dhcp ip renew release network",
+  "titleEn": "ipconfig /release and /renew",
+  "subtitleEn": "Release and renew the DHCP lease",
+  "descriptionEn": "Use it when the IP address is wrong or stale: release the DHCP lease and request a fresh one."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "ipconfig /flushdns",
+  "subtitle": "پاک کردن کش DNS",
+  "command": "ipconfig /flushdns",
+  "description": "کش نام‌های DNS را پاک می‌کند تا آدرس‌های تغییرکرده دوباره resolve شوند.",
+  "tags": "dns cache flush resolve",
+  "titleEn": "ipconfig /flushdns",
+  "subtitleEn": "Clear the DNS cache",
+  "descriptionEn": "Clears the DNS name cache so changed addresses are resolved again."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "ipconfig /registerdns",
+  "subtitle": "ثبت مجدد نام در DNS",
+  "command": "ipconfig /registerdns",
+  "description": "در محیط دامین، رکورد DNS کاربر را دوباره ثبت می‌کند.",
+  "tags": "dns domain register active directory",
+  "titleEn": "ipconfig /registerdns",
+  "subtitleEn": "Re-register the name in DNS",
+  "descriptionEn": "In a domain environment it re-registers the computer's DNS record."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "ipconfig /displaydns",
+  "subtitle": "نمایش محتویات کش DNS",
+  "command": "ipconfig /displaydns",
+  "description": "رکوردهای کش‌شده را برای عیب‌یابی رزولوشن نمایش می‌دهد.",
+  "tags": "dns cache display",
+  "titleEn": "ipconfig /displaydns",
+  "subtitleEn": "Show the DNS cache contents",
+  "descriptionEn": "Displays cached records to help troubleshoot name resolution."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "ping — تست اتصال",
+  "subtitle": "ارسال بسته‌ی ICMP و اندازه‌گیری زمان رفت‌وبرگشت",
+  "command": "ping -t 8.8.8.8",
+  "description": "سوئیچ t- تا توقف دستی ادامه می‌دهد؛ برای تست پایداری لینک مناسب است.",
+  "tags": "ping icmp latency connectivity",
+  "titleEn": "ping — connectivity test",
+  "subtitleEn": "Sends ICMP echo and measures round-trip time",
+  "descriptionEn": "The -t switch keeps going until you stop it, which makes it good for testing link stability."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "ping با MTU و DF",
+  "subtitle": "کشف حداکثر اندازه‌ی بسته بدون fragmentation",
+  "command": "ping -f -l 1472 8.8.8.8",
+  "description": "اگر خطای Packet needs to be fragmented دیدید، MTU مسیر کمتر از ۱۵۰۰ است (معمولاً VPN یا تونل).",
+  "tags": "mtu fragmentation df vpn ping",
+  "titleEn": "ping with MTU and DF",
+  "subtitleEn": "Discover the largest packet size without fragmentation",
+  "descriptionEn": "If you see \"Packet needs to be fragmented\", the path MTU is below 1500, usually because of a VPN or tunnel."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "tracert — مسیر بسته‌ها",
+  "subtitle": "نمایش روترهای میانی",
+  "command": "tracert -d 8.8.8.8",
+  "description": "سوئیچ d- از رزولوشن نام جلوگیری می‌کند و مسیر سریع‌تر نمایش داده می‌شود.",
+  "tags": "tracert route hop latency",
+  "titleEn": "tracert — packet path",
+  "subtitleEn": "Lists the intermediate routers",
+  "descriptionEn": "The -d switch skips name resolution so the path appears faster."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "pathping — تحلیل دقیق مسیر",
+  "subtitle": "ترکیب tracert و آمار packet loss",
+  "command": "pathping -n 192.168.50.8",
+  "description": "پس از چند دقیقه درصد ازدست‌رفتن بسته در هر hop را نشان می‌دهد؛ برای تشخیص روتر معیوب عالی است.",
+  "tags": "pathping loss hop diagnostics",
+  "titleEn": "pathping — detailed path analysis",
+  "subtitleEn": "Combines tracert with packet-loss statistics",
+  "descriptionEn": "After a few minutes it reports loss percentage per hop, which is excellent for spotting a faulty router."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "netstat — اتصالات و پورت‌های باز",
+  "subtitle": "نمایش اتصالات فعال و PID متناظر",
+  "command": "netstat -ano",
+  "description": "ستون آخر PID است؛ با tasklist /FI \"PID eq 1234\" می‌توانید برنامه‌ی صاحب آن را پیدا کنید.",
+  "tags": "netstat port pid connection listen",
+  "titleEn": "netstat — connections and open ports",
+  "subtitleEn": "Lists active connections with their PID",
+  "descriptionEn": "The last column is the PID; use tasklist /FI \"PID eq 1234\" to identify the owning program."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "netstat فیلتر شده",
+  "subtitle": "جستجوی پورت خاص",
+  "command": "netstat -ano | findstr :3389",
+  "description": "برای پیدا کردن برنامه‌ای که پورت 3389، 443 یا 8080 را اشغال کرده است.",
+  "tags": "netstat port findstr rdp",
+  "titleEn": "netstat with filters",
+  "subtitleEn": "Search for a specific port",
+  "descriptionEn": "Use it to find the process holding port 3389, 443 or 8080."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "arp -a — جدول ARP",
+  "subtitle": "نمایش نگاشت IP به MAC",
+  "command": "arp -a",
+  "description": "برای تشخیص تداخل IP یا کش اشتباه در شبکه‌ی محلی.",
+  "tags": "arp mac ip conflict cache",
+  "titleEn": "arp -a — ARP table",
+  "subtitleEn": "Shows the IP to MAC mapping",
+  "descriptionEn": "Useful for detecting an IP conflict or a bad cache entry on the local network."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "arp -d — پاک کردن کش ARP",
+  "subtitle": "حذف ورودی‌های کش ARP",
+  "command": "arp -d *",
+  "description": "بعد از تغییر آدرس MAC یا تداخل IP، کش را پاک کنید.",
+  "tags": "arp cache flush conflict",
+  "titleEn": "arp -d — clear the ARP cache",
+  "subtitleEn": "Deletes ARP cache entries",
+  "descriptionEn": "Clear the cache after a MAC change or an IP conflict."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "nslookup — بررسی DNS",
+  "subtitle": "رزولوشن نام و انواع رکورد",
+  "command": "nslookup google.com\nnslookup -type=mx example.com",
+  "description": "برای تشخیص اینکه مشکل از DNS است یا از اتصال؛ نوع رکورد را با type- تغییر دهید.",
+  "tags": "dns nslookup mx a record resolve",
+  "titleEn": "nslookup — DNS check",
+  "subtitleEn": "Name resolution and record types",
+  "descriptionEn": "Use it to tell a DNS problem from a connectivity problem; change the record type with -type."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "whoami — کاربر جاری",
+  "subtitle": "نمایش حساب کاربری و گروه‌ها",
+  "command": "whoami /all",
+  "description": "برای بررسی هویت و عضویت در گروه‌های محلی یا دامین.",
+  "tags": "whoami user group security",
+  "titleEn": "whoami — current user",
+  "subtitleEn": "Shows the account and its groups",
+  "descriptionEn": "Useful for checking identity and membership in local or domain groups."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "hostname — نام میزبان",
+  "subtitle": "نمایش نام کامپیوتر",
+  "command": "hostname",
+  "description": "معادل سریع systeminfo وقتی فقط نام دستگاه لازم است.",
+  "tags": "hostname computer name",
+  "titleEn": "hostname — host name",
+  "subtitleEn": "Prints the computer name",
+  "descriptionEn": "A quick alternative to systeminfo when you only need the device name."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "tasklist — لیست پروسه‌ها",
+  "subtitle": "نمایش فرآیندهای در حال اجرا",
+  "command": "tasklist /svc",
+  "description": "همراه با svc/ سرویس‌های مرتبط با هر پروسه را هم نشان می‌دهد.",
+  "tags": "tasklist process service",
+  "titleEn": "tasklist — process list",
+  "subtitleEn": "Lists running processes",
+  "descriptionEn": "With /svc it also shows the services hosted by each process."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "taskkill — پایان پروسه",
+  "subtitle": "بستن اجباری بر اساس PID یا نام",
+  "command": "taskkill /F /PID 1234\ntaskkill /F /IM chrome.exe",
+  "description": "F/ یعنی اجباری؛ قبل از آن PID را با netstat یا tasklist پیدا کنید.",
+  "tags": "taskkill process kill pid",
+  "titleEn": "taskkill — end a process",
+  "subtitleEn": "Force-close by PID or name",
+  "descriptionEn": "/F forces termination; find the PID first with netstat or tasklist."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "systeminfo — اطلاعات سیستم",
+  "subtitle": "گزارش کامل سخت‌افزار و ویندوز",
+  "command": "systeminfo",
+  "description": "شامل نام سیستم، نسخه‌ی ویندوز، حافظه، کارت‌های شبکه و تاریخ نصب آپدیت‌ها.",
+  "tags": "systeminfo os hardware inventory",
+  "titleEn": "systeminfo — system information",
+  "subtitleEn": "Full hardware and Windows report",
+  "descriptionEn": "Includes the computer name, OS version, memory, network adapters and update install dates."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "sfc /scannow — تعمیر فایل‌های سیستم",
+  "subtitle": "اسکن و تعمیر فایل‌های محافظت‌شده‌ی ویندوز",
+  "command": "sfc /scannow",
+  "description": "در صورت خرابی فایل‌های سیستم اجرا شود؛ اگر پیام couldn't repair داد، DISM /Online /Cleanup-Image /RestoreHealth را امتحان کنید.",
+  "tags": "sfc dism repair system files",
+  "titleEn": "sfc /scannow — repair system files",
+  "subtitleEn": "Scans and repairs protected Windows files",
+  "descriptionEn": "Run it when system files are damaged; if it reports it could not repair, try DISM /Online /Cleanup-Image /RestoreHealth."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "chkdsk — بررسی دیسک",
+  "subtitle": "یافتن و تعمیر خطاهای فایل‌سیستم",
+  "command": "chkdsk C: /f /r",
+  "description": "f/ تعمیر می‌کند و r/ سکتورهای بد را بازیابی می‌کند؛ در ریستارت بعدی اجرا می‌شود.",
+  "tags": "chkdsk disk error filesystem repair",
+  "titleEn": "chkdsk — disk check",
+  "subtitleEn": "Finds and repairs file system errors",
+  "descriptionEn": "/f fixes errors and /r recovers bad sectors; it runs at the next restart."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "shutdown — خاموش/ریستارت",
+  "subtitle": "کنترل خاموشی محلی یا از راه دور",
+  "command": "shutdown /r /t 0\nshutdown /s /m \\\\SRV01 /t 60 /c \"Maintenance\"",
+  "description": "برای ریستارت سرور از راه دور از m/ استفاده شود.",
+  "tags": "shutdown restart remote maintenance",
+  "titleEn": "shutdown — power off or restart",
+  "subtitleEn": "Local or remote shutdown control",
+  "descriptionEn": "Use /m to restart a remote server."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "net user — حساب‌های کاربری",
+  "subtitle": "مدیریت کاربران محلی",
+  "command": "net user\nnet user kourosh * /add",
+  "description": "لیست کاربران، ساخت کاربر و تنظیم رمز (با * رمز به‌صورت پنهان پرسیده می‌شود).",
+  "tags": "net user account local user",
+  "titleEn": "net user — user accounts",
+  "subtitleEn": "Manage local users",
+  "descriptionEn": "Lists users, creates an account and sets a password (with * the password is prompted hidden)."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "net localgroup — گروه‌ها",
+  "subtitle": "اضافه کردن کاربر به گروه",
+  "command": "net localgroup administrators kourosh /add",
+  "description": "برای دادن دسترسی ادمین محلی.",
+  "tags": "net group administrators permissions",
+  "titleEn": "net localgroup — groups",
+  "subtitleEn": "Add a user to a group",
+  "descriptionEn": "Use it to grant local administrator rights."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "net share — پوشه‌های به‌اشتراک‌گذاشته",
+  "subtitle": "مدیریت اشتراک‌ها",
+  "command": "net share\nnet share ShareName /delete",
+  "description": "نمایش اشتراک‌ها و حذف یک اشتراک با نام مشخص.",
+  "tags": "net share smb folder delete",
+  "titleEn": "net share — shared folders",
+  "subtitleEn": "Manage shares",
+  "descriptionEn": "Lists shares and deletes a share by name."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "net use — اتصال به share",
+  "subtitle": "نقشه‌کردن درایو شبکه‌ای",
+  "command": "net use Z: \\\\SERVER\\Share /user:DOMAIN\\user",
+  "description": "برای دسترسی به پوشه‌ی مشترک با اعتبارنامه.",
+  "tags": "net use mapping smb drive",
+  "titleEn": "net use — connect to a share",
+  "subtitleEn": "Map a network drive",
+  "descriptionEn": "Use it to reach a shared folder with credentials."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "net start / net stop",
+  "subtitle": "مدیریت سرویس‌ها",
+  "command": "net start\nnet stop Spooler",
+  "description": "لیست سرویس‌های در حال اجرا و توقف یا شروع یک سرویس.",
+  "tags": "net service start stop spooler",
+  "titleEn": "net start / net stop",
+  "subtitleEn": "Manage services",
+  "descriptionEn": "Lists running services and stops or starts one service."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "sc — کنترل سرویس",
+  "subtitle": "پیکربندی سرویس‌ها",
+  "command": "sc query\nsc config Spooler start= auto",
+  "description": "ابزار پیشرفته‌تر از net برای نوع Startup و وضعیت سرویس.",
+  "tags": "sc service config startup",
+  "titleEn": "sc — service control",
+  "subtitleEn": "Configure services",
+  "descriptionEn": "A more capable tool than net for startup type and service state."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "gpupdate /force",
+  "subtitle": "اعمال سیاست‌های گروه",
+  "command": "gpupdate /force",
+  "description": "پس از تغییر GPO در دامین، سیاست‌ها را فوراً روی کلاینت اعمال می‌کند.",
+  "tags": "gpo gpupdate domain policy",
+  "titleEn": "gpupdate /force",
+  "subtitleEn": "Apply Group Policy",
+  "descriptionEn": "After a GPO change in the domain it applies the policies on the client immediately."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "gpresult — نتیجه‌ی سیاست‌ها",
+  "subtitle": "گزارش GPOهای اعمال‌شده",
+  "command": "gpresult /h C:\\gp.html",
+  "description": "گزارش HTML از سیاست‌های اعمال‌شده روی کاربر و کامپیوتر.",
+  "tags": "gpresult gpo report policy",
+  "titleEn": "gpresult — policy results",
+  "subtitleEn": "Report of applied GPOs",
+  "descriptionEn": "Produces an HTML report of the policies applied to the user and the computer."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "robocopy — کپی قدرتمند",
+  "subtitle": "همگام‌سازی پوشه‌ها",
+  "command": "robocopy C:\\Source D:\\Backup /MIR /R:2 /W:5",
+  "description": "MIR/ آینه می‌کند و فایل‌های اضافی مقصد را حذف می‌کند؛ مراقب باشید.",
+  "tags": "robocopy backup mirror copy",
+  "titleEn": "robocopy — powerful copy",
+  "subtitleEn": "Synchronise folders",
+  "descriptionEn": "/MIR mirrors the source and deletes extra files at the destination, so use it carefully."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "xcopy",
+  "subtitle": "کپی پوشه‌ی قدیمی",
+  "command": "xcopy C:\\Data D:\\Data /E /I /H",
+  "description": "جایگزین قدیمی robocopy؛ E/ شامل پوشه‌های خالی است.",
+  "tags": "xcopy copy folder",
+  "titleEn": "xcopy",
+  "subtitleEn": "Legacy folder copy",
+  "descriptionEn": "The older alternative to robocopy; /E includes empty folders."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "dir /s /b",
+  "subtitle": "لیست فایل‌ها به‌صورت مسیر کامل",
+  "command": "dir C:\\Logs\\*.log /s /b",
+  "description": "s/ زیرپوشه‌ها و b/ فقط مسیرها را بدون سربرگ نشان می‌دهد.",
+  "tags": "dir list files recursive",
+  "titleEn": "dir /s /b",
+  "subtitleEn": "List files as full paths",
+  "descriptionEn": "/s includes subfolders and /b prints bare paths without headers."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "findstr — جستجو در متن",
+  "subtitle": "جستجوی رشته‌ای در فایل‌ها",
+  "command": "findstr /i /n \"error\" C:\\Logs\\*.log",
+  "description": "i/ غیرحساس به حروف و n/ شماره خط را نشان می‌دهد.",
+  "tags": "findstr grep search text log",
+  "titleEn": "findstr — text search",
+  "subtitleEn": "Search for a string inside files",
+  "descriptionEn": "/i ignores case and /n prints line numbers."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "tree /f",
+  "subtitle": "نمایش درختی پوشه‌ها",
+  "command": "tree C:\\Project /f",
+  "description": "f/ فایل‌ها را هم داخل درخت نشان می‌دهد.",
+  "tags": "tree folder structure",
+  "titleEn": "tree /f",
+  "subtitleEn": "Folder tree view",
+  "descriptionEn": "/f includes files in the tree."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "attrib",
+  "subtitle": "نمایش و تغییر ویژگی فایل",
+  "command": "attrib -h -r -s C:\\autorun.inf",
+  "description": "برای نمایش فایل‌های مخفی سیستمی.",
+  "tags": "attrib hidden readonly system",
+  "titleEn": "attrib",
+  "subtitleEn": "Show or change file attributes",
+  "descriptionEn": "Useful for revealing hidden system files."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "icacls — مجوزها",
+  "subtitle": "مدیریت ACL فایل‌ها",
+  "command": "icacls C:\\Data /grant Users:(RX)",
+  "description": "جایگزین cacls برای تنظیم مجوز NTFS.",
+  "tags": "icacls permissions acl ntfs",
+  "titleEn": "icacls — permissions",
+  "subtitleEn": "Manage file ACLs",
+  "descriptionEn": "The replacement for cacls when setting NTFS permissions."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "takeown — مالکیت فایل",
+  "subtitle": "گرفتن مالکیت فایل",
+  "command": "takeown /F C:\\Data /R",
+  "description": "وقتی دسترسی به فایل به دلیل مالکیت نیست، مالکیت را به کاربر جاری می‌دهد.",
+  "tags": "takeown ownership permission",
+  "titleEn": "takeown — file ownership",
+  "subtitleEn": "Take ownership of a file",
+  "descriptionEn": "When access is denied because of ownership, it assigns ownership to the current user."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "mklink — لینک نمادین",
+  "subtitle": "ایجاد junction و symlink",
+  "command": "mklink /D C:\\Link D:\\RealFolder",
+  "description": "D/ لینک دایرکتوری می‌سازد؛ بدون آن لینک فایل است.",
+  "tags": "mklink symlink junction",
+  "titleEn": "mklink — symbolic link",
+  "subtitleEn": "Create junctions and symlinks",
+  "descriptionEn": "/D creates a directory link; without it the link points to a file."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "subst — درایو مجازی",
+  "subtitle": "نقشه‌کردن پوشه به حرف درایو",
+  "command": "subst Z: C:\\Users\\kourosh\\Desktop",
+  "description": "برای دسترسی سریع به پوشه‌ای با مسیر طولانی.",
+  "tags": "subst drive shortcut",
+  "titleEn": "subst — virtual drive",
+  "subtitleEn": "Map a folder to a drive letter",
+  "descriptionEn": "Gives quick access to a folder with a very long path."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "route — جدول مسیریابی",
+  "subtitle": "نمایش و اضافه کردن مسیر",
+  "command": "route print\nroute add 10.10.0.0 mask 255.255.0.0 192.168.1.1 -p",
+  "description": "p- مسیر را دائمی می‌کند.",
+  "tags": "route table gateway static",
+  "titleEn": "route — routing table",
+  "subtitleEn": "Show and add routes",
+  "descriptionEn": "-p makes the route persistent."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "netsh winsock reset",
+  "subtitle": "ریست پشته‌ی شبکه",
+  "command": "netsh winsock reset",
+  "description": "پس از اجرا حتماً ریستارت کنید؛ برای خطای No Internet Access.",
+  "tags": "winsock reset network internet",
+  "titleEn": "netsh winsock reset",
+  "subtitleEn": "Reset the network stack",
+  "descriptionEn": "Restart afterwards; it fixes the No Internet Access error."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "netsh advfirewall",
+  "subtitle": "قواعد فایروال ویندوز",
+  "command": "netsh advfirewall firewall add rule name=\"Allow8080\" dir=in action=allow protocol=TCP localport=8080",
+  "description": "باز کردن پورت در فایروال ویندوز از خط فرمان.",
+  "tags": "firewall port rule netsh",
+  "titleEn": "netsh advfirewall",
+  "subtitleEn": "Windows firewall rules",
+  "descriptionEn": "Opens a port in the Windows firewall from the command line."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "powercfg /energy",
+  "subtitle": "گزارش مصرف انرژی",
+  "command": "powercfg /energy",
+  "description": "گزارش HTML از مشکلات مصرف برق و بیداری‌های غیرمنتظره.",
+  "tags": "powercfg energy battery report",
+  "titleEn": "powercfg /energy",
+  "subtitleEn": "Energy report",
+  "descriptionEn": "Produces an HTML report on power problems and unexpected wake-ups."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "powercfg /systemsleepdiagnostics",
+  "subtitle": "تشخیص خواب سیستم",
+  "command": "powercfg /systemsleepdiagnostics",
+  "description": "مشخص می‌کند کدام فرآیند مانع خواب یا سبب بیداری شده است.",
+  "tags": "powercfg sleep wake diagnostics",
+  "titleEn": "powercfg /systemsleepdiagnostics",
+  "subtitleEn": "Sleep diagnostics",
+  "descriptionEn": "Identifies which process blocked sleep or caused a wake-up."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "driverquery",
+  "subtitle": "لیست درایورها",
+  "command": "driverquery /v /fo csv",
+  "description": "برای بررسی نسخه و تاریخ درایورهای نصب‌شده.",
+  "tags": "driver version driverquery",
+  "titleEn": "driverquery",
+  "subtitleEn": "Driver list",
+  "descriptionEn": "Useful for checking installed driver versions and dates."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "query user — نشست‌ها",
+  "subtitle": "کاربران واردشده به سرور",
+  "command": "query user",
+  "description": "برای دیدن نشست‌های فعال RDP و شناسه‌ی آن‌ها.",
+  "tags": "query user rdp session logoff",
+  "titleEn": "query user — sessions",
+  "subtitleEn": "Users logged on to the server",
+  "descriptionEn": "Shows active RDP sessions and their session IDs."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "reg query / reg add",
+  "subtitle": "دستکاری رجیستری",
+  "command": "reg query HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\nreg add HKCU\\Software\\MyApp /v Test /t REG_SZ /d Value",
+  "description": "مرجع سریع برای خواندن و نوشتن کلیدهای رجیستری.",
+  "tags": "registry reg query add windows",
+  "titleEn": "reg query / reg add",
+  "subtitleEn": "Registry access",
+  "descriptionEn": "A quick reference for reading and writing registry keys."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "certutil -hashfile",
+  "subtitle": "محاسبه هش فایل",
+  "command": "certutil -hashfile C:\\setup.exe SHA256",
+  "description": "برای تأیید صحت فایل دانلودشده.",
+  "tags": "hash sha256 certutil integrity",
+  "titleEn": "certutil -hashfile",
+  "subtitleEn": "Compute a file hash",
+  "descriptionEn": "Use it to verify that a downloaded file is intact."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "curl -I",
+  "subtitle": "دریافت هدرهای HTTP",
+  "command": "curl -I https://example.com",
+  "description": "بدون دانلود بدنه، کد وضعیت و هدرها را نشان می‌دهد.",
+  "tags": "curl http header status web",
+  "titleEn": "curl -I",
+  "subtitleEn": "Fetch HTTP headers",
+  "descriptionEn": "Shows the status code and headers without downloading the body."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "cmdkey /list",
+  "subtitle": "اعتبارنامه‌های ذخیره‌شده",
+  "command": "cmdkey /list",
+  "description": "نمایش یا حذف credentialهای ذخیره‌شده‌ی ویندوز.",
+  "tags": "cmdkey credentials saved password",
+  "titleEn": "cmdkey /list",
+  "subtitleEn": "Stored credentials",
+  "descriptionEn": "Lists or removes credentials saved by Windows."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "net accounts",
+  "subtitle": "سیاست رمز عبور",
+  "command": "net accounts",
+  "description": "حداقل طول رمز، قفل‌شدن حساب و مدت قفل را نشان می‌دهد.",
+  "tags": "password policy lockout accounts",
+  "titleEn": "net accounts",
+  "subtitleEn": "Password policy",
+  "descriptionEn": "Shows minimum password length, account lockout and lockout duration."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "diskpart",
+  "subtitle": "مدیریت دیسک‌ها",
+  "command": "diskpart\nlist disk\nlist volume",
+  "description": "ابزار خط فرمان برای پارتیشن‌بندی؛ با احتیاط استفاده شود.",
+  "tags": "diskpart disk partition volume",
+  "titleEn": "diskpart",
+  "subtitleEn": "Disk management",
+  "descriptionEn": "A command-line partitioning tool; use it with care."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "bcdedit — بوت",
+  "subtitle": "تنظیمات بوت ویندوز",
+  "command": "bcdedit /enum all",
+  "description": "برای بررسی ورودی‌های بوت؛ تغییر اشتباه سیستم را بوت‌ناپذیر می‌کند.",
+  "tags": "bcdedit boot startup recovery",
+  "titleEn": "bcdedit — boot",
+  "subtitleEn": "Windows boot configuration",
+  "descriptionEn": "Use it to inspect boot entries; a wrong change can make the system unbootable."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "bootrec — تعمیر بوت",
+  "subtitle": "ابزار ریکاوری بوت",
+  "command": "bootrec /fixmbr\nbootrec /fixboot\nbootrec /rebuildbcd",
+  "description": "از محیط ریکاوری ویندوز اجرا می‌شود.",
+  "tags": "bootrec recovery fixboot mbr",
+  "titleEn": "bootrec — boot repair",
+  "subtitleEn": "Boot recovery tool",
+  "descriptionEn": "Run it from the Windows recovery environment."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "setx — متغیر محیطی",
+  "subtitle": "تنظیم متغیر دائمی",
+  "command": "setx JAVA_HOME \"C:\\Program Files\\Java\\jdk\"",
+  "description": "برخلاف set، مقدار را دائمی ذخیره می‌کند.",
+  "tags": "setx environment variable path",
+  "titleEn": "setx — environment variable",
+  "subtitleEn": "Set a persistent variable",
+  "descriptionEn": "Unlike set, it stores the value permanently."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "fc — مقایسه فایل",
+  "subtitle": "مقایسه دو فایل",
+  "command": "fc file1.txt file2.txt",
+  "description": "تفاوت‌های دو فایل متنی را نشان می‌دهد.",
+  "tags": "fc compare diff text",
+  "titleEn": "fc — file compare",
+  "subtitleEn": "Compare two files",
+  "descriptionEn": "Shows the differences between two text files."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "cleanmgr — پاکسازی دیسک",
+  "subtitle": "آزادکردن فضای دیسک",
+  "command": "cleanmgr /sageset:1\ncleanmgr /sagerun:1",
+  "description": "پاک‌کردن فایل‌های موقت و سطل بازیافت.",
+  "tags": "cleanmgr disk cleanup temp",
+  "titleEn": "cleanmgr — disk cleanup",
+  "subtitleEn": "Free disk space",
+  "descriptionEn": "Removes temporary files and empties the recycle bin."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "taskschd.msc — زمان‌بندی وظایف",
+  "subtitle": "Task Scheduler",
+  "command": "taskschd.msc",
+  "description": "اجرای اسکریپت در زمان‌بندی؛ رابط گرافیکی schtasks.",
+  "tags": "task scheduler schtasks cron",
+  "titleEn": "taskschd.msc — Task Scheduler",
+  "subtitleEn": "Scheduled tasks",
+  "descriptionEn": "Runs a script on a schedule; the GUI counterpart of schtasks."
+ },
+ {
+  "category": "cmd-commands",
+  "title": "schtasks",
+  "subtitle": "زمان‌بندی از خط فرمان",
+  "command": "schtasks /create /tn Backup /tr \"C:\\backup.bat\" /sc daily /st 02:00",
+  "description": "ایجاد تسک روزانه بدون باز کردن رابط گرافیکی.",
+  "tags": "schtasks task schedule daily",
+  "titleEn": "schtasks",
+  "subtitleEn": "Schedule from the command line",
+  "descriptionEn": "Creates a daily task without opening the GUI."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "ncpa.cpl — اتصالات شبکه",
+  "subtitle": "کارت‌های شبکه و اتصالات",
+  "command": "ncpa.cpl",
+  "description": "مدیریت کارت شبکه، VPN، bridge و تغییر IP. فقط در ویندوز.",
+  "tags": "cpl network adapter nic ip",
+  "titleEn": "ncpa.cpl — network connections",
+  "subtitleEn": "Adapters and connections",
+  "descriptionEn": "Manage adapters, VPN, bridge and IP settings. Windows only."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "appwiz.cpl — برنامه‌ها و ویژگی‌ها",
+  "subtitle": "نصب و حذف برنامه‌ها",
+  "command": "appwiz.cpl",
+  "description": "فهرست نرم‌افزارهای نصب‌شده و فعال‌کردن ویژگی‌های ویندوز.",
+  "tags": "cpl uninstall programs features",
+  "titleEn": "appwiz.cpl — programs and features",
+  "subtitleEn": "Install and remove software",
+  "descriptionEn": "Lists installed software and enables Windows features."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "devmgmt.msc — Device Manager",
+  "subtitle": "مدیریت دستگاه‌ها و درایورها",
+  "command": "devmgmt.msc",
+  "description": "بررسی خطای دستگاه، به‌روزرسانی یا حذف درایور.",
+  "tags": "mmc device driver error",
+  "titleEn": "devmgmt.msc — Device Manager",
+  "subtitleEn": "Devices and drivers",
+  "descriptionEn": "Check device errors, update or uninstall a driver."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "services.msc — سرویس‌ها",
+  "subtitle": "مدیریت سرویس‌های ویندوز",
+  "command": "services.msc",
+  "description": "شروع، توقف و نوع Startup سرویس‌هایی مانند Print Spooler و DHCP Client.",
+  "tags": "mmc service startup",
+  "titleEn": "services.msc — services",
+  "subtitleEn": "Windows services",
+  "descriptionEn": "Start, stop and set the startup type of services such as Print Spooler and DHCP Client."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "compmgmt.msc — مدیریت کامپیوتر",
+  "subtitle": "ترکیب ابزارهای مدیریتی",
+  "command": "compmgmt.msc",
+  "description": "شامل Event Viewer، Device Manager، Disk Management، Services و Shared Folders.",
+  "tags": "mmc computer management",
+  "titleEn": "compmgmt.msc — Computer Management",
+  "subtitleEn": "Combined admin tools",
+  "descriptionEn": "Contains Event Viewer, Device Manager, Disk Management, Services and Shared Folders."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "diskmgmt.msc — مدیریت دیسک",
+  "subtitle": "پارتیشن‌ها و حجم‌ها",
+  "command": "diskmgmt.msc",
+  "description": "تغییر حرف درایو، فرمت، گسترش پارتیشن و مقداردهی اولیه‌ی دیسک.",
+  "tags": "mmc disk partition volume",
+  "titleEn": "diskmgmt.msc — Disk Management",
+  "subtitleEn": "Partitions and volumes",
+  "descriptionEn": "Change drive letters, format, extend partitions and initialise disks."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "eventvwr.msc — مشاهده وقایع",
+  "subtitle": "لاگ‌های سیستم و برنامه",
+  "command": "eventvwr.msc",
+  "description": "مرجع اصلی عیب‌یابی: لاگ‌های Application، System، Security و Setup.",
+  "tags": "event log error warning diagnostic",
+  "titleEn": "eventvwr.msc — Event Viewer",
+  "subtitleEn": "System and application logs",
+  "descriptionEn": "The primary troubleshooting reference: Application, System, Security and Setup logs."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "gpedit.msc — سیاست گروه محلی",
+  "subtitle": "ویرایش GPO محلی",
+  "command": "gpedit.msc",
+  "description": "تنظیم سیاست‌های امنیتی و سیستمی (در نسخه‌ی Home وجود ندارد).",
+  "tags": "gpo group policy local",
+  "titleEn": "gpedit.msc — Local Group Policy",
+  "subtitleEn": "Edit local GPO",
+  "descriptionEn": "Configure security and system policies (not available in the Home edition)."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "secpol.msc — امنیت محلی",
+  "subtitle": "سیاست‌های امنیتی",
+  "command": "secpol.msc",
+  "description": "قواعد حساب‌ها، رمزها، ممیزی و IPsec.",
+  "tags": "security policy audit password",
+  "titleEn": "secpol.msc — Local Security Policy",
+  "subtitleEn": "Security policies",
+  "descriptionEn": "Account, password, audit and IPsec policies."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "lusrmgr.msc — کاربران محلی",
+  "subtitle": "مدیریت کاربران و گروه‌ها",
+  "command": "lusrmgr.msc",
+  "description": "ایجاد کاربر و عضویت در گروه‌های محلی.",
+  "tags": "local users groups administrator",
+  "titleEn": "lusrmgr.msc — Local Users and Groups",
+  "subtitleEn": "Users and groups",
+  "descriptionEn": "Create users and manage local group membership."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "dcomcnfg — سرویس‌های کامپوننت",
+  "subtitle": "تنظیمات DCOM",
+  "command": "dcomcnfg",
+  "description": "مجوزها و پیکربندی DCOM برای نرم‌افزارهای قدیمی.",
+  "tags": "dcom component permissions",
+  "titleEn": "dcomcnfg — Component Services",
+  "subtitleEn": "DCOM configuration",
+  "descriptionEn": "Permissions and DCOM configuration for legacy software."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "sysdm.cpl — خصوصیات سیستم",
+  "subtitle": "نام کامپیوتر، دامین و سخت‌افزار",
+  "command": "sysdm.cpl",
+  "description": "تب‌های Computer Name، Hardware، Advanced و System Protection.",
+  "tags": "cpl system properties domain",
+  "titleEn": "sysdm.cpl — System Properties",
+  "subtitleEn": "Computer name, domain and hardware",
+  "descriptionEn": "Tabs for Computer Name, Hardware, Advanced and System Protection."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "firewall.cpl — فایروال ویندوز",
+  "subtitle": "تنظیمات ساده‌ی فایروال",
+  "command": "firewall.cpl",
+  "description": "فعال یا غیرفعال کردن و اجازه دادن به برنامه‌ها.",
+  "tags": "firewall cpl allow app",
+  "titleEn": "firewall.cpl — Windows Firewall",
+  "subtitleEn": "Simple firewall settings",
+  "descriptionEn": "Turn the firewall on or off and allow programs through."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "wf.msc — فایروال پیشرفته",
+  "subtitle": "قواعد ورودی و خروجی",
+  "command": "wf.msc",
+  "description": "ایجاد قاعده برای پورت، پروتکل و ناحیه‌ی شبکه.",
+  "tags": "firewall advanced rule inbound outbound",
+  "titleEn": "wf.msc — Advanced Firewall",
+  "subtitleEn": "Inbound and outbound rules",
+  "descriptionEn": "Create rules by port, protocol and network profile."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control /name Microsoft.NetworkAndSharingCenter",
+  "subtitle": "مرکز شبکه و اشتراک‌گذاری",
+  "command": "control /name Microsoft.NetworkAndSharingCenter",
+  "description": "نمایش نقشه‌ی شبکه، وضعیت اتصال و تنظیمات اشتراک‌گذاری.",
+  "tags": "network center sharing cpl",
+  "titleEn": "control /name Microsoft.NetworkAndSharingCenter",
+  "subtitleEn": "Network and Sharing Center",
+  "descriptionEn": "Shows the network map, connection status and sharing settings."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control /name Microsoft.WindowsFirewall",
+  "subtitle": "فایروال ویندوز (مسیر کنترل‌پنل)",
+  "command": "control /name Microsoft.WindowsFirewall",
+  "description": "معادل گرافیکی باز کردن فایروال از Control Panel.",
+  "tags": "firewall controlpanel cpl",
+  "titleEn": "control /name Microsoft.WindowsFirewall",
+  "subtitleEn": "Windows Firewall (Control Panel path)",
+  "descriptionEn": "The GUI equivalent of opening the firewall from Control Panel."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control /name Microsoft.UserAccounts",
+  "subtitle": "حساب‌های کاربری",
+  "command": "control /name Microsoft.UserAccounts",
+  "description": "مدیریت حساب‌ها و کنترل حساب کاربری (UAC).",
+  "tags": "user accounts uac cpl",
+  "titleEn": "control /name Microsoft.UserAccounts",
+  "subtitleEn": "User accounts",
+  "descriptionEn": "Manage accounts and User Account Control (UAC)."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "intl.cpl — تنظیمات منطقه",
+  "subtitle": "زبان، تاریخ و واحدها",
+  "command": "intl.cpl",
+  "description": "تغییر قالب تاریخ و زمان و فرمت اعداد.",
+  "tags": "region language locale cpl",
+  "titleEn": "intl.cpl — Region",
+  "subtitleEn": "Language, date and units",
+  "descriptionEn": "Change the date and time format and the number format."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "timedate.cpl — تاریخ و زمان",
+  "subtitle": "تنظیم ساعت و همگام‌سازی",
+  "command": "timedate.cpl",
+  "description": "تنظیم منطقه‌ی زمانی و سرویس Windows Time.",
+  "tags": "time date timezone ntp cpl",
+  "titleEn": "timedate.cpl — Date and Time",
+  "subtitleEn": "Clock and time sync",
+  "descriptionEn": "Set the time zone and the Windows Time service."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "powercfg.cpl — گزینه‌های برق",
+  "subtitle": "طرح برق و خواب",
+  "command": "powercfg.cpl",
+  "description": "انتخاب High performance یا Power saver و زمان خاموشی صفحه.",
+  "tags": "power plan sleep cpl",
+  "titleEn": "powercfg.cpl — Power Options",
+  "subtitleEn": "Power plan and sleep",
+  "descriptionEn": "Choose High performance or Power saver and set the screen timeout."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "inetcpl.cpl — گزینه‌های اینترنت",
+  "subtitle": "تنظیمات اینترنت و پروکسی",
+  "command": "inetcpl.cpl",
+  "description": "پروکسی، امنیت و سابقه؛ جایگزین تنظیمات پروکسی مرورگرها.",
+  "tags": "proxy internet options cpl",
+  "titleEn": "inetcpl.cpl — Internet Options",
+  "subtitleEn": "Internet and proxy settings",
+  "descriptionEn": "Proxy, security and history; it also drives the proxy settings of many browsers."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "main.cpl — ماوس",
+  "subtitle": "تنظیمات ماوس",
+  "command": "main.cpl",
+  "description": "سرعت نشانگر، دکمه‌ها و چرخ ماوس.",
+  "tags": "mouse cpl pointer",
+  "titleEn": "main.cpl — Mouse",
+  "subtitleEn": "Mouse settings",
+  "descriptionEn": "Pointer speed, buttons and wheel behaviour."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "mmsys.cpl — صداها",
+  "subtitle": "دستگاه‌های صوتی",
+  "command": "mmsys.cpl",
+  "description": "انتخاب دستگاه ورودی و خروجی صدا و صداهای سیستم.",
+  "tags": "sound audio device cpl",
+  "titleEn": "mmsys.cpl — Sound",
+  "subtitleEn": "Audio devices",
+  "descriptionEn": "Choose the audio input and output devices and the system sounds."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "sndvol.exe — میکسر صدا",
+  "subtitle": "کنترل حجم برنامه‌ها",
+  "command": "sndvol.exe",
+  "description": "تنظیم جداگانه‌ی صدای هر برنامه.",
+  "tags": "volume mixer audio",
+  "titleEn": "sndvol.exe — Volume Mixer",
+  "subtitleEn": "Per-application volume",
+  "descriptionEn": "Set the volume of each application separately."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control folders — گزینه‌های پوشه",
+  "subtitle": "گزینه‌های فایل اکسپلورر",
+  "command": "control folders",
+  "description": "فعال کردن نمایش فایل‌های مخفی و پسوند نام فایل.",
+  "tags": "explorer hidden extension folder options",
+  "titleEn": "control folders — File Explorer options",
+  "subtitleEn": "File Explorer settings",
+  "descriptionEn": "Enable showing hidden files and file name extensions."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control admintools — ابزارهای مدیریتی",
+  "subtitle": "پوشه‌ی Administrative Tools",
+  "command": "control admintools",
+  "description": "دسترسی سریع به کنسول‌های MMC و ابزارهای سروری.",
+  "tags": "admin tools control panel",
+  "titleEn": "control admintools — Administrative Tools",
+  "subtitleEn": "Administrative Tools folder",
+  "descriptionEn": "Quick access to MMC consoles and server tools."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control schedtasks — Task Scheduler",
+  "subtitle": "زمان‌بندی وظایف",
+  "command": "control schedtasks",
+  "description": "معادل taskschd.msc از طریق Control Panel.",
+  "tags": "task scheduler cpl schedule",
+  "titleEn": "control schedtasks — Task Scheduler",
+  "subtitleEn": "Scheduled tasks",
+  "descriptionEn": "The Control Panel route to taskschd.msc."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control userpasswords2",
+  "subtitle": "حساب‌ها با کنترل پیشرفته",
+  "command": "control userpasswords2",
+  "description": "رابط قدیمی‌تر برای مدیریت کاربران و ورود خودکار.",
+  "tags": "user accounts autologon cpl",
+  "titleEn": "control userpasswords2",
+  "subtitleEn": "Advanced user accounts",
+  "descriptionEn": "The older interface for managing users and automatic logon."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "netplwiz — کاربران شبکه",
+  "subtitle": "مدیریت کاربران و ورود",
+  "command": "netplwiz",
+  "description": "غیرفعال کردن نیاز به رمز در ورود به ویندوز.",
+  "tags": "netplwiz autologin user",
+  "titleEn": "netplwiz — user accounts",
+  "subtitleEn": "Users and logon",
+  "descriptionEn": "Remove the password requirement at Windows logon."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "certmgr.msc — گواهینامه‌ها",
+  "subtitle": "مدیریت گواهینامه‌ها",
+  "command": "certmgr.msc",
+  "description": "ریشه‌های مورد اعتماد، گواهینامه‌های شخصی و فهرست ابطال (CRL).",
+  "tags": "certificate trust ssl cpl",
+  "titleEn": "certmgr.msc — Certificates",
+  "subtitleEn": "Certificate management",
+  "descriptionEn": "Trusted roots, personal certificates and certificate revocation lists."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "perfmon.msc — مانیتور عملکرد",
+  "subtitle": "شاخص‌های عملکرد",
+  "command": "perfmon.msc",
+  "description": "نمایش زنده‌ی مصرف CPU، حافظه، دیسک و شبکه.",
+  "tags": "performance monitor counter",
+  "titleEn": "perfmon.msc — Performance Monitor",
+  "subtitleEn": "Performance counters",
+  "descriptionEn": "Live view of CPU, memory, disk and network usage."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "resmon — مانیتور منابع",
+  "subtitle": "نمایش منابع به تفکیک برنامه",
+  "command": "resmon",
+  "description": "برای تشخیص برنامه‌ای که دیسک یا شبکه را اشغال کرده است.",
+  "tags": "resource monitor performance",
+  "titleEn": "resmon — Resource Monitor",
+  "subtitleEn": "Resource usage per process",
+  "descriptionEn": "Use it to find the program that is saturating the disk or the network."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "taskmgr — Task Manager",
+  "subtitle": "پروسه‌ها و عملکرد",
+  "command": "taskmgr",
+  "description": "پایان دادن به پروسه، برنامه‌های Startup و جزئیات عملکرد.",
+  "tags": "task manager process cpu memory",
+  "titleEn": "taskmgr — Task Manager",
+  "subtitleEn": "Processes and performance",
+  "descriptionEn": "End processes, manage startup apps and read performance details."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "regedit — ویرایشگر رجیستری",
+  "subtitle": "ویرایش رجیستری",
+  "command": "regedit",
+  "description": "فقط در صورت اطمینان؛ قبل از تغییر خروجی Export بگیرید.",
+  "tags": "registry editor regedit backup",
+  "titleEn": "regedit — Registry Editor",
+  "subtitleEn": "Edit the registry",
+  "descriptionEn": "Only if you are sure; export a backup before making changes."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "msinfo32 — اطلاعات سیستم",
+  "subtitle": "گزارش کامل سخت‌افزار و نرم‌افزار",
+  "command": "msinfo32",
+  "description": "خروجی قابل ذخیره‌ی NFO یا HTML از تنظیمات سیستم.",
+  "tags": "system information inventory msinfo",
+  "titleEn": "msinfo32 — System Information",
+  "subtitleEn": "Full hardware and software report",
+  "descriptionEn": "Saves the system configuration as NFO or HTML."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "dxdiag — ابزار DirectX",
+  "subtitle": "اطلاعات گرافیک و صدا",
+  "command": "dxdiag",
+  "description": "برای عیب‌یابی مشکلات نمایش و بازی.",
+  "tags": "directx graphics display diagnostic",
+  "titleEn": "dxdiag — DirectX Diagnostic",
+  "subtitleEn": "Graphics and audio details",
+  "descriptionEn": "Use it to troubleshoot display and game problems."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "cleanmgr — پاکسازی دیسک",
+  "subtitle": "حذف فایل‌های موقت",
+  "command": "cleanmgr",
+  "description": "نسخه‌ی گرافیکی ابزار پاکسازی دیسک.",
+  "tags": "disk cleanup temp cpl",
+  "titleEn": "cleanmgr — Disk Cleanup",
+  "subtitleEn": "Remove temporary files",
+  "descriptionEn": "The graphical version of the disk cleanup tool."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "dfrgui — بهینه‌سازی درایو",
+  "subtitle": "Defragment و TRIM",
+  "command": "dfrgui",
+  "description": "برای هارد دیسک یکپارچه‌سازی و برای SSD بهینه‌سازی انجام می‌دهد.",
+  "tags": "defrag optimize ssd disk",
+  "titleEn": "dfrgui — Optimise Drives",
+  "subtitleEn": "Defragment and TRIM",
+  "descriptionEn": "Defragments hard disks and sends TRIM to SSDs."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "printmanagement.msc — چاپگرها",
+  "subtitle": "مدیریت چاپگرها و صف‌ها",
+  "command": "printmanagement.msc",
+  "description": "نصب درایور، مدیریت صف چاپ و پرینت‌سرور.",
+  "tags": "printer print server queue",
+  "titleEn": "printmanagement.msc — Print Management",
+  "subtitleEn": "Printers and queues",
+  "descriptionEn": "Install drivers and manage print queues and print servers."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "odbcad32 — منابع داده ODBC",
+  "subtitle": "تنظیم DSN",
+  "command": "odbcad32",
+  "description": "برای اتصال برنامه‌ها به پایگاه داده از طریق ODBC.",
+  "tags": "odbc dsn database connection",
+  "titleEn": "odbcad32 — ODBC Data Sources",
+  "subtitleEn": "Configure a DSN",
+  "descriptionEn": "Connects applications to a database through ODBC."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control /name Microsoft.ProgramsAndFeatures",
+  "subtitle": "برنامه‌ها و ویژگی‌ها",
+  "command": "control /name Microsoft.ProgramsAndFeatures",
+  "description": "همان appwiz.cpl از طریق Control Panel.",
+  "tags": "cpl uninstall program",
+  "titleEn": "control /name Microsoft.ProgramsAndFeatures",
+  "subtitleEn": "Programs and Features",
+  "descriptionEn": "The Control Panel route to appwiz.cpl."
+ },
+ {
+  "category": "cpl-commands",
+  "title": "control /name Microsoft.RegionalAndLanguageOptions",
+  "subtitle": "زبان و منطقه",
+  "command": "control /name Microsoft.RegionalAndLanguageOptions",
+  "description": "معادل intl.cpl.",
+  "tags": "cpl region language",
+  "titleEn": "control /name Microsoft.RegionalAndLanguageOptions",
+  "subtitleEn": "Region and language",
+  "descriptionEn": "Equivalent to intl.cpl."
+ },
+ {
+  "category": "keywords",
+  "title": "IP Address",
+  "subtitle": "آدرس منطقی هر دستگاه در شبکه",
+  "command": "IPv4 / IPv6 — 192.168.1.10",
+  "description": "آدرس ۳۲بیتی (IPv4) یا ۱۲۸بیتی (IPv6) که مسیریابی را ممکن می‌سازد.",
+  "tags": "ip address网络 آدرس آیپی",
+  "titleEn": "IP Address",
+  "subtitleEn": "The logical address of a device",
+  "descriptionEn": "A 32-bit (IPv4) or 128-bit (IPv6) address that makes routing possible."
+ },
+ {
+  "category": "keywords",
+  "title": "Subnet Mask",
+  "subtitle": "مشخص‌کننده‌ی بخش شبکه و میزبان",
+  "command": "255.255.255.0 = /24",
+  "description": "با AND کردن IP و ماسک، آدرس شبکه به‌دست می‌آید.",
+  "tags": "subnet mask cidr network",
+  "titleEn": "Subnet Mask",
+  "subtitleEn": "Separates the network and host parts",
+  "descriptionEn": "ANDing the IP with the mask yields the network address."
+ },
+ {
+  "category": "keywords",
+  "title": "CIDR",
+  "subtitle": "روش کوتاه‌نویسی ماسک",
+  "command": "/24 /25 /30",
+  "description": "عدد بعد از اسلش، تعداد بیت‌های شبکه است.",
+  "tags": "cidr prefix subnet",
+  "titleEn": "CIDR",
+  "subtitleEn": "Shorthand notation for the mask",
+  "descriptionEn": "The number after the slash is the number of network bits."
+ },
+ {
+  "category": "keywords",
+  "title": "Default Gateway",
+  "subtitle": "دروازه‌ی خروج به بیرون از شبکه",
+  "command": "192.168.1.1",
+  "description": "وقتی مقصد خارج از زیرشبکه باشد، بسته به این روتر فرستاده می‌شود.",
+  "tags": "gateway router default",
+  "titleEn": "Default Gateway",
+  "subtitleEn": "The exit to other networks",
+  "descriptionEn": "When the destination is outside the subnet, packets go to this router."
+ },
+ {
+  "category": "keywords",
+  "title": "DNS",
+  "subtitle": "سامانه‌ی نام دامنه",
+  "command": "example.com → 93.184.216.34",
+  "description": "نام‌ها را به IP ترجمه می‌کند؛ بدون آن مرورگرها کار نمی‌کنند.",
+  "tags": "dns domain name resolve",
+  "titleEn": "DNS",
+  "subtitleEn": "Domain Name System",
+  "descriptionEn": "Translates names into IP addresses; without it browsers cannot work."
+ },
+ {
+  "category": "keywords",
+  "title": "DHCP",
+  "subtitle": "تخصیص خودکار IP",
+  "command": "lease / renew / release",
+  "description": "آدرس، ماسک، دروازه و DNS را به‌صورت خودکار می‌دهد.",
+  "tags": "dhcp lease ip automatic",
+  "titleEn": "DHCP",
+  "subtitleEn": "Automatic IP configuration",
+  "descriptionEn": "Hands out the address, mask, gateway and DNS automatically."
+ },
+ {
+  "category": "keywords",
+  "title": "NAT",
+  "subtitle": "ترجمه‌ی آدرس شبکه",
+  "command": "private → public IP",
+  "description": "چند دستگاه خصوصی را پشت یک IP عمومی قرار می‌دهد.",
+  "tags": "nat translation router private public",
+  "titleEn": "NAT",
+  "subtitleEn": "Network Address Translation",
+  "descriptionEn": "Puts many private devices behind one public IP."
+ },
+ {
+  "category": "keywords",
+  "title": "VLAN",
+  "subtitle": "شبکه‌ی محلی مجازی",
+  "command": "VLAN 10 = Sales, VLAN 20 = IT",
+  "description": "تقسیم منطقی سوئیچ بدون کابل‌کشی جداگانه.",
+  "tags": "vlan switch trunk dot1q",
+  "titleEn": "VLAN",
+  "subtitleEn": "Virtual LAN",
+  "descriptionEn": "A logical split of a switch without extra cabling."
+ },
+ {
+  "category": "keywords",
+  "title": "Trunk",
+  "subtitle": "پورت حامل چند VLAN",
+  "command": "switchport mode trunk",
+  "description": "برای اتصال سوئیچ‌ها و حمل تگ 802.1Q.",
+  "tags": "trunk dot1q switch",
+  "titleEn": "Trunk",
+  "subtitleEn": "A port carrying several VLANs",
+  "descriptionEn": "Used to link switches and carry 802.1Q tags."
+ },
+ {
+  "category": "keywords",
+  "title": "STP",
+  "subtitle": "پروتکل درخت پوشا",
+  "command": "802.1D / RSTP 802.1w",
+  "description": "جلوگیری از حلقه‌ی لایه ۲ با مسدودکردن پورت اضافی.",
+  "tags": "stp loop spanning tree",
+  "titleEn": "STP",
+  "subtitleEn": "Spanning Tree Protocol",
+  "descriptionEn": "Prevents layer 2 loops by blocking the redundant port."
+ },
+ {
+  "category": "keywords",
+  "title": "OSPF",
+  "subtitle": "پروتکل مسیریابی داخلی",
+  "command": "Area 0 / LSA / neighbor",
+  "description": "پروتکل IGP مبتنی بر وضعیت لینک برای شبکه‌های داخلی بزرگ.",
+  "tags": "ospf igp routing area",
+  "titleEn": "OSPF",
+  "subtitleEn": "Interior routing protocol",
+  "descriptionEn": "A link-state IGP for large internal networks."
+ },
+ {
+  "category": "keywords",
+  "title": "BGP",
+  "subtitle": "پروتکل مسیریابی بین خودمختار",
+  "command": "AS 15169 / peer",
+  "description": "پروتکل اصلی اینترنت و ارتباط میان ISPها.",
+  "tags": "bgp as autonomous internet routing",
+  "titleEn": "BGP",
+  "subtitleEn": "Routing between autonomous systems",
+  "descriptionEn": "The core Internet protocol and the link between ISPs."
+ },
+ {
+  "category": "keywords",
+  "title": "MTU",
+  "subtitle": "حداکثر واحد انتقال",
+  "command": "1500 bytes (Ethernet)",
+  "description": "بزرگ‌تر از MTU موجب fragmentation یا drop می‌شود.",
+  "tags": "mtu mss fragmentation jumbo",
+  "titleEn": "MTU",
+  "subtitleEn": "Maximum transmission unit",
+  "descriptionEn": "A packet larger than the MTU is fragmented or dropped."
+ },
+ {
+  "category": "keywords",
+  "title": "MSS",
+  "subtitle": "حداکثر اندازه‌ی سگمنت TCP",
+  "command": "MTU - 40 = 1460",
+  "description": "در دست‌دهی TCP مذاکره می‌شود.",
+  "tags": "mss tcp mtu handshake",
+  "titleEn": "MSS",
+  "subtitleEn": "Maximum TCP segment size",
+  "descriptionEn": "Negotiated during the TCP handshake."
+ },
+ {
+  "category": "keywords",
+  "title": "ARP",
+  "subtitle": "پروتکل تفکیک آدرس",
+  "command": "IP → MAC",
+  "description": "آدرس IP را به آدرس فیزیکی کارت شبکه تبدیل می‌کند.",
+  "tags": "arp mac cache resolution",
+  "titleEn": "ARP",
+  "subtitleEn": "Address Resolution Protocol",
+  "descriptionEn": "Maps an IP address to the physical address of the adapter."
+ },
+ {
+  "category": "keywords",
+  "title": "MAC Address",
+  "subtitle": "آدرس فیزیکی کارت شبکه",
+  "command": "00:1A:2B:3C:4D:5E",
+  "description": "در لایه ۲ برای تحویل فریم داخل LAN استفاده می‌شود.",
+  "tags": "mac address nic layer2",
+  "titleEn": "MAC Address",
+  "subtitleEn": "The physical address of an adapter",
+  "descriptionEn": "Used at layer 2 to deliver frames inside a LAN."
+ },
+ {
+  "category": "keywords",
+  "title": "Latency",
+  "subtitle": "تأخیر",
+  "command": "ping = 12 ms",
+  "description": "زمان رفت‌وبرگشت بسته؛ مقدار بالا کیفیت VoIP را خراب می‌کند.",
+  "tags": "latency ping delay jitter",
+  "titleEn": "Latency",
+  "subtitleEn": "Delay",
+  "descriptionEn": "The packet round-trip time; high values ruin VoIP quality."
+ },
+ {
+  "category": "keywords",
+  "title": "Jitter",
+  "subtitle": "تغییرات تأخیر",
+  "command": "VoIP jitter < 30 ms",
+  "description": "نوسان تأخیر؛ برای صدا و ویدیو مهم‌تر از تأخیر مطلق است.",
+  "tags": "jitter voip quality",
+  "titleEn": "Jitter",
+  "subtitleEn": "Delay variation",
+  "descriptionEn": "Variation in latency; for voice and video it matters more than absolute delay."
+ },
+ {
+  "category": "keywords",
+  "title": "Packet Loss",
+  "subtitle": "ازدست‌رفتن بسته",
+  "command": "2% loss",
+  "description": "علت معمول: ازدحام، کابل معیوب یا روتر اشباع‌شده.",
+  "tags": "packet loss pathping quality",
+  "titleEn": "Packet Loss",
+  "subtitleEn": "Lost packets",
+  "descriptionEn": "Common causes: congestion, a faulty cable or an overloaded router."
+ },
+ {
+  "category": "keywords",
+  "title": "Bandwidth",
+  "subtitle": "پهنای باند",
+  "command": "1 Gbps",
+  "description": "حداکثر نرخ انتقال؛ با throughput واقعی متفاوت است.",
+  "tags": "bandwidth throughput speed",
+  "titleEn": "Bandwidth",
+  "subtitleEn": "Link capacity",
+  "descriptionEn": "The maximum transfer rate, which differs from real throughput."
+ },
+ {
+  "category": "keywords",
+  "title": "Duplex",
+  "subtitle": "حالت ارسال همزمان",
+  "command": "full / half duplex",
+  "description": "عدم تطابق duplex بین دو سوئیچ یکی از علت‌های افت عملکرد شبکه است.",
+  "tags": "duplex collision switch",
+  "titleEn": "Duplex",
+  "subtitleEn": "Simultaneous send and receive",
+  "descriptionEn": "A duplex mismatch between two switches is a common cause of poor performance."
+ },
+ {
+  "category": "keywords",
+  "title": "CRC",
+  "subtitle": "بررسی خطای فریم",
+  "command": "CRC error counter",
+  "description": "خطای CRC معمولاً به کابل یا پورت معیوب اشاره دارد.",
+  "tags": "crc error layer2 cable",
+  "titleEn": "CRC",
+  "subtitleEn": "Frame error check",
+  "descriptionEn": "CRC errors usually point to a faulty cable or port."
+ },
+ {
+  "category": "keywords",
+  "title": "PoE",
+  "subtitle": "تغذیه از طریق کابل شبکه",
+  "command": "802.3af / at / bt",
+  "description": "تلفن IP و دوربین را با همان کابل RJ45 تغذیه می‌کند.",
+  "tags": "poe power over ethernet camera",
+  "titleEn": "PoE",
+  "subtitleEn": "Power over Ethernet",
+  "descriptionEn": "Powers IP phones and cameras over the same RJ45 cable."
+ },
+ {
+  "category": "keywords",
+  "title": "ACL",
+  "subtitle": "لیست کنترل دسترسی",
+  "command": "permit ip 10.0.0.0/8 any",
+  "description": "قواعد اجازه یا منع روی روتر یا فایروال.",
+  "tags": "acl access list firewall rule",
+  "titleEn": "ACL",
+  "subtitleEn": "Access control list",
+  "descriptionEn": "Allow or deny rules on a router or firewall."
+ },
+ {
+  "category": "keywords",
+  "title": "VPN",
+  "subtitle": "شبکه‌ی خصوصی مجازی",
+  "command": "IPsec / SSL / WireGuard",
+  "description": "ارتباط رمزگذاری‌شده روی شبکه‌ی عمومی.",
+  "tags": "vpn tunnel ipsec ssl remote",
+  "titleEn": "VPN",
+  "subtitleEn": "Virtual Private Network",
+  "descriptionEn": "An encrypted tunnel over a public network."
+ },
+ {
+  "category": "keywords",
+  "title": "TCP",
+  "subtitle": "پروتکل انتقال مطمئن",
+  "command": "SYN → SYN-ACK → ACK",
+  "description": "اتصال‌گرا، با تضمین تحویل و کنترل جریان.",
+  "tags": "tcp handshake port protocol",
+  "titleEn": "TCP",
+  "subtitleEn": "Reliable transport",
+  "descriptionEn": "Connection-oriented, with delivery guarantees and flow control."
+ },
+ {
+  "category": "keywords",
+  "title": "UDP",
+  "subtitle": "پروتکل سریع بدون اتصال",
+  "command": "DNS / VoIP / DHCP",
+  "description": "بدون تضمین تحویل؛ برای ترافیک بلادرنگ مناسب است.",
+  "tags": "udp protocol dns voip",
+  "titleEn": "UDP",
+  "subtitleEn": "Fast connectionless transport",
+  "descriptionEn": "No delivery guarantee; a good fit for real-time traffic."
+ },
+ {
+  "category": "keywords",
+  "title": "Port",
+  "subtitle": "درگاه منطقی برنامه",
+  "command": "80 HTTP, 443 HTTPS, 3389 RDP",
+  "description": "یک IP می‌تواند هزاران اتصال را با پورت‌های مختلف مدیریت کند.",
+  "tags": "port tcp udp service",
+  "titleEn": "Port",
+  "subtitleEn": "The logical endpoint of an application",
+  "descriptionEn": "One IP can carry thousands of connections distinguished by port."
+ },
+ {
+  "category": "keywords",
+  "title": "Socket",
+  "subtitle": "ترکیب IP و پورت",
+  "command": "192.168.1.10:443",
+  "description": "یک انتهای اتصال شبکه را مشخص می‌کند.",
+  "tags": "socket ip port connection",
+  "titleEn": "Socket",
+  "subtitleEn": "IP plus port",
+  "descriptionEn": "Identifies one endpoint of a network connection."
+ },
+ {
+  "category": "keywords",
+  "title": "TTL",
+  "subtitle": "طول عمر بسته",
+  "command": "ttl=64 / ttl=128",
+  "description": "هر روتر یک واحد کم می‌کند؛ صفر شدن آن بسته را حذف می‌کند.",
+  "tags": "ttl hop traceroute",
+  "titleEn": "TTL",
+  "subtitleEn": "Time to live",
+  "descriptionEn": "Each router decrements it; reaching zero drops the packet."
+ },
+ {
+  "category": "keywords",
+  "title": "QoS",
+  "subtitle": "کیفیت خدمات",
+  "command": "DSCP EF / AF41",
+  "description": "اولویت‌دهی به ترافیک حساس مانند صدا و ویدیو.",
+  "tags": "qos dscp priority traffic",
+  "titleEn": "QoS",
+  "subtitleEn": "Quality of Service",
+  "descriptionEn": "Prioritises sensitive traffic such as voice and video."
+ },
+ {
+  "category": "keywords",
+  "title": "SNMP",
+  "subtitle": "پروتکل مدیریت ساده‌ی شبکه",
+  "command": "OID / community / trap",
+  "description": "پایش تجهیزات و دریافت هشدار از روتر و سوئیچ.",
+  "tags": "snmp oid monitoring trap",
+  "titleEn": "SNMP",
+  "subtitleEn": "Simple Network Management Protocol",
+  "descriptionEn": "Monitors devices and receives traps from routers and switches."
+ },
+ {
+  "category": "keywords",
+  "title": "Syslog",
+  "subtitle": "لاگ متمرکز",
+  "command": "severity 0..7",
+  "description": "ارسال لاگ تجهیزات به یک سرور مرکزی.",
+  "tags": "syslog log severity monitoring",
+  "titleEn": "Syslog",
+  "subtitleEn": "Centralised logging",
+  "descriptionEn": "Sends device logs to one central server."
+ },
+ {
+  "category": "keywords",
+  "title": "NTP",
+  "subtitle": "همگام‌سازی زمان",
+  "command": "pool.ntp.org",
+  "description": "همزمان‌کردن ساعت تجهیزات برای تطابق لاگ‌ها.",
+  "tags": "ntp time sync kerberos",
+  "titleEn": "NTP",
+  "subtitleEn": "Time synchronisation",
+  "descriptionEn": "Keeps device clocks aligned so log timestamps match."
+ },
+ {
+  "category": "keywords",
+  "title": "LDAP",
+  "subtitle": "پروتکل دایرکتوری",
+  "command": "dc=example,dc=com",
+  "description": "جستجو و احراز هویت در Active Directory.",
+  "tags": "ldap active directory directory",
+  "titleEn": "LDAP",
+  "subtitleEn": "Directory protocol",
+  "descriptionEn": "Search and authentication against Active Directory."
+ },
+ {
+  "category": "keywords",
+  "title": "RADIUS",
+  "subtitle": "احراز هویت متمرکز",
+  "command": "AAA / 1812",
+  "description": "برای VPN، Wi-Fi سازمانی و دسترسی از راه دور.",
+  "tags": "radius aaa authentication wifi",
+  "titleEn": "RADIUS",
+  "subtitleEn": "Centralised authentication",
+  "descriptionEn": "Used for VPN, enterprise Wi-Fi and remote access."
+ },
+ {
+  "category": "keywords",
+  "title": "Kerberos",
+  "subtitle": "احراز هویت دامین",
+  "command": "TGT / ticket / KDC",
+  "description": "پروتکل پیش‌فرض احراز هویت در دامین ویندوز.",
+  "tags": "kerberos ticket domain authentication",
+  "titleEn": "Kerberos",
+  "subtitleEn": "Domain authentication",
+  "descriptionEn": "The default authentication protocol in a Windows domain."
+ },
+ {
+  "category": "keywords",
+  "title": "SLA",
+  "subtitle": "توافق سطح خدمات",
+  "command": "P1 = 15m response",
+  "description": "زمان پاسخ و حل تعریف‌شده برای هر سطح اولویت.",
+  "tags": "sla response resolution priority",
+  "titleEn": "SLA",
+  "subtitleEn": "Service Level Agreement",
+  "descriptionEn": "Defined response and resolution times for each priority."
+ },
+ {
+  "category": "keywords",
+  "title": "MTTR",
+  "subtitle": "میانگین زمان تعمیر",
+  "command": "resolved_at - created_at",
+  "description": "یکی از مهم‌ترین شاخص‌های هلپ‌دسک.",
+  "tags": "mttr kpi helpdesk report",
+  "titleEn": "MTTR",
+  "subtitleEn": "Mean time to repair",
+  "descriptionEn": "One of the most important helpdesk metrics."
+ },
+ {
+  "category": "keywords",
+  "title": "NOC",
+  "subtitle": "مرکز عملیات شبکه",
+  "command": "24/7 monitoring",
+  "description": "تیم و اتاق پایش شبانه‌روزی شبکه.",
+  "tags": "noc operations monitoring team",
+  "titleEn": "NOC",
+  "subtitleEn": "Network Operations Center",
+  "descriptionEn": "The team and room that monitor the network around the clock."
+ },
+ {
+  "category": "keywords",
+  "title": "SIEM",
+  "subtitle": "مدیریت وقایع امنیتی",
+  "command": "Splunk / Wazuh / QRadar",
+  "description": "جمع‌آوری و تحلیل لاگ‌های امنیتی.",
+  "tags": "siem log security incident",
+  "titleEn": "SIEM",
+  "subtitleEn": "Security information and event management",
+  "descriptionEn": "Collects and correlates security logs."
+ },
+ {
+  "category": "keywords",
+  "title": "IDS / IPS",
+  "subtitle": "تشخیص و پیشگیری نفوذ",
+  "command": "signature / anomaly",
+  "description": "IDS هشدار می‌دهد و IPS ترافیک مخرب را مسدود می‌کند.",
+  "tags": "ids ips intrusion detection",
+  "titleEn": "IDS / IPS",
+  "subtitleEn": "Intrusion detection and prevention",
+  "descriptionEn": "IDS raises alerts; IPS blocks the malicious traffic."
+ },
+ {
+  "category": "keywords",
+  "title": "WAF",
+  "subtitle": "فایروال برنامه‌ی وب",
+  "command": "OWASP Top 10",
+  "description": "محافظت از سامانه‌های وب در برابر حملات لایه ۷.",
+  "tags": "waf web owasp http",
+  "titleEn": "WAF",
+  "subtitleEn": "Web application firewall",
+  "descriptionEn": "Protects web applications from layer 7 attacks."
+ },
+ {
+  "category": "keywords",
+  "title": "DMZ",
+  "subtitle": "منطقه‌ی میانی شبکه",
+  "command": "public servers",
+  "description": "بخشی جدا از شبکه‌ی داخلی برای سرویس‌های عمومی.",
+  "tags": "dmz firewall network security",
+  "titleEn": "DMZ",
+  "subtitleEn": "Demilitarised zone",
+  "descriptionEn": "A segment separated from the internal network for public services."
+ },
+ {
+  "category": "keywords",
+  "title": "Hashing",
+  "subtitle": "انگشت‌نگاشت با طول ثابت",
+  "command": "SHA-256 / bcrypt",
+  "description": "یک‌طرفه است و برای بررسی صحت فایل استفاده می‌شود.",
+  "tags": "hash sha256 password integrity",
+  "titleEn": "Hashing",
+  "subtitleEn": "Fixed-length fingerprint",
+  "descriptionEn": "One-way, and used to verify file integrity."
+ },
+ {
+  "category": "keywords",
+  "title": "Encryption",
+  "subtitle": "رمزگذاری برگشت‌پذیر",
+  "command": "AES / RSA",
+  "description": "با کلید می‌توان داده را به حالت اول برگرداند.",
+  "tags": "encryption aes rsa confidential",
+  "titleEn": "Encryption",
+  "subtitleEn": "Reversible encoding",
+  "descriptionEn": "With the key the data can be restored to its original form."
+ },
+ {
+  "category": "keywords",
+  "title": "Encoding",
+  "subtitle": "تبدیل قالب نمایش",
+  "command": "Base64 / UTF-8",
+  "description": "رمزنگاری نیست؛ فقط شکل نمایش داده را تغییر می‌دهد.",
+  "tags": "encoding base64 utf8",
+  "titleEn": "Encoding",
+  "subtitleEn": "Changing the representation",
+  "descriptionEn": "It is not encryption; it only changes how the data is represented."
+ },
+ {
+  "category": "keywords",
+  "title": "RAID",
+  "subtitle": "آرایه‌ی دیسک‌ها",
+  "command": "RAID 0/1/5/6/10",
+  "description": "ترکیب چند دیسک برای سرعت یا تحمل خطا.",
+  "tags": "raid disk storage redundancy",
+  "titleEn": "RAID",
+  "subtitleEn": "Redundant array of disks",
+  "descriptionEn": "Combines several disks for speed or fault tolerance."
+ },
+ {
+  "category": "keywords",
+  "title": "Port Forwarding",
+  "subtitle": "هدایت پورت",
+  "command": "WAN 3389 → LAN 192.168.1.5",
+  "description": "رساندن ترافیک ورودی یک پورت به دستگاهی داخل شبکه.",
+  "tags": "port forward nat firewall rdp",
+  "titleEn": "Port Forwarding",
+  "subtitleEn": "Forwarding a port",
+  "descriptionEn": "Sends inbound traffic on a port to a device inside the network."
+ },
+ {
+  "category": "keywords",
+  "title": "Broadcast",
+  "subtitle": "ارسال همگانی",
+  "command": "255.255.255.255",
+  "description": "بسته‌ای که همه‌ی دستگاه‌های یک دامنه‌ی پخش دریافت می‌کنند.",
+  "tags": "broadcast multicast unicast",
+  "titleEn": "Broadcast",
+  "subtitleEn": "One-to-all delivery",
+  "descriptionEn": "A packet that every device in the broadcast domain receives."
+ },
+ {
+  "category": "keywords",
+  "title": "Subnetting",
+  "subtitle": "تقسیم شبکه",
+  "command": "/24 → 4× /26",
+  "description": "شکستن یک شبکه به زیرشبکه‌های کوچک‌تر با قرض‌گرفتن بیت.",
+  "tags": "subnetting cidr network design",
+  "titleEn": "Subnetting",
+  "subtitleEn": "Dividing a network",
+  "descriptionEn": "Splitting a network into smaller subnets by borrowing bits."
+ },
+ {
+  "category": "quick-reference",
+  "title": "چیت‌شیت سابنتینگ سریع",
+  "subtitle": "مرجع محاسبه‌ی سریع CIDR و تعداد میزبان",
+  "command": "/24 = 255.255.255.0 → 254 hosts\n/25 = 255.255.255.128 → 126 hosts\n/26 = 255.255.255.192 → 62 hosts\n/27 = 255.255.255.224 → 30 hosts\n/28 = 255.255.255.240 → 14 hosts\n/30 = 255.255.255.252 → 2 hosts",
+  "description": "تعداد میزبان قابل استفاده همیشه ۲ به توان بیت‌های میزبان منهای ۲ است (شبکه و Broadcast).",
+  "tags": "subnet cidr cheat sheet hosts",
+  "titleEn": "Subnetting quick sheet",
+  "subtitleEn": "Fast reference for CIDR and host counts",
+  "descriptionEn": "Usable hosts are always 2 to the power of host bits minus 2, for the network and broadcast addresses."
+ },
+ {
+  "category": "quick-reference",
+  "title": "پورت‌های پرکاربرد",
+  "subtitle": "مرجع سریع شماره پورت‌ها",
+  "command": "20/21 FTP · 22 SSH · 23 Telnet\n25 SMTP · 53 DNS · 67/68 DHCP\n80 HTTP · 110 POP3 · 123 NTP\n143 IMAP · 389 LDAP · 443 HTTPS\n445 SMB · 3389 RDP · 5900 VNC\n1433 MSSQL · 3306 MySQL · 5432 PostgreSQL",
+  "description": "۲۰/۲۱ FTP، ۲۲ SSH، ۲۳ Telnet، ۲۵ SMTP، ۵۳ DNS، ۸۰ HTTP، ۱۱۰ POP3، ۱۴۳ IMAP، ۴۴۳ HTTPS، ۳۳۸۹ RDP.",
+  "tags": "ports tcp udp firewall cheat sheet",
+  "titleEn": "Common ports",
+  "subtitleEn": "Quick reference of port numbers",
+  "descriptionEn": "20/21 FTP, 22 SSH, 23 Telnet, 25 SMTP, 53 DNS, 80 HTTP, 110 POP3, 143 IMAP, 443 HTTPS, 3389 RDP."
+ },
+ {
+  "category": "quick-reference",
+  "title": "کدهای وضعیت HTTP",
+  "subtitle": "پاسخ‌های سرور وب",
+  "command": "200 OK · 201 Created · 204 No Content\n301 Moved · 302 Found · 304 Not Modified\n400 Bad Request · 401 Unauthorized · 403 Forbidden\n404 Not Found · 405 Method Not Allowed\n408 Timeout · 429 Too Many Requests\n500 Server Error · 502 Bad Gateway · 503 Unavailable · 504 Gateway Timeout",
+  "description": "۲۰۰ موفق، ۳۰۱ انتقال دائم، ۴۰۳ ممنوع، ۴۰۴ یافت نشد، ۵۰۰ خطای سرور، ۵۰۲ دروازه‌ی بد.",
+  "tags": "http status codes api web cheat sheet",
+  "titleEn": "HTTP status codes",
+  "subtitleEn": "Web server responses",
+  "descriptionEn": "200 OK, 301 moved permanently, 403 forbidden, 404 not found, 500 server error, 502 bad gateway."
+ },
+ {
+  "category": "quick-reference",
+  "title": "ریست کامل شبکه‌ی ویندوز",
+  "subtitle": "دستورات استاندارد رفع خطای No Internet",
+  "command": "ipconfig /release\nipconfig /renew\nipconfig /flushdns\nnetsh winsock reset\nnetsh int ip reset\nnetsh advfirewall reset",
+  "description": "ipconfig /release، /renew، /flushdns، netsh winsock reset و netsh int ip reset؛ سپس ریستارت.",
+  "tags": "windows network reset winsock firewall cheat sheet",
+  "titleEn": "Full Windows network reset",
+  "subtitleEn": "Standard commands for No Internet errors",
+  "descriptionEn": "ipconfig /release, /renew, /flushdns, netsh winsock reset and netsh int ip reset, then restart."
+ },
+ {
+  "category": "quick-reference",
+  "title": "عیب‌یابی گام‌به‌گام شبکه",
+  "subtitle": "رویه‌ی پیشنهادی هلپ‌دسک",
+  "command": "1. ipconfig /all        → آدرس و DNS\n2. ping 127.0.0.1        → پشته TCP/IP\n3. ping gateway         → لینک محلی\n4. ping 8.8.8.8          →connectivity خارجی\n5. nslookup example.com  → DNS\n6. tracert -d 8.8.8.8    → مسیر\n7. netstat -ano          → پورت/پروسه",
+  "description": "همیشه از نزدیک‌ترین لایه شروع کنید: کابل، لینک، IP، دروازه، DNS و سپس برنامه.",
+  "tags": "troubleshooting workflow ping nslookup cheat sheet",
+  "titleEn": "Step-by-step network troubleshooting",
+  "subtitleEn": "Recommended helpdesk procedure",
+  "descriptionEn": "Always start from the nearest layer: cable, link, IP, gateway, DNS and finally the application."
+ },
+ {
+  "category": "quick-reference",
+  "title": "دستورات پایه‌ی MikroTik",
+  "subtitle": "مرجع RouterOS",
+  "command": "/ip address print\n/ip route print\n/ip firewall filter print\n/ip firewall nat print\n/ip neighbor print\n/log print follow\n/system resource print\n/interface print detail",
+  "description": "/ip address print، /ip route print، /interface print و /ip firewall filter print.",
+  "tags": "mikrotik routeros cheat sheet router",
+  "titleEn": "MikroTik basic commands",
+  "subtitleEn": "RouterOS reference",
+  "descriptionEn": "/ip address print, /ip route print, /interface print and /ip firewall filter print."
+ },
+ {
+  "category": "quick-reference",
+  "title": "دستورات پایه‌ی FortiGate",
+  "subtitle": "مرجع FortiOS CLI",
+  "command": "get system status\nget system interface physical\nshow firewall policy\nshow firewall address\nshow router static\ndiagnose network ping <src> <dst>\ndiagnose sys top\nexecute log read",
+  "description": "get system status، show system interface، diagnose sniffer packet any و execute ping.",
+  "tags": "fortigate fortiOS firewall cheat sheet",
+  "titleEn": "FortiGate basic commands",
+  "subtitleEn": "FortiOS CLI reference",
+  "descriptionEn": "get system status, show system interface, diagnose sniffer packet any and execute ping."
+ },
+ {
+  "category": "quick-reference",
+  "title": "مدیریت سرویس‌های ویندوز",
+  "subtitle": "مرجع سرویس‌ها",
+  "command": "services.msc\net start\nnet stop Spooler\nsc query\nsc config Spooler start= auto\ntasklist /svc\ntaskkill /F /IM spoolsv.exe",
+  "description": "sc query، sc config start= auto، net start و net stop برای سرویس‌های حیاتی.",
+  "tags": "windows services spooler sc cheat sheet",
+  "titleEn": "Windows service management",
+  "subtitleEn": "Service reference",
+  "descriptionEn": "sc query, sc config start= auto, net start and net stop for critical services."
+ },
+ {
+  "category": "quick-reference",
+  "title": "Active Directory پرکاربرد",
+  "subtitle": "مرجع دامین",
+  "command": "dsa.msc\ngpupdate /force\ngpresult /h C:\\gp.html\nnet user /domain\nnet group /domain\nwhoami /groups\nnltest /dsgetdc:domain.local",
+  "description": "dsquery user، dsquery computer، repadmin /replsummary و dcdiag.",
+  "tags": "active directory domain gpo user cheat sheet",
+  "titleEn": "Active Directory essentials",
+  "subtitleEn": "Domain reference",
+  "descriptionEn": "dsquery user, dsquery computer, repadmin /replsummary and dcdiag."
+ },
+ {
+  "category": "quick-reference",
+  "title": "SQL پرکاربرد",
+  "subtitle": "مرجع کوئری‌های اساسی",
+  "command": "SELECT * FROM users WHERE id = 1;\nUPDATE users SET name = 'Ali' WHERE id = 1;\nINSERT INTO users (name) VALUES ('Ali');\nDELETE FROM users WHERE id = 1;\nSELECT COUNT(*) FROM tickets;\nGROUP BY status ORDER BY 1 DESC;",
+  "description": "SELECT، WHERE، JOIN، GROUP BY و BACKUP DATABASE برای کارهای روزمره.",
+  "tags": "sql select update delete cheat sheet database",
+  "titleEn": "SQL essentials",
+  "subtitleEn": "Basic query reference",
+  "descriptionEn": "SELECT, WHERE, JOIN, GROUP BY and BACKUP DATABASE for everyday tasks."
+ },
+ {
+  "category": "quick-reference",
+  "title": "مسیریابی و route سریع",
+  "subtitle": "مرجع روترها",
+  "command": "show ip interface brief\nshow ip route\nshow running-config\nshow arp\nshow cdp neighbors\nshow logging\nping <ip> source <interface>\ntraceroute <ip>",
+  "description": "route print، route add، tracert و ping برای بررسی مسیر و پرش‌ها.",
+  "tags": "cisco ios router cheat sheet route",
+  "titleEn": "Routing and route quick reference",
+  "subtitleEn": "Router reference",
+  "descriptionEn": "route print, route add, tracert and ping to inspect paths and hops."
+ },
+ {
+  "category": "quick-reference",
+  "title": "چک‌لیست امنیت شبکه",
+  "subtitle": "موارد سریع بررسی امنیت",
+  "command": "✓ فایروال فقط پورتهای لازم باز\n✓ RDP به بیرون باز نباشد\n✓ رمزهای پیشفرض تغییر کردهاند\n✓ آپدیتهای امنیتی نصباند\n✓ لاگها به سرور مرکزی میروند\n✓ حساب ادمین پیشفرض غیرفعال است",
+  "description": "قبل از تحویل سرور یا سامانه‌ی جدید: رمزهای پیش‌فرض، پورت‌های باز، به‌روزرسانی، پشتیبان‌گیری و لاگ.",
+  "tags": "security checklist firewall rdp hardening cheat sheet",
+  "titleEn": "Network security checklist",
+  "subtitleEn": "Quick security review items",
+  "descriptionEn": "Before handing over a new server or system: default passwords, open ports, updates, backups and logs."
+ }
 ]
