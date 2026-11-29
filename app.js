@@ -168,6 +168,12 @@ async function loadData() {
     try { state.refs = await (await fetch('./reference_library.json')).json(); } catch (e) {}
     try { state.diagnostics = await (await fetch('./diagnostics.json')).json(); } catch (e) {}
     try { state.course = await (await fetch('./netplus/lessons.json')).json(); } catch (e) {}
+    try {
+      const extra = await (await fetch('./cheats_extra_en.json')).json();
+      const applyExtra = x => { const e = x && extra[x.title]; if (e) return { ...x, ...e }; return x; };
+      state.refs = state.refs.map(applyExtra);
+      if (state.data.cheats) state.data.cheats = state.data.cheats.map(applyExtra);
+    } catch (e) {}
     try { state.release = await api('/release'); localStorage.setItem('netops.release', JSON.stringify(state.release)); } catch (e) {}
     await saveCache();
     render();
@@ -265,7 +271,7 @@ function screenTitle(s) {
     search: t('جستجو', 'Search'), settings: t('تنظیمات', 'Settings'),
     tools: t('ابزارهای مهندسی', 'Engineering tools'),
     users: t('مدیریت کاربران', 'Users'),
-    course: t('دوره Network+ — شاه‌محمدی', 'Network+ Course — Shahmohammadi')
+    course: t('دوره Network+', 'Network+ Course')
   })[s] || t('داشبورد', 'Dashboard');
 }
 function navBar() {
@@ -401,7 +407,7 @@ function academyView() {
   return `
     <div class="glass card course-card" data-act="go" data-id="course">
       <div class="course-badge">📘</div>
-      <div><strong>${t('دوره Network+ — مهدی شاه‌محمدی', 'Network+ Course — Mahdi Shahmohammadi')}</strong>
+      <div><strong>${t('دوره Network+', 'Network+ Course')}</strong>
         <div class="muted">${t('۳۱ درس کامل • ۵۹ شکل از جزوه • تاریخچه، OSI، کابل‌ها، IPv4، Subnetting، DNS',
                             '31 full lessons • 59 figures • history, OSI, cables, IPv4, subnetting, DNS')}</div></div>
     </div>
@@ -624,7 +630,7 @@ function courseView() {
     (l.keys_fa || []).join(' '), (l.keys_en || []).join(' ')].join(' ').toLowerCase().includes(q.toLowerCase()));
   return `
     <div class="glass card">
-      <h2>📘 ${t('دوره Network+ — مهدی شاه‌محمدی', 'Network+ Course — Mahdi Shahmohammadi')}</h2>
+      <h2>📘 ${t('دوره Network+', 'Network+ Course')}</h2>
       <div class="muted">${num(all.length)} ${t('درس', 'lessons')} • ${t('منبع: جزوه Network+ تابستان ۲۰۲۳', 'Source: Network+ / Summer 2023 notes')}</div>
     </div>
     ${searchInput('course', t('جستجو در درس‌ها و کلیدواژه‌ها…', 'Search lessons and keywords…'))}

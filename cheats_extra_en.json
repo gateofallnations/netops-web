@@ -1,0 +1,222 @@
+{
+ "تست اندازه MTU و کشف Fragmentation در تونل‌ها": {
+  "titleEn": "تست اندازه MTU و کشف Fragmentation در تونل‌ها",
+  "subtitleEn": "Discovering MTU and fragmentation in tunnels",
+  "descriptionEn": "Find the largest packet size without fragmentation using Don't Fragment; critical for slow VPN, GRE, PPPoE and branch links."
+ },
+ "کشف پورت‌های باز شنود و پردازه متناظر (PID)": {
+  "titleEn": "کشف پورت‌های باز شنود و پردازه متناظر (PID)",
+  "subtitleEn": "Find open listening ports and the owning PID",
+  "descriptionEn": "Identify the software holding ports 80, 443, 3389 or 8080 on servers and clients to resolve port conflicts."
+ },
+ "ریست کامل پشته شبکه TCP/IP، Winsock و کش DNS": {
+  "titleEn": "ریست کامل پشته شبکه TCP/IP، Winsock و کش DNS",
+  "subtitleEn": "Full reset of the TCP/IP stack, Winsock and DNS cache",
+  "descriptionEn": "Helpdesk rescue script for clients that are connected to Wi-Fi or LAN but have no internet or ping."
+ },
+ "مسیریابی پیشرفته و تحلیل پکت‌لاس با Pathping": {
+  "titleEn": "مسیریابی پیشرفته و تحلیل پکت‌لاس با Pathping",
+  "subtitleEn": "Advanced routing and packet-loss analysis with pathping",
+  "descriptionEn": "The -n and -d switches skip reverse DNS and make tracing much faster; pathping shows loss percentage for each hop."
+ },
+ "مشاهده و پاکسازی جدول ARP برای رفع تداخل IP": {
+  "titleEn": "مشاهده و پاکسازی جدول ARP برای رفع تداخل IP",
+  "subtitleEn": "View and clear the ARP table to fix IP conflicts",
+  "descriptionEn": "When an IP conflict occurs or a switch/server changes, clear the client's ARP table to reveal the conflicting MAC."
+ },
+ "راهنمای سریع ساب‌نتینگ و تعداد هاست‌های مفید": {
+  "titleEn": "راهنمای سریع سابنتینگ و تعداد هاست‌های مفید",
+  "subtitleEn": "Quick subnetting and usable-host reference",
+  "descriptionEn": "Usable hosts are 2 to the power of the number of host bits minus 2, excluding the network and broadcast addresses."
+ },
+ "تعریف VLAN و تخصیص پورت Access در سوئیچ سیسکو": {
+  "titleEn": "تعریف VLAN و تخصیص پورت Access در سوئیچ سیسکو",
+  "subtitleEn": "Create a VLAN and assign access ports on a Cisco switch",
+  "descriptionEn": "Separate broadcast domains by department for security and performance, placing client ports in the right VLAN."
+ },
+ "پیکربندی پورت Trunk و کپسوله‌سازی 802.1Q": {
+  "titleEn": "پیکربندی پورت Trunk و کپسولهسازی 802.1Q",
+  "subtitleEn": "Configure a trunk port with 802.1Q encapsulation",
+  "descriptionEn": "switchport nonegotiate disables DTP and prevents VLAN hopping attacks."
+ },
+ "اینتر-وی‌لن روتینگ (Router-on-a-Stick)": {
+  "titleEn": "اینتر-ویلن روتینگ (Router-on-a-Stick)",
+  "subtitleEn": "Inter-VLAN routing (router on a stick)",
+  "descriptionEn": "Route between VLANs through router subinterfaces so sales clients can reach servers and other VLANs."
+ },
+ "پیکربندی پروتکل مسیریابی OSPF تک ناحیه‌ای (Single Area)": {
+  "titleEn": "پیکربندی پروتکل مسیریابی OSPF تک ناحیهای (Single Area)",
+  "subtitleEn": "Configure single-area OSPF",
+  "descriptionEn": "Enable OSPF area 0 and advertise subnets with wildcard masks; use passive-interface to stop Hello messages toward clients."
+ },
+ "تجمیع پورت‌ها با EtherChannel / LACP": {
+  "titleEn": "تجمیع پورتها با EtherChannel / LACP",
+  "subtitleEn": "Bundle ports with EtherChannel / LACP",
+  "descriptionEn": "LACP mode active combines two or more links into one, increasing bandwidth and removing loop risk."
+ },
+ "امن‌سازی دسترسی ریموت با SSH v2 و بستن Telnet": {
+  "titleEn": "امنسازی دسترسی ریموت با SSH v2 و بستن Telnet",
+  "subtitleEn": "Secure remote access with SSH v2 and disable Telnet",
+  "descriptionEn": "Telnet sends passwords in clear text; generate an RSA 2048 key, require local authentication and shut Telnet down."
+ },
+ "پیکربندی Port Security برای جلوگیری از کلاینت ناشناس": {
+  "titleEn": "پیکربندی Port Security برای جلوگیری از کلاینت ناشناس",
+  "subtitleEn": "Configure port security against unknown clients",
+  "descriptionEn": "If someone unplugs an employee's PC and connects a laptop, the switch port shuts down immediately."
+ },
+ "پیکربندی BGP Peering با شرکت مخابرات / ISP": {
+  "titleEn": "پیکربندی BGP Peering با شرکت مخابرات / ISP",
+  "subtitleEn": "Configure BGP peering with an ISP",
+  "descriptionEn": "Establish eBGP and advertise the public IP range; BGP is the core of Internet routing and datacentre-to-provider links."
+ },
+ "فیلتر دقیق مسیرها با IP Prefix-List و Route-Map": {
+  "titleEn": "فیلتر دقیق مسیرها با IP Prefix-List و Route-Map",
+  "subtitleEn": "Filter routes precisely with prefix lists and route maps",
+  "descriptionEn": "Control received and advertised routes and set local preference to prioritise branch Internet links."
+ },
+ "پیکربندی ریداندنسی گیت‌وی با HSRP / VRRP": {
+  "titleEn": "پیکربندی ریداندنسی گیتوی با HSRP / VRRP",
+  "subtitleEn": "Configure gateway redundancy with HSRP / VRRP",
+  "descriptionEn": "If the core uplink fails, priority drops and traffic moves to the second switch without an outage."
+ },
+ "ریدستریبیوشن امن بین پروتکل‌های مسیریابی (OSPF & BGP)": {
+  "titleEn": "ریدستریبیوشن امن بین پروتکلهای مسیریابی (OSPF & BGP)",
+  "subtitleEn": "Safe redistribution between OSPF and BGP",
+  "descriptionEn": "Always use a route map: mutual redistribution without one creates a routing loop and can lock up the whole network."
+ },
+ "مانیتورینگ و شنود ترافیک با SPAN (Port Mirroring)": {
+  "titleEn": "مانیتورینگ و شنود ترافیک با SPAN (Port Mirroring)",
+  "subtitleEn": "Monitor traffic with SPAN (port mirroring)",
+  "descriptionEn": "Send a copy of server traffic to a monitoring system or firewall for Wireshark, IDS/IPS and flow analysis."
+ },
+ "تست کامل سلامت اکتیو دایرکتوری و همگام‌سازی DCها": {
+  "titleEn": "تست کامل سلامت اکتیو دایرکتوری و همگامسازی DCها",
+  "subtitleEn": "Full Active Directory health and DC replication test",
+  "descriptionEn": "Run the 22 dcdiag tests first when logons are slow or domain policies are not applied."
+ },
+ "یافتن و انتقال رول‌های پنج‌گانه FSMO به سرور دیگر": {
+  "titleEn": "یافتن و انتقال رولهای پنجگانه FSMO به سرور دیگر",
+  "subtitleEn": "Find and transfer the five FSMO roles",
+  "descriptionEn": "When upgrading a domain controller or losing the primary DC, transfer the PDC, RID, Schema, Naming and Infrastructure roles."
+ },
+ "اعمال فوری تغییرات پالیسی و گزارش‌گیری GPO": {
+  "titleEn": "اعمال فوری تغییرات پالیسی و گزارشگیری GPO",
+  "subtitleEn": "Force policy refresh and report on GPOs",
+  "descriptionEn": "The HTML report shows exactly which GPOs applied and which were denied."
+ },
+ "غیرفعال‌سازی پروتکل ناامن SMBv1 در سرورها": {
+  "titleEn": "غیرفعالسازی پروتکل ناامن SMBv1 در سرورها",
+  "subtitleEn": "Disable insecure SMBv1 on servers",
+  "descriptionEn": "Use this PowerShell command to close the SMBv1 vulnerability behind WannaCry on file servers and DCs."
+ },
+ "کشف لاگ‌های ورود ناموفق و حملات Brute Force (Event 4625)": {
+  "titleEn": "کشف لاگهای ورود ناموفق و حملات Brute Force (Event 4625)",
+  "subtitleEn": "Find failed logons and brute-force attacks (Event 4625)",
+  "descriptionEn": "Quickly extract security logs to identify the attacker IP and repeated bad passwords against Active Directory."
+ },
+ "مدیریت و قطع نشست‌های معلق ریموت دسکتاپ (RDP)": {
+  "titleEn": "مدیریت و قطع نشستهای معلق ریموت دسکتاپ (RDP)",
+  "subtitleEn": "Manage and disconnect stuck RDP sessions",
+  "descriptionEn": "qwinsta lists sessions and IDs; rwinsta disconnects a stuck session when the connection limit error appears."
+ },
+ "پیکربندی DHCP Failover بین دو سرور دامین": {
+  "titleEn": "پیکربندی DHCP Failover بین دو سرور دامین",
+  "subtitleEn": "Configure DHCP failover between two domain servers",
+  "descriptionEn": "Hot standby keeps client address assignment alive: if DC01 goes down, the second server responds in under a second."
+ },
+ "فایروال پیشرفته ضد Brute Force روی Winbox و SSH": {
+  "titleEn": "فایروال پیشرفته ضد Brute Force روی Winbox و SSH",
+  "subtitleEn": "Advanced anti-brute-force firewall for Winbox and SSH",
+  "descriptionEn": "Attacker IPs are automatically blacklisted and dropped for 24 hours after three failed attempts."
+ },
+ "پورت فورواردینگ (DST-NAT) و حل مشکل Hairpin NAT": {
+  "titleEn": "پورت فورواردینگ (DST-NAT) و حل مشکل Hairpin NAT",
+  "subtitleEn": "Port forwarding (DST-NAT) and fixing hairpin NAT",
+  "descriptionEn": "Without a hairpin NAT rule, internal users cannot reach the local server through its public static IP."
+ },
+ "مدیریت و سهمیه‌بندی پهنای باند با Simple Queue": {
+  "titleEn": "مدیریت و سهمیهبندی پهنای باند با Simple Queue",
+  "subtitleEn": "Bandwidth management with Simple Queue",
+  "descriptionEn": "Limit heavy users and guarantee bandwidth for the Rahkaran servers, office automation and VoIP calls."
+ },
+ "راه‌اندازی سرور مدرن و پرسرعت WireGuard VPN": {
+  "titleEn": "راهاندازی سرور مدرن و پرسرعت WireGuard VPN",
+  "subtitleEn": "Set up a fast modern WireGuard VPN server",
+  "descriptionEn": "WireGuard is the modern, fast and lightweight replacement for older L2TP and PPTP protocols."
+ },
+ "اسکریپت مانیتورینگ خودکار لینک‌ها (Netwatch Failover)": {
+  "titleEn": "اسکریپت مانیتورینگ خودکار لینکها (Netwatch Failover)",
+  "subtitleEn": "Automatic link monitoring with Netwatch failover",
+  "descriptionEn": "Switch the default gateway to the backup link automatically, without sending an engineer on site."
+ },
+ "خروجی بکاپ کامل به صورت فایل متنی بدون پسوردها": {
+  "titleEn": "خروجی بکاپ کامل به صورت فایل متنی بدون پسوردها",
+  "subtitleEn": "Full text backup export without passwords",
+  "descriptionEn": "A .rsc text file can be read, edited and applied line by line on any other router model."
+ },
+ "ردیابی زنده پکت‌ها با Debug Flow در کنسول فورتی‌گیت": {
+  "titleEn": "ردیابی زنده پکتها با Debug Flow در کنسول فورتیگیت",
+  "subtitleEn": "Live packet tracing with debug flow on FortiGate",
+  "descriptionEn": "The most valuable FortiGate command: it states exactly which policy matched or why a packet was denied."
+ },
+ "اسنیفر پکت‌های شبکه با هدر و پورت (Packet Sniffer)": {
+  "titleEn": "اسنیفر پکتهای شبکه با هدر و پورت (Packet Sniffer)",
+  "subtitleEn": "Packet sniffer with headers and ports",
+  "descriptionEn": "Shows IP and port headers at level 4 and the hex payload at level 6 without attaching a laptop or Wireshark."
+ },
+ "تعریف Virtual IP (VIP) و رول پالیسی فوروارد پورت": {
+  "titleEn": "تعریف Virtual IP (VIP) و رول پالیسی فوروارد پورت",
+  "subtitleEn": "Define a Virtual IP (VIP) and a port-forwarding policy",
+  "descriptionEn": "The standard way to publish internal server ports on the firewall's public static IP."
+ },
+ "بررسی وضعیت کلاستر دوگانه (HA Status & Checksum)": {
+  "titleEn": "بررسی وضعیت کلاستر دوگانه (HA Status & Checksum)",
+  "subtitleEn": "Check HA cluster status and checksums",
+  "descriptionEn": "If the two checksums differ, the configurations are not in sync and failover will fail."
+ },
+ "بررسی و ریستارت تونل‌های IPsec Site-to-Site بین شعب": {
+  "titleEn": "بررسی و ریستارت تونلهای IPsec Site-to-Site بین شعب",
+  "subtitleEn": "Check and reset site-to-site IPsec tunnels",
+  "descriptionEn": "When branch connectivity drops, clearing phase 1 restarts the IKE negotiation."
+ },
+ "تست سلامت حافظه رم (RAM) با Windows Memory Diagnostic": {
+  "titleEn": "تست سلامت حافظه رم (RAM) با Windows Memory Diagnostic",
+  "subtitleEn": "Test RAM health with Windows Memory Diagnostic",
+  "descriptionEn": "The first step on systems that crash suddenly or show a Memory Management blue screen."
+ },
+ "بررسی وضعیت سلامت هارد دیسک و SSD با S.M.A.R.T": {
+  "titleEn": "بررسی وضعیت سلامت هارد دیسک و SSD با S.M.A.R.T",
+  "subtitleEn": "Check HDD and SSD health with S.M.A.R.T",
+  "descriptionEn": "If the status is anything other than OK or Healthy, back up the data and replace the drive immediately."
+ },
+ "ترمیم عمیق ویندوز با SFC و تصویر رسمی DISM": {
+  "titleEn": "ترمیم عمیق ویندوز با SFC و تصویر رسمی DISM",
+  "subtitleEn": "Deep Windows repair with SFC and DISM",
+  "descriptionEn": "DISM repairs the component store from Microsoft servers, then SFC fixes the protected system files."
+ },
+ "تولید گزارش جامع سلامت و ظرفیت باتری لپ‌تاپ": {
+  "titleEn": "تولید گزارش جامع سلامت و ظرفیت باتری لپتاپ",
+  "subtitleEn": "Generate a full laptop battery health report",
+  "descriptionEn": "The HTML report compares the original design capacity with the current capacity graphically."
+ },
+ "ریستارت و پاکسازی کامل صف پرینت (Spooler Purge)": {
+  "titleEn": "ریستارت و پاکسازی کامل صف پرینت (Spooler Purge)",
+  "subtitleEn": "Restart and purge the print queue",
+  "descriptionEn": "Removes corrupted jobs stuck in the queue and restarts the Spooler service successfully."
+ },
+ "رفع خطای آفلاین شدن اشتباهی پرینترهای شبکه (SNMP Fix)": {
+  "titleEn": "رفع خطای آفلاین شدن اشتباهی پرینترهای شبکه (SNMP Fix)",
+  "subtitleEn": "Fix printers incorrectly shown as offline (SNMP)",
+  "descriptionEn": "HP and Canon printers are marked offline when SNMP responses do not arrive, even though they ping and their web page opens."
+ },
+ "حل خطای معروف 0x0000011b پرینترهای اشتراکی شبکه": {
+  "titleEn": "حل خطای معروف 0x0000011b پرینترهای اشتراکی شبکه",
+  "subtitleEn": "Fix the 0x0000011b shared printer error",
+  "descriptionEn": "Caused by Microsoft security updates to RPC authentication for shared printers on Windows 10 and 11."
+ },
+ "تبدیل پورت ناپایدار WSD به پورت استاندارد TCP/IP": {
+  "titleEn": "تبدیل پورت ناپایدار WSD به پورت استاندارد TCP/IP",
+  "subtitleEn": "Replace unstable WSD ports with standard TCP/IP ports",
+  "descriptionEn": "Windows WSD is very unstable and loses printers; switching to a TCP/IP port solves it permanently."
+ }
+}
