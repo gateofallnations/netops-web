@@ -1,0 +1,1035 @@
+{
+ "title_fa": "دوره Network+ — مهدی شاه‌محمدی",
+ "title_en": "Network+ Course — Mahdi Shahmohammadi",
+ "source": "Network+ / Summer 2023 / Mahdi Shahmohammadi",
+ "lessons": [
+  {
+   "id": "l01",
+   "fa": "تاریخ فناوری اطلاعات",
+   "en": "History of Information Technology",
+   "sum_fa": "از عصر مکانیک تا عصر دیجیتال؛ چگونه ارتباطات انسانی به شبکه‌های کامپیوتری رسید.",
+   "sum_en": "From the mechanical age to the digital age; how human communication became computer networking.",
+   "body_fa": [
+    "ارتباطات انسانی سه دوره را پشت سر گذاشته است. در عصر مکانیک، انتقال پیام وابسته به حرکت فیزیکی بود: پیک، نامه و علامت‌های دودی. سرعت انتقال اطلاعات برابر با سرعت وسیله‌ی حمل آن بود.",
+    "با کشف الکتریسیته و سپس تلگراف، عصر الکترونیک آغاز شد. برای نخستین بار پیام بدون جابه‌جایی جسم، فقط با یک رشته سیم و در فاصله‌های دور منتقل شد. تلگراف به کد مورس نیاز داشت: کدی که هر حرف را به ترکیبی از پالس‌های کوتاه و بلند تبدیل می‌کرد.",
+    "پس از آن تلفن آمد و صدا را به سیگنال الکتریکی تبدیل کرد؛ اما هنوز هر تماس به یک مسیر اختصاصی نیاز داشت. اختراع ترانزیستور و سپس مدارهای مجتمع، راه را برای عصر دیجیتال باز کرد: تبدیل هر نوع اطلاعات (متن، صدا، تصویر) به بیت‌های ۰ و ۱ و انتقال آن روی یک بستر مشترک."
+   ],
+   "body_en": [
+    "Human communication went through three eras. In the mechanical era, a message could not travel faster than the person or object carrying it: messengers, letters and smoke signals.",
+    "Electricity and the telegraph started the electronic era. For the first time a message travelled over a wire, without moving a physical object. Telegraphy needed Morse code, which encodes each letter as a pattern of short and long pulses.",
+    "The telephone carried voice as an electrical signal, but every call still needed its own dedicated path. The transistor and then the integrated circuit opened the digital era: any information — text, voice, video — becomes 0s and 1s and shares one common medium."
+   ],
+   "keys_fa": [
+    "عصر مکانیک: انتقال پیام همراه با جابه‌جایی فیزیکی",
+    "عصر الکترونیک: تلگراف، کد مورس، تلفن",
+    "عصر دیجیتال: ترانزیستور، مدار مجتمع، بیت و بایت"
+   ],
+   "keys_en": [
+    "Mechanical era: the message travels with a physical carrier",
+    "Electronic era: telegraph, Morse code, telephone",
+    "Digital era: transistor, IC, bits and bytes"
+   ],
+   "figures": [
+    "l01_1.jpg",
+    "l01_2.jpg"
+   ]
+  },
+  {
+   "id": "l02",
+   "fa": "DSL و Dial-up",
+   "en": "DSL and Dial-up",
+   "sum_fa": "تفاوت اینترنت شماره‌گیری با اینترنت پرسرعت روی زوج سیم مسی.",
+   "sum_en": "How dial-up internet differs from always-on broadband over a copper pair.",
+   "body_fa": [
+    "در Dial-up مودم شماره‌ی ISP را می‌گیرد و یک تماس تلفنی واقعی برقرار می‌کند. کل پهنای باند خط اشغال می‌شود، بنابراین در حین اتصال نمی‌توان تماس گرفت. سرعت حداکثر حدود ۵۶ کیلوبیت بر ثانیه است و هر اتصال زمان برقراری دارد.",
+    "DSL همین زوج سیم مسی را به روشی هوشمندانه‌تر استفاده می‌کند: باند فرکانسی پایین برای مکالمه تلفن و باند بالا برای داده. به همین دلیل خط همیشه متصل است و همزمان می‌توان تماس گرفت و دانلود کرد.",
+    "در ایران، بستر فیزیکی خطوط توسط شرکت ارتباطات زیرساخت (TIC) تأمین می‌شود و ISPها روی آن سرویس می‌فروشند. تجهیزات سمت مرکز مخابراتی DSLAM نام دارد که ترافیک کاربران ADSL و VDSL را جمع می‌کند و به شبکه‌ی اترنت پشت سر خود می‌فرستد."
+   ],
+   "body_en": [
+    "Dial-up dials the ISP and opens a real phone call. The whole line is occupied, so you cannot make a call while connected. The maximum speed is about 56 kbit/s and every session needs a setup time.",
+    "DSL uses the same copper pair more cleverly: the low frequency band carries the phone call, the higher band carries data. The line is always on and voice and data work at the same time.",
+    "The physical copper plant is owned by the infrastructure operator, while ISPs sell service on top of it. At the exchange, a DSLAM aggregates ADSL and VDSL subscribers and forwards their traffic to the Ethernet network behind it."
+   ],
+   "keys_fa": [
+    "Dial-up: اشغال کامل خط، حداکثر ۵۶k، شماره‌گیری",
+    "DSL: همیشه متصل، همزمانی صدا و داده",
+    "DSLAM: جمع‌کننده‌ی خطوط ADSL/VDSL در مرکز مخابراتی"
+   ],
+   "keys_en": [
+    "Dial-up: line busy, up to 56k, dials each time",
+    "DSL: always on, voice and data together",
+    "DSLAM: aggregates ADSL/VDSL lines at the exchange"
+   ],
+   "figures": [
+    "l02_1.jpg"
+   ]
+  },
+  {
+   "id": "l03",
+   "fa": "انواع DSL",
+   "en": "DSL Types",
+   "sum_fa": "Symmetric و Asymmetric؛ تفاوت سرعت آپلود و دانلود.",
+   "sum_en": "Symmetric versus asymmetric: the difference between upstream and downstream speed.",
+   "body_fa": [
+    "در سرویس Symmetric سرعت آپلود و دانلود برابر است. این نوع برای سازمان‌هایی مناسب است که سرور دارند یا حجم ارسال داده‌شان بالاست؛ نمونه‌های آن SDSL و HDSL هستند.",
+    "در سرویس Asymmetric سرعت دانلود بیشتر از آپلود است، چون کاربر خانگی معمولاً بیشتر دریافت می‌کند تا ارسال. ADSL و VDSL از این خانواده‌اند.",
+    "ADSL روی خطوط قدیمی و طولانی کار می‌کند و تا چند مگابیت می‌رسد. VDSL فرکانس بالاتری استفاده می‌کند، سرعت بیشتری می‌دهد اما برد کوتاه‌تری دارد؛ به همین دلیل برای فیبر تا کابینت (FTTC) مناسب است."
+   ],
+   "body_en": [
+    "A symmetric service gives the same upstream and downstream speed. It suits organisations that host servers or upload a lot of data; SDSL and HDSL are examples.",
+    "An asymmetric service gives more download than upload, which matches home usage. ADSL and VDSL belong to this family.",
+    "ADSL works over long, older copper lines and reaches a few Mbit/s. VDSL uses a wider frequency band, is faster but has a shorter reach, which makes it a good fit for fibre-to-the-cabinet."
+   ],
+   "keys_fa": [
+    "Symmetric: آپلود = دانلود (SDSL، HDSL)",
+    "Asymmetric: دانلود > آپلود (ADSL، VDSL)",
+    "VDSL سریع‌تر ولی با برد کوتاه‌تر"
+   ],
+   "keys_en": [
+    "Symmetric: upload = download (SDSL, HDSL)",
+    "Asymmetric: download > upload (ADSL, VDSL)",
+    "VDSL is faster but reaches a shorter distance"
+   ],
+   "figures": [
+    "l03_1.jpg",
+    "l03_2.jpg"
+   ]
+  },
+  {
+   "id": "l04",
+   "fa": "سیگنال آنالوگ و دیجیتال",
+   "en": "Analog and Digital Waves",
+   "sum_fa": "پیوسته در برابر گسسته؛ چرا کامپیوترها فقط ۰ و ۱ می‌فهمند.",
+   "sum_en": "Continuous versus discrete: why computers only understand 0 and 1.",
+   "body_fa": [
+    "سیگنال آنالوگ پیوسته است و در هر لحظه می‌تواند هر مقداری بگیرد. صدا، نور و دما نمونه‌های طبیعی آن هستند. مزیتش وفاداری بالا و سادگی تولید است، اما نویز به‌راحتی روی آن سوار می‌شود و با تقویت، نویز هم تقویت می‌شود.",
+    "سیگنال دیجیتال فقط چند سطح مشخص دارد؛ در ساده‌ترین حالت دو سطح: ۰ و ۱. چون مقادیر میانی معنا ندارند، نویز تا زمانی که سطح را از آستانه رد نکند، اثر ندارد و داده قابل بازسازی است.",
+    "تبدیل آنالوگ به دیجیتال با نمونه‌برداری (Sampling) و کوانتیزه‌کردن انجام می‌شود. هرچه نرخ نمونه‌برداری و تعداد بیت‌های هر نمونه بیشتر باشد، بازسازی دقیق‌تر است."
+   ],
+   "body_en": [
+    "An analog signal is continuous and can take any value at any instant. Sound, light and temperature are natural examples. It is faithful and easy to generate, but noise adds on top of it, and amplifying the signal amplifies the noise too.",
+    "A digital signal has only a few defined levels, in the simplest case two: 0 and 1. Intermediate values mean nothing, so noise has no effect until it pushes the level past a threshold, and the data can be regenerated exactly.",
+    "Analog to digital conversion uses sampling and quantisation. The higher the sampling rate and the more bits per sample, the more accurate the reconstruction."
+   ],
+   "keys_fa": [
+    "آنالوگ: پیوسته، حساس به نویز",
+    "دیجیتال: گسسته، قابل بازسازی",
+    "نمونه‌برداری + کوانتیزه‌کردن = تبدیل A/D"
+   ],
+   "keys_en": [
+    "Analog: continuous and noise sensitive",
+    "Digital: discrete and regenerable",
+    "Sampling plus quantisation gives A/D conversion"
+   ],
+   "figures": [
+    "l04_1.jpg",
+    "l04_2.jpg"
+   ]
+  },
+  {
+   "id": "l05",
+   "fa": "شبکه GSM",
+   "en": "GSM Network",
+   "sum_fa": "معماری شبکه موبایل: BTS، BSC، MSC و مفهوم سلول.",
+   "sum_en": "Mobile network architecture: BTS, BSC, MSC and the cell concept.",
+   "body_fa": [
+    "GSM شبکه‌ای سلولی است: پوشش جغرافیایی به سلول‌های کوچک تقسیم می‌شود و هر سلول یک ایستگاه پایه (BTS) دارد. فرکانس‌ها با فاصله‌ی کافی بین سلول‌های همسایه تکرار می‌شوند تا تداخل نداشته باشند.",
+    "ایستگاه‌های پایه به کنترلر (BSC) وصل‌اند و کنترلرها به مرکز سوئیچینگ موبایل (MSC). MSC وظیفه‌ی مسیریابی تماس، اتصال به شبکه تلفن عمومی و مدیریت جابه‌جایی کاربر بین سلول‌ها (Handover) را دارد.",
+    "هر مشترک یک SIM با شناسه‌ی یکتا (IMSI) دارد که در مرکز ثبت‌نام (HLR) تعریف می‌شود. با افزودن GPRS و EDGE امکان انتقال داده روی همان شبکه فراهم شد و نسل‌های بعدی (3G/4G/5G) همین معماری را با سرعت بالاتر ادامه دادند."
+   ],
+   "body_en": [
+    "GSM is a cellular network: coverage is divided into small cells, each served by a base station (BTS). Frequencies are reused between neighbouring cells with enough distance to avoid interference.",
+    "Base stations connect to a controller (BSC) and controllers connect to the mobile switching centre (MSC). The MSC routes calls, connects to the public telephone network and manages handover between cells.",
+    "Every subscriber has a SIM with a unique identity (IMSI) registered in the HLR database. GPRS and EDGE added packet data on the same network, and later generations kept the same architecture with higher speeds."
+   ],
+   "keys_fa": [
+    "سلول + BTS: پوشش رادیویی",
+    "BSC و MSC: کنترل و سوئیچینگ",
+    "SIM/IMSI و HLR: هویت و ثبت‌نام مشترک"
+   ],
+   "keys_en": [
+    "Cell plus BTS: radio coverage",
+    "BSC and MSC: control and switching",
+    "SIM/IMSI and HLR: subscriber identity and registry"
+   ],
+   "figures": [
+    "l05_1.jpg",
+    "l05_2.jpg",
+    "l05_3.jpg"
+   ]
+  },
+  {
+   "id": "l06",
+   "fa": "Broadband و Baseband",
+   "en": "Broadband & Baseband",
+   "sum_fa": "یک کانال یا چند کانال؛ تفاوت باند پایه و باند پهن.",
+   "sum_en": "One channel or many: baseband versus broadband transmission.",
+   "body_fa": [
+    "در Baseband تمام ظرفیت رسانه به یک سیگنال اختصاص می‌یابد. سیگنال دیجیتال باند پایه مستقیماً روی کابل ارسال می‌شود؛ اترنت روی زوج به‌هم‌تابیده نمونه‌ی کلاسیک آن است.",
+    "در Broadband رسانه به چند باند فرکانسی تقسیم می‌شود و هر باند یک کانال مستقل است. با تقسیم‌بندی فرکانسی (FDM) می‌توان همزمان چند سرویس را روی یک کابل منتقل کرد؛ کابل coaxial تلویزیون نمونه‌ی خوبی است.",
+    "به‌طور کلی Baseband ساده‌تر و ارزان‌تر است و برای فواصل کوتاه مناسب است؛ Broadband ظرفیت بیشتری می‌دهد ولی تجهیزات پیچیده‌تری می‌خواهد."
+   ],
+   "body_en": [
+    "In baseband transmission the whole capacity of the medium carries one signal. A digital baseband signal goes directly onto the cable; Ethernet over twisted pair is the classic example.",
+    "In broadband transmission the medium is split into several frequency bands, each an independent channel. Frequency division multiplexing (FDM) lets several services share one cable; coaxial television cable is a good example.",
+    "Baseband is simpler and cheaper and suits short distances. Broadband provides more capacity but needs more complex equipment."
+   ],
+   "keys_fa": [
+    "Baseband: یک سیگنال، کل ظرفیت رسانه",
+    "Broadband: چند باند فرکانسی، چند کانال",
+    "FDM: تقسیم رسانه بر اساس فرکانس"
+   ],
+   "keys_en": [
+    "Baseband: one signal uses the whole medium",
+    "Broadband: several frequency bands, several channels",
+    "FDM: sharing a medium by frequency"
+   ],
+   "figures": [
+    "l06_1.jpg"
+   ]
+  },
+  {
+   "id": "l07",
+   "fa": "تجهیزات غیرفعال و فعال شبکه",
+   "en": "Passive and Active Network Equipment",
+   "sum_fa": "چه چیزهایی برق مصرف نمی‌کنند و چه چیزهایی سیگنال را پردازش می‌کنند.",
+   "sum_en": "What consumes no power and what actually processes the signal.",
+   "body_fa": [
+    "تجهیزات غیرفعال (Passive) هیچ انرژی الکتریکی مصرف نمی‌کنند و فقط بستر عبور یا نظم‌دهی فیزیکی را فراهم می‌کنند: کابل، کیستون، پچ‌پنل، سوکت روی دیوار، داکت و ترانکینگ، رک و پچ‌کورد.",
+    "تجهیزات فعال (Active) برق مصرف می‌کنند و سیگنال را تولید، تقویت یا پردازش می‌کنند: سوئیچ، روتر، هاب، مودم، اکسس‌پوینت، ریپیتر، مدیا کانورتر و فایروال.",
+    "این تفکیک در طراحی مهم است: خطاهای لایه فیزیکی معمولاً در بخش غیرفعال رخ می‌دهد (کابل شکسته، کیستون شل، پچ‌کورد معیوب) و با تستر کابل پیدا می‌شود، در حالی که خطاهای منطقی در بخش فعال بررسی می‌شوند."
+   ],
+   "body_en": [
+    "Passive equipment uses no electrical power and only provides the physical path or physical order: cable, keystone jack, patch panel, wall outlet, conduit and trunking, rack and patch cord.",
+    "Active equipment consumes power and generates, amplifies or processes the signal: switch, router, hub, modem, access point, repeater, media converter and firewall.",
+    "The distinction matters in troubleshooting: physical layer faults usually live in the passive part (broken cable, loose jack, faulty patch cord) and are found with a cable tester, while logical faults are investigated in the active part."
+   ],
+   "keys_fa": [
+    "غیرفعال: کابل، کیستون، پچ‌پنل، داکت، رک",
+    "فعال: سوئیچ، روتر، مودم، AP، ریپیتر",
+    "خطای فیزیکی → تستر کابل؛ خطای منطقی → تجهیز فعال"
+   ],
+   "keys_en": [
+    "Passive: cable, keystone, patch panel, conduit, rack",
+    "Active: switch, router, modem, AP, repeater",
+    "Physical fault: cable tester. Logical fault: active device"
+   ],
+   "figures": [
+    "l07_1.jpg",
+    "l07_2.jpg",
+    "l07_3.jpg"
+   ]
+  },
+  {
+   "id": "l08",
+   "fa": "IEEE و استانداردهای شبکه",
+   "en": "IEEE and Network Standards",
+   "sum_fa": "سازمانی که اترنت و وای‌فای را استاندارد کرد: خانواده 802.",
+   "sum_en": "The body behind Ethernet and Wi-Fi: the 802 family.",
+   "body_fa": [
+    "IEEE یک انجمن مهندسی بین‌المللی است که استانداردهای فنی بسیاری را منتشر می‌کند. در شبکه، کمیته 802 مسئول استانداردهای شبکه محلی و شهری است.",
+    "مهم‌ترین اعضای این خانواده: 802.3 برای اترنت، 802.11 برای شبکه بی‌سیم (Wi-Fi)، 802.15 برای شبکه شخصی بی‌سیم مانند بلوتوث و 802.16 برای دسترسی بی‌سیم شهری (WiMAX).",
+    "استاندارد بودن یعنی تجهیزات سازندگان مختلف می‌توانند با هم کار کنند. به همین دلیل یک سوئیچ ساخت یک برند با کارت شبکه‌ی برند دیگر در یک شبکه اترنت به‌درستی کار می‌کند."
+   ],
+   "body_en": [
+    "IEEE is an international engineering association that publishes many technical standards. For networking, the 802 committee owns local and metropolitan area network standards.",
+    "The key members: 802.3 for Ethernet, 802.11 for wireless LAN (Wi-Fi), 802.15 for wireless personal area networks such as Bluetooth, and 802.16 for wireless metropolitan access (WiMAX).",
+    "Standards mean equipment from different vendors can interoperate. That is why a switch from one brand works correctly with a network card from another brand on the same Ethernet network."
+   ],
+   "keys_fa": [
+    "802.3 = اترنت",
+    "802.11 = Wi-Fi",
+    "802.15 = بلوتوث / WPAN، 802.16 = WiMAX"
+   ],
+   "keys_en": [
+    "802.3 is Ethernet",
+    "802.11 is Wi-Fi",
+    "802.15 is Bluetooth/WPAN, 802.16 is WiMAX"
+   ],
+   "figures": [
+    "l08_1.jpg",
+    "l08_2.jpg"
+   ]
+  },
+  {
+   "id": "l09",
+   "fa": "شبکه چیست؟",
+   "en": "What is a Network?",
+   "sum_fa": "تعریف گره، لینک و اشتراک منابع.",
+   "sum_en": "Nodes, links and shared resources.",
+   "body_fa": [
+    "شبکه مجموعه‌ای از دو یا چند دستگاه است که با یک بستر ارتباطی به هم وصل شده‌اند تا داده و منابع را به اشتراک بگذارند. هر دستگاه متصل یک گره (Node) و هر مسیر ارتباطی یک لینک (Link) نام دارد.",
+    "کوچک‌ترین شبکه می‌تواند دو لپ‌تاپ باشد که با یک کابل به هم وصل شده‌اند؛ بزرگ‌ترین شبکه، اینترنت است که میلیاردها گره را در سراسر جهان به هم متصل می‌کند.",
+    "هدف همیشه یکی است: انتقال داده از یک نقطه به نقطه‌ی دیگر با کمترین خطا و هزینه. هر چیزی که این انتقال را ممکن یا بهتر کند — کابل، سوئیچ، پروتکل — بخشی از شبکه است."
+   ],
+   "body_en": [
+    "A network is two or more devices connected by a communication medium so they can share data and resources. Each connected device is a node and each communication path is a link.",
+    "The smallest network can be two laptops joined by one cable; the largest is the Internet, connecting billions of nodes worldwide.",
+    "The goal is always the same: move data from one point to another with the least error and cost. Anything that makes that transfer possible or better — cable, switch, protocol — is part of the network."
+   ],
+   "keys_fa": [
+    "گره = دستگاه متصل",
+    "لینک = مسیر ارتباطی",
+    "هدف = اشتراک منابع و انتقال داده"
+   ],
+   "keys_en": [
+    "Node: a connected device",
+    "Link: the communication path",
+    "Goal: share resources and move data"
+   ],
+   "figures": [
+    "l09_1.jpg",
+    "l09_2.jpg"
+   ]
+  },
+  {
+   "id": "l10",
+   "fa": "چرا شبکه‌سازی می‌کنیم؟",
+   "en": "Why Do We Network?",
+   "sum_fa": "دلایل اقتصادی و عملیاتی اشتراک منابع.",
+   "sum_en": "The economic and operational reasons for sharing resources.",
+   "body_fa": [
+    "اشتراک منابع گران‌قیمت: یک پرینتر لیزری، یک اسکنر یا یک لینک اینترنت می‌تواند بین چند کاربر مشترک باشد. هزینه‌ی خرید و نگهداری به‌شدت کاهش می‌یابد.",
+    "اشتراک فایل و نرم‌افزار: کاربران بدون رفت‌وآمد با فلش، به فایل‌های مشترک دسترسی دارند و نرم‌افزارها به‌صورت مرکزی نصب و به‌روزرسانی می‌شوند.",
+    "ارتباطات: ایمیل، پیام‌رسان سازمانی، تماس صوتی و تصویری روی همان بستر شبکه انجام می‌شود.",
+    "مدیریت متمرکز و امنیت: حساب کاربری، سیاست‌های دسترسی و پشتیبان‌گیری از یک نقطه کنترل می‌شوند؛ در نتیجه خطای انسانی و هزینه‌ی پشتیبانی کم می‌شود."
+   ],
+   "body_en": [
+    "Sharing expensive resources: one laser printer, one scanner or one Internet link can serve many users, cutting purchase and maintenance cost.",
+    "Sharing files and software: users reach shared files without walking a USB stick around, and applications are installed and updated centrally.",
+    "Communication: email, corporate messaging, voice and video calls all run over the same network.",
+    "Central management and security: accounts, access policies and backups are controlled from one place, which reduces human error and support cost."
+   ],
+   "keys_fa": [
+    "کاهش هزینه با اشتراک منابع",
+    "دسترسی متمرکز به فایل و نرم‌افزار",
+    "مدیریت، امنیت و پشتیبان‌گیری متمرکز"
+   ],
+   "keys_en": [
+    "Lower cost through shared resources",
+    "Central access to files and software",
+    "Central management, security and backup"
+   ],
+   "figures": [
+    "l10_1.jpg",
+    "l10_2.jpg"
+   ]
+  },
+  {
+   "id": "l11",
+   "fa": "دسته‌بندی شبکه از دید مدیریتی",
+   "en": "Network Categories — Management View",
+   "sum_fa": "Peer-to-Peer در برابر Client-Server.",
+   "sum_en": "Peer-to-peer versus client-server.",
+   "body_fa": [
+    "در شبکه‌ی Peer-to-Peer همه‌ی دستگاه‌ها هم‌ارزند: هر کامپیوتر می‌تواند هم سرویس بدهد و هم سرویس بگیرد. راه‌اندازی ساده و ارزان است و برای دفترهای کوچک (Workgroup) مناسب است، اما مدیریت و امنیت آن با رشد تعداد دستگاه‌ها سخت می‌شود.",
+    "در شبکه‌ی Client-Server نقش‌ها تفکیک شده است: سرورها سرویس می‌دهند (فایل، چاپ، احراز هویت، ایمیل) و کلاینت‌ها مصرف‌کننده‌اند. مدیریت متمرکز، کنترل دسترسی دقیق و پشتیبان‌گیری آسان‌تر است.",
+    "هزینه‌ی سخت‌افزار و لایسنس سرور بالاتر است و سرور یک نقطه‌ی شکست محسوب می‌شود؛ به همین دلیل در طراحی‌های حرفه‌ای از افزونگی (Redundancy) استفاده می‌شود."
+   ],
+   "body_en": [
+    "In a peer-to-peer network all devices are equal: any computer can both provide and consume a service. It is cheap and simple and fits small offices (a workgroup), but management and security get hard as the number of devices grows.",
+    "In a client-server network roles are separated: servers provide services (file, print, authentication, mail) and clients consume them. Management is central, access control is precise and backup is easier.",
+    "Server hardware and licences cost more, and a server is a single point of failure, which is why professional designs add redundancy."
+   ],
+   "keys_fa": [
+    "P2P: هم‌ارز، ارزان، مناسب دفتر کوچک",
+    "Client-Server: نقش‌های تفکیک‌شده، مدیریت متمرکز",
+    "سرور = نقطه شکست؛ راه‌حل = افزونگی"
+   ],
+   "keys_en": [
+    "P2P: equal peers, cheap, good for small offices",
+    "Client-server: separated roles, central management",
+    "A server is a single point of failure; add redundancy"
+   ],
+   "figures": [
+    "l11_1.jpg",
+    "l11_2.jpg"
+   ]
+  },
+  {
+   "id": "l12",
+   "fa": "دسته‌بندی شبکه بر اساس نوع اتصال",
+   "en": "Network Categories — Connection Type",
+   "sum_fa": "سیمی و بی‌سیم؛ مزایا و محدودیت‌ها.",
+   "sum_en": "Wired and wireless: strengths and limits.",
+   "body_fa": [
+    "شبکه‌های سیمی با کابل مسی یا فیبر نوری ساخته می‌شوند. پایداری، سرعت بالا، تأخیر کم و امنیت بیشتر دارند، اما کابل‌کشی هزینه و محدودیت مکانی ایجاد می‌کند.",
+    "شبکه‌های بی‌سیم از امواج رادیویی استفاده می‌کنند: Wi-Fi در محیط اداری، شبکه سلولی در فضای باز، مایکروویو برای ارتباط بین ساختمان‌ها و ماهواره برای پوشش مناطق دورافتاده.",
+    "بی‌سیم انعطاف‌پذیری و تحرک می‌دهد، اما با تداخل، افت سرعت با فاصله، اشتراک رسانه و ریسک امنیتی بیشتر روبه‌روست. در عمل بیشتر شبکه‌ها ترکیبی از هر دو هستند."
+   ],
+   "body_en": [
+    "Wired networks use copper or fibre. They offer stability, high speed, low latency and better security, but cabling costs money and limits placement.",
+    "Wireless networks use radio: Wi-Fi indoors, cellular outdoors, microwave links between buildings and satellite for remote areas.",
+    "Wireless gives flexibility and mobility, but suffers interference, speed loss with distance, shared medium and higher security risk. In practice most networks combine both."
+   ],
+   "keys_fa": [
+    "سیمی: پایدار، سریع، امن، اما نیازمند کابل‌کشی",
+    "بی‌سیم: متحرک و انعطاف‌پذیر، اما تداخل‌پذیر",
+    "طرح واقعی = ترکیبی"
+   ],
+   "keys_en": [
+    "Wired: stable, fast, secure, but needs cabling",
+    "Wireless: mobile and flexible, but prone to interference",
+    "Real designs are hybrid"
+   ],
+   "figures": [
+    "l12_1.jpg",
+    "l12_2.jpg"
+   ]
+  },
+  {
+   "id": "l13",
+   "fa": "دسته‌بندی شبکه بر اساس گستره جغرافیایی",
+   "en": "Network Categories — Geographic Area",
+   "sum_fa": "از PAN و LAN تا MAN و WAN.",
+   "sum_en": "From PAN and LAN to MAN and WAN.",
+   "body_fa": [
+    "PAN شبکه‌ی شخصی با برد چند متر است؛ مثل اتصال هدفون بلوتوث به گوشی.",
+    "LAN شبکه‌ی محلی در یک ساختمان یا یک طبقه است. سرعت بالا، مالکیت واحد و مدیریت ساده دارد؛ اترنت و Wi-Fi ستون آن هستند.",
+    "CAN شبکه‌ی یک محوطه یا کمپوس دانشگاهی است و چند ساختمان نزدیک را پوشش می‌دهد.",
+    "MAN شبکه‌ی شهری است و یک شهر را پوشش می‌دهد؛ معمولاً با فیبر یا لینک بی‌سیم بین سایت‌ها ساخته می‌شود.",
+    "WAN شبکه‌ی گسترده است و کشورها و قاره‌ها را در بر می‌گیرد. اینترنت بزرگ‌ترین WAN است و لینک‌های آن معمولاً اجاره‌ای و از اپراتورها تأمین می‌شود."
+   ],
+   "body_en": [
+    "A PAN is a personal network of a few metres, such as Bluetooth headphones paired to a phone.",
+    "A LAN covers one building or floor. It is fast, single-owner and simple to manage; Ethernet and Wi-Fi are its backbone.",
+    "A CAN covers a campus and links several nearby buildings.",
+    "A MAN covers a city, usually built from fibre or wireless links between sites.",
+    "A WAN spans countries and continents. The Internet is the largest WAN and its links are usually leased from carriers."
+   ],
+   "keys_fa": [
+    "PAN → LAN → CAN → MAN → WAN",
+    "LAN: مالکیت واحد، سرعت بالا",
+    "WAN: لینک اجاره‌ای، پوشش جغرافیایی وسیع"
+   ],
+   "keys_en": [
+    "PAN, LAN, CAN, MAN, WAN",
+    "LAN: single owner, high speed",
+    "WAN: leased links, wide coverage"
+   ],
+   "figures": [
+    "l13_1.jpg",
+    "l13_2.jpg"
+   ]
+  },
+  {
+   "id": "l14",
+   "fa": "توپولوژی شبکه",
+   "en": "Network Topology",
+   "sum_fa": "چیدمان فیزیکی و منطقی گره‌ها: باس، ستاره، رینگ، مش و درختی.",
+   "sum_en": "Physical and logical layout of nodes: bus, star, ring, mesh and tree.",
+   "body_fa": [
+    "توپولوژی باس: همه‌ی گره‌ها روی یک کابل مشترک قرار می‌گیرند. ارزان است، اما یک قطعی در کابل کل شبکه را می‌خواباند و رفع خطا سخت است.",
+    "توپولوژی ستاره: هر گره با کابل مستقل به یک نقطه‌ی مرکزی (سوئیچ) وصل می‌شود. خطای یک گره بقیه را قطع نمی‌کند و مدیریت آسان است؛ امروز رایج‌ترین توپولوژی است. ضعف آن وابستگی به نقطه‌ی مرکزی است.",
+    "توپولوژی رینگ: گره‌ها در حلقه بسته می‌شوند و داده در یک جهت می‌چرخد. در نسخه‌ی دوحلقه‌ای، قطعی یک مسیر شبکه را از کار نمی‌اندازد.",
+    "توپولوژی مش: هر گره با چند گره دیگر ارتباط دارد. بالاترین تحمل خطا را دارد و در ستون فقرات و دیتاسنتر استفاده می‌شود، اما کابل‌کشی و هزینه‌ی آن زیاد است.",
+    "توپولوژی درختی (سلسله‌مراتبی): چند ستاره به هم وصل می‌شوند. برای شبکه‌های بزرگ سازمانی مناسب است و توسعه‌ی تدریجی را ممکن می‌کند."
+   ],
+   "body_en": [
+    "Bus: all nodes sit on one shared cable. It is cheap, but a single break drops the whole network and faults are hard to isolate.",
+    "Star: each node has its own cable to a central point, normally a switch. One faulty node does not disturb the others and management is simple; it is the dominant topology today. Its weakness is dependence on the centre.",
+    "Ring: nodes form a closed loop and data travels in one direction. With a dual ring, a single break does not stop the network.",
+    "Mesh: every node connects to several others. It has the highest fault tolerance and is used in backbones and data centres, at the cost of much more cabling.",
+    "Tree (hierarchical): several stars are linked together. It suits large enterprise networks and allows gradual growth."
+   ],
+   "keys_fa": [
+    "ستاره: رایج‌ترین، خطای مستقل هر گره",
+    "مش: بالاترین تحمل خطا، پرهزینه",
+    "درختی: توسعه‌پذیر برای سازمان بزرگ"
+   ],
+   "keys_en": [
+    "Star: most common, faults are isolated per node",
+    "Mesh: highest fault tolerance, highest cost",
+    "Tree: scalable for large organisations"
+   ],
+   "figures": [
+    "l14_1.jpg",
+    "l14_2.jpg",
+    "l14_3.jpg",
+    "l14_4.jpg"
+   ]
+  },
+  {
+   "id": "l15",
+   "fa": "کابل‌های شبکه",
+   "en": "Network Cables",
+   "sum_fa": "زوج به‌هم‌تابیده، کواکسیال و فیبر نوری با استانداردهای دسته‌بندی.",
+   "sum_en": "Twisted pair, coaxial and fibre, with their categories.",
+   "body_fa": [
+    "زوج به‌هم‌تابیده (UTP/STP): چهار جفت سیم مسی که تابیده شده‌اند تا نویز و همشنوایی (Crosstalk) کم شود. دسته‌بندی‌ها: Cat5e تا ۱ گیگابیت، Cat6 تا ۱۰ گیگابیت در ۵۵ متر، Cat6a تا ۱۰ گیگابیت در ۱۰۰ متر و Cat7 با شیلد کامل. حداکثر طول مجاز ۱۰۰ متر است.",
+    "کواکسیال: یک هادی مرکزی با شیلد فلزی. در گذشته برای اترنت باس استفاده می‌شد و امروز بیشتر در تلویزیون کابلی و دوربین آنالوگ دیده می‌شود.",
+    "فیبر نوری: داده با نور منتقل می‌شود، بنابراین در برابر نویز الکترومغناطیسی مصون است و برد بسیار بیشتری دارد. Single-mode برای فواصل طولانی (کیلومترها) و Multi-mode برای داخل ساختمان و دیتاسنتر استفاده می‌شود.",
+    "استاندارد سیم‌بندی RJ45 دو نوع است: T568A و T568B. کابل Straight برای اتصال دستگاه‌های ناهمسان (کامپیوتر به سوئیچ) و Crossover برای دستگاه‌های همسان (سوئیچ به سوئیچ) به کار می‌رود؛ در تجهیزات جدید Auto-MDI/MDIX این تفاوت را خودکار مدیریت می‌کند."
+   ],
+   "body_en": [
+    "Twisted pair (UTP/STP): four copper pairs twisted to reduce noise and crosstalk. Categories: Cat5e up to 1 Gbit/s, Cat6 up to 10 Gbit/s over 55 m, Cat6a up to 10 Gbit/s over 100 m, and Cat7 with full shielding. The maximum channel length is 100 m.",
+    "Coaxial: a central conductor with a metal shield. It carried bus Ethernet in the past and today appears mostly in cable TV and analogue cameras.",
+    "Fibre optic: data travels as light, so it is immune to electromagnetic noise and reaches far. Single-mode serves long distances (kilometres); multi-mode is used inside buildings and data centres.",
+    "RJ45 wiring has two standards, T568A and T568B. A straight cable connects dissimilar devices (PC to switch) and a crossover connects similar ones (switch to switch); modern gear handles this automatically with Auto-MDI/MDIX."
+   ],
+   "keys_fa": [
+    "UTP: حداکثر ۱۰۰ متر، Cat5e/Cat6/Cat6a/Cat7",
+    "فیبر: مصون از نویز، Single-mode برد بلند",
+    "T568A / T568B، Straight و Crossover"
+   ],
+   "keys_en": [
+    "UTP: 100 m limit, Cat5e/Cat6/Cat6a/Cat7",
+    "Fibre: immune to noise, single-mode for long reach",
+    "T568A and T568B, straight and crossover"
+   ],
+   "figures": [
+    "l15_1.jpg",
+    "l15_2.jpg",
+    "l15_3.jpg"
+   ]
+  },
+  {
+   "id": "l16",
+   "fa": "مدل OSI و ISO",
+   "en": "ISO and the OSI Model",
+   "sum_fa": "هفت لایه‌ی مرجع برای فهم و عیب‌یابی شبکه.",
+   "sum_en": "The seven-layer reference model for understanding and troubleshooting.",
+   "body_fa": [
+    "سازمان ISO مدل مرجع OSI را معرفی کرد تا وظایف شبکه به لایه‌های مستقل تقسیم شود. هر لایه به لایه‌ی بالاتر سرویس می‌دهد و از لایه‌ی پایین‌تر سرویس می‌گیرد.",
+    "لایه‌ها از پایین به بالا: فیزیکی (کابل و سیگنال)، داده‌لینک (MAC، سوئیچ، فریم)، شبکه (IP، روتر، بسته)، انتقال (TCP/UDP، پورت، سگمنت)، جلسه (برقراری و مدیریت نشست)، نمایش (کدگذاری و رمزنگاری) و کاربرد (HTTP، DNS، SMTP).",
+    "در ارسال، داده از لایه‌ی کاربرد به پایین می‌رود و در هر لایه سرآیند (Header) می‌گیرد؛ این فرآیند Encapsulation نام دارد. در دریافت، هر لایه سرآیند خودش را برمی‌دارد (Decapsulation).",
+    "عیب‌یابی لایه‌ای سرعت را بالا می‌برد: اگر کابل سالم است اما IP اشتباه است، مشکل در لایه ۳ است و نیازی به بررسی برنامه‌ها نیست."
+   ],
+   "body_en": [
+    "ISO introduced the OSI reference model so that networking tasks are split into independent layers. Each layer serves the layer above and uses the layer below.",
+    "From bottom up: physical (cable, signal), data link (MAC, switch, frame), network (IP, router, packet), transport (TCP/UDP, port, segment), session (establish and manage a session), presentation (encoding, encryption) and application (HTTP, DNS, SMTP).",
+    "On transmit, data moves down from the application layer and each layer adds a header: that is encapsulation. On receive, each layer removes its own header: decapsulation.",
+    "Layer-by-layer troubleshooting saves time: if the cable is good but the IP is wrong, the fault is at layer 3 and there is no point inspecting applications."
+   ],
+   "keys_fa": [
+    "۷ لایه: فیزیکی، داده‌لینک، شبکه، انتقال، جلسه، نمایش، کاربرد",
+    "Encapsulation در ارسال، Decapsulation در دریافت",
+    "عیب‌یابی لایه‌ای = سرعت بالاتر"
+   ],
+   "keys_en": [
+    "Seven layers: physical, data link, network, transport, session, presentation, application",
+    "Encapsulation on send, decapsulation on receive",
+    "Layer-by-layer troubleshooting is faster"
+   ],
+   "figures": [
+    "l16_1.jpg",
+    "l16_2.jpg"
+   ]
+  },
+  {
+   "id": "l17",
+   "fa": "مجموعه پروتکل TCP/IP",
+   "en": "The TCP/IP Suite",
+   "sum_fa": "ستون فقرات اینترنت: IP برای آدرس‌دهی، TCP و UDP برای انتقال.",
+   "sum_en": "The backbone of the Internet: IP for addressing, TCP and UDP for transport.",
+   "body_fa": [
+    "TCP/IP یک مجموعه پروتکل است، نه یک پروتکل واحد. IP آدرس‌دهی و مسیریابی بسته‌ها را انجام می‌دهد و هیچ تضمینی برای رسیدن بسته نمی‌دهد؛ به همین دلیل «Best Effort» نامیده می‌شود.",
+    "TCP روی IP سوار می‌شود و اتصال مطمئن می‌سازد: سه‌مرحله‌ای Handshake برای برقراری، شماره‌گذاری سگمنت‌ها، تأیید دریافت (ACK)، ارسال مجدد بسته‌های گم‌شده و کنترل جریان. مناسب وب، ایمیل و انتقال فایل است.",
+    "UDP اتصال‌گرا نیست و سرباری ندارد؛ سریع است ولی تحویل را تضمین نمی‌کند. مناسب پخش زنده، بازی آنلاین، DNS و VoIP است.",
+    "پورت‌ها برنامه‌ها را از هم جدا می‌کنند: ۸۰ HTTP، ۴۴۳ HTTPS، ۵۳ DNS، ۲۵ SMTP، ۱۱۰ POP3، ۱۴۳ IMAP، ۲۲ SSH، ۲۳ Telnet، ۶۷/۶۸ DHCP و ۳۳۸۹ RDP."
+   ],
+   "body_en": [
+    "TCP/IP is a suite, not a single protocol. IP handles addressing and routing and makes no delivery guarantee, which is why it is called best effort.",
+    "TCP runs on top of IP and builds a reliable connection: a three-way handshake, sequence numbers, acknowledgements, retransmission of lost segments and flow control. It suits the web, email and file transfer.",
+    "UDP is connectionless and has little overhead. It is fast but does not guarantee delivery, which fits live streaming, online games, DNS and VoIP.",
+    "Ports separate applications: 80 HTTP, 443 HTTPS, 53 DNS, 25 SMTP, 110 POP3, 143 IMAP, 22 SSH, 23 Telnet, 67/68 DHCP and 3389 RDP."
+   ],
+   "keys_fa": [
+    "IP: آدرس‌دهی و مسیریابی، بدون تضمین تحویل",
+    "TCP: اتصال مطمئن با Handshake و ACK",
+    "UDP: سریع، بدون اتصال، بدون تضمین"
+   ],
+   "keys_en": [
+    "IP: addressing and routing, no delivery guarantee",
+    "TCP: reliable connection with handshake and ACK",
+    "UDP: fast, connectionless, no guarantee"
+   ],
+   "figures": [
+    "l17_1.jpg",
+    "l17_2.jpg",
+    "l17_3.jpg"
+   ]
+  },
+  {
+   "id": "l18",
+   "fa": "مبناهای عددی در کامپیوتر",
+   "en": "Number Bases in Computing",
+   "sum_fa": "دودویی، ده‌دهی و شانزده‌شانزدهی و تبدیل بین آن‌ها.",
+   "sum_en": "Binary, decimal and hexadecimal, and converting between them.",
+   "body_fa": [
+    "کامپیوتر با دو سطح کار می‌کند، پس مبنای طبیعی آن دودویی (Base 2) است: ارقام ۰ و ۱. هر رقم یک بیت و هر هشت بیت یک بایت است.",
+    "برای تبدیل دودویی به ده‌دهی، هر بیت را در توان متناظر ۲ ضرب و جمع می‌کنیم. مثال: 11001010 = 128+64+8+2 = 202.",
+    "مبنای شانزده (Base 16) با ارقام ۰ تا ۹ و A تا F برای خوانایی بیشتر به کار می‌رود؛ هر رقم شانزده‌شانزدهی دقیقاً معادل چهار بیت است. آدرس MAC و IPv6 به همین شکل نوشته می‌شوند.",
+    "در IPv4 هر اکتت بین ۰ تا ۲۵۵ است و همین تبدیل‌ها پایه‌ی محاسبه‌ی Subnet Mask و Subnetting هستند."
+   ],
+   "body_en": [
+    "A computer works with two levels, so its natural base is binary (base 2): digits 0 and 1. Each digit is a bit and eight bits make a byte.",
+    "To convert binary to decimal, multiply each bit by the matching power of two and add. Example: 11001010 = 128+64+8+2 = 202.",
+    "Base 16 uses 0–9 and A–F for readability; each hex digit maps exactly to four bits. MAC addresses and IPv6 are written this way.",
+    "In IPv4 each octet ranges from 0 to 255, and these conversions are the foundation of subnet mask and subnetting maths."
+   ],
+   "keys_fa": [
+    "Base 2: ۰ و ۱، واحد بیت",
+    "Base 16: هر رقم = ۴ بیت",
+    "۱۱۰۰۱۰۱۰ = ۲۰۲"
+   ],
+   "keys_en": [
+    "Base 2: 0 and 1, the bit",
+    "Base 16: one digit equals four bits",
+    "11001010 equals 202"
+   ],
+   "figures": [
+    "l18_1.jpg"
+   ]
+  },
+  {
+   "id": "l19",
+   "fa": "تجهیزات شبکه",
+   "en": "Network Devices",
+   "sum_fa": "هاب، سوئیچ، روتر، بریج، مودم، فایروال و اکسس‌پوینت.",
+   "sum_en": "Hub, switch, router, bridge, modem, firewall and access point.",
+   "body_fa": [
+    "هاب در لایه ۱ کار می‌کند و هر فریم را برای همه‌ی پورت‌ها تکرار می‌کند؛ همه در یک دامنه‌ی برخورد (Collision Domain) هستند و پهنای باند تقسیم می‌شود. امروز منسوخ است.",
+    "سوئیچ در لایه ۲ کار می‌کند و با جدول MAC یاد می‌گیرد هر آدرس روی کدام پورت است؛ فریم فقط به پورت مقصد می‌رود. هر پورت یک دامنه‌ی برخورد مستقل است و ارتباط Full-Duplex ممکن می‌شود.",
+    "روتر در لایه ۳ کار می‌کند و بین شبکه‌های مختلف مسیریابی می‌کند. هر اینترفیس روتر یک دامنه‌ی برخورد و یک دامنه‌ی پخش (Broadcast Domain) جداگانه است.",
+    "بریج دو بخش شبکه را در لایه ۲ به هم وصل می‌کند، مودم سیگنال را برای خط انتقال تبدیل می‌کند، اکسس‌پوینت کلاینت‌های بی‌سیم را به شبکه سیمی می‌آورد و فایروال ترافیک را بر اساس قواعد امنیتی فیلتر می‌کند."
+   ],
+   "body_en": [
+    "A hub works at layer 1 and repeats every frame out of all ports. Everything shares one collision domain and bandwidth, which is why hubs are obsolete.",
+    "A switch works at layer 2 and learns from a MAC table which address sits on which port, so a frame goes only to the destination port. Each port is its own collision domain and full duplex becomes possible.",
+    "A router works at layer 3 and routes between different networks. Each router interface is a separate collision domain and broadcast domain.",
+    "A bridge joins two network segments at layer 2, a modem converts the signal for the transmission line, an access point brings wireless clients onto the wired network, and a firewall filters traffic by security rules."
+   ],
+   "keys_fa": [
+    "هاب: تکرار برای همه، یک دامنه برخورد",
+    "سوئیچ: جدول MAC، هر پورت یک دامنه",
+    "روتر: مسیریابی بین شبکه‌ها، لایه ۳"
+   ],
+   "keys_en": [
+    "Hub: repeats to all ports, one collision domain",
+    "Switch: MAC table, one domain per port",
+    "Router: routes between networks at layer 3"
+   ],
+   "figures": [
+    "l19_1.jpg",
+    "l19_2.jpg",
+    "l19_3.jpg"
+   ]
+  },
+  {
+   "id": "l20",
+   "fa": "آدرس IPv4",
+   "en": "IPv4 Addressing",
+   "sum_fa": "۳۲ بیت، کلاس‌ها، آدرس خصوصی و عمومی، ماسک شبکه.",
+   "sum_en": "32 bits, classes, private and public ranges, subnet mask.",
+   "body_fa": [
+    "آدرس IPv4 یک عدد ۳۲ بیتی است که به چهار اکتت ۸ بیتی تقسیم و با نقطه نوشته می‌شود؛ هر اکتت از ۰ تا ۲۵۵. مثال: 192.168.1.10.",
+    "آدرس از دو بخش تشکیل می‌شود: بخش شبکه و بخش میزبان. مرز این دو را Subnet Mask مشخص می‌کند؛ مثلاً 255.255.255.0 یعنی ۲۴ بیت شبکه و ۸ بیت میزبان.",
+    "کلاس‌های تاریخی: A از ۱ تا ۱۲۶، B از ۱۲۸ تا ۱۹۱، C از ۱۹۲ تا ۲۲۳، D برای Multicast و E آزمایشی. امروز آدرس‌دهی بدون کلاس (CIDR) رایج است.",
+    "آدرس‌های خصوصی (RFC 1918) در اینترنت مسیریابی نمی‌شوند: 10.0.0.0/8، 172.16.0.0/12 و 192.168.0.0/16. برای خروج به اینترنت به NAT نیاز است.",
+    "در هر شبکه دو آدرس قابل استفاده نیست: آدرس شبکه (همه بیت‌های میزبان صفر) و آدرس Broadcast (همه بیت‌های میزبان یک)."
+   ],
+   "body_en": [
+    "An IPv4 address is a 32-bit number split into four 8-bit octets written with dots, each from 0 to 255. Example: 192.168.1.10.",
+    "The address has a network part and a host part. The subnet mask marks the boundary; 255.255.255.0 means 24 network bits and 8 host bits.",
+    "Historical classes: A from 1 to 126, B from 128 to 191, C from 192 to 223, D for multicast and E experimental. Classless addressing (CIDR) is what we use today.",
+    "Private ranges (RFC 1918) are not routed on the Internet: 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. Reaching the Internet from them needs NAT.",
+    "Two addresses in every subnet cannot be assigned: the network address (all host bits zero) and the broadcast address (all host bits one)."
+   ],
+   "keys_fa": [
+    "۳۲ بیت = ۴ اکتت ۰ تا ۲۵۵",
+    "خصوصی: 10/8، 172.16/12، 192.168/16",
+    "آدرس شبکه و Broadcast قابل استفاده نیستند"
+   ],
+   "keys_en": [
+    "32 bits in four octets, 0 to 255 each",
+    "Private: 10/8, 172.16/12, 192.168/16",
+    "Network and broadcast addresses are unusable"
+   ],
+   "figures": [
+    "l20_1.jpg",
+    "l20_2.jpg"
+   ]
+  },
+  {
+   "id": "l21",
+   "fa": "Subnetting",
+   "en": "Subnetting",
+   "sum_fa": "شکستن یک شبکه به زیرشبکه‌های کوچک‌تر با قرض‌گرفتن بیت.",
+   "sum_en": "Splitting one network into smaller subnets by borrowing bits.",
+   "body_fa": [
+    "Subnetting یعنی گرفتن چند بیت از بخش میزبان و اضافه‌کردن آن‌ها به بخش شبکه. با n بیت قرض‌گرفته‌شده، ۲ به توان n زیرشبکه ساخته می‌شود.",
+    "تعداد میزبان قابل استفاده در هر زیرشبکه از فرمول ۲ به توان h منهای ۲ به دست می‌آید که h تعداد بیت‌های باقی‌مانده‌ی میزبان است؛ دو آدرس شبکه و Broadcast کم می‌شوند.",
+    "مثال: 192.168.1.0/24 را با /26 تقسیم می‌کنیم. دو بیت قرض می‌گیریم، پس ۴ زیرشبکه داریم و در هر کدام ۶۲ میزبان: 192.168.1.0/26، 192.168.1.64/26، 192.168.1.128/26 و 192.168.1.192/26.",
+    "گام زیرشبکه‌ها از ۲۵۶ منهای مقدار ماسک در آن اکتت به دست می‌آید. برای /26، ماسک 192 است و گام ۶۴.",
+    "VLSM نسخه‌ی کارآمدتر است: به هر بخش فقط به اندازه‌ی نیازش بیت می‌دهیم تا آدرس هدر نرود؛ مثلاً لینک بین دو روتر با /30 یا /31."
+   ],
+   "body_en": [
+    "Subnetting borrows bits from the host part and adds them to the network part. With n borrowed bits you get 2^n subnets.",
+    "Usable hosts per subnet come from 2^h − 2, where h is the remaining host bits, because the network and broadcast addresses are reserved.",
+    "Example: split 192.168.1.0/24 into /26. Two bits are borrowed, giving four subnets of 62 hosts each: 192.168.1.0/26, .64/26, .128/26 and .192/26.",
+    "The block size is 256 minus the mask value in that octet. For /26 the mask octet is 192, so the step is 64.",
+    "VLSM is the efficient version: each segment gets only the bits it needs, so no addresses are wasted; a point-to-point router link can use /30 or /31."
+   ],
+   "keys_fa": [
+    "۲^n زیرشبکه، ۲^h − ۲ میزبان",
+    "گام زیرشبکه = ۲۵۶ − مقدار ماسک",
+    "/26 روی /24 → ۴ زیرشبکه × ۶۲ میزبان"
+   ],
+   "keys_en": [
+    "2^n subnets, 2^h − 2 hosts",
+    "Block size = 256 minus the mask octet",
+    "/26 inside /24 gives 4 subnets of 62 hosts"
+   ],
+   "figures": [
+    "l21_1.jpg",
+    "l21_2.jpg",
+    "l21_3.jpg"
+   ]
+  },
+  {
+   "id": "l22",
+   "fa": "Supernetting و CIDR",
+   "en": "Supernetting and CIDR",
+   "sum_fa": "ترکیب چند شبکه در یک آگهی مسیریابی خلاصه.",
+   "sum_en": "Combining several networks into one summarised route.",
+   "body_fa": [
+    "Supernetting عکس Subnetting است: چند شبکه‌ی پیوسته را در یک بلوک بزرگ‌تر جمع می‌کنیم تا جدول مسیریابی کوتاه‌تر شود.",
+    "شرط موفقیت این است که بلوک‌ها از نظر عددی پیوسته و هم‌تراز باشند. مثلاً 192.168.0.0/24 تا 192.168.3.0/24 را می‌توان در 192.168.0.0/22 خلاصه کرد.",
+    "CIDR همین ایده را در اینترنت پیاده کرد: نوشتن پیشوند به‌جای کلاس، که باعث شد آدرس‌ها دقیق‌تر توزیع شوند و جدول مسیریابی جهانی از انفجار نجات پیدا کند.",
+    "مزایا: کاهش حجم جدول مسیریابی، پایداری مسیرها در برابر نوسان لینک‌های داخلی و سادگی مدیریت."
+   ],
+   "body_en": [
+    "Supernetting is the reverse of subnetting: several contiguous networks are combined into one larger block so the routing table gets shorter.",
+    "The blocks must be numerically contiguous and correctly aligned. For example 192.168.0.0/24 through 192.168.3.0/24 summarise into 192.168.0.0/22.",
+    "CIDR applied the same idea to the Internet: writing a prefix instead of a class, which allowed precise address allocation and saved the global routing table from explosion.",
+    "Benefits: a smaller routing table, routes that stay stable when internal links flap, and simpler management."
+   ],
+   "keys_fa": [
+    "خلاصه‌سازی = چند شبکه پیوسته در یک بلوک",
+    "باید هم‌تراز و پیوسته باشند",
+    "CIDR = پیشوند به‌جای کلاس"
+   ],
+   "keys_en": [
+    "Summarisation: contiguous networks into one block",
+    "Blocks must be contiguous and aligned",
+    "CIDR replaces classes with a prefix"
+   ],
+   "figures": [
+    "l22_1.jpg"
+   ]
+  },
+  {
+   "id": "l23",
+   "fa": "آدرس IPv6",
+   "en": "IPv6 Addressing",
+   "sum_fa": "۱۲۸ بیت، نوشتار شانزده‌شانزدهی و انواع آدرس.",
+   "sum_en": "128 bits, hexadecimal notation and address types.",
+   "body_fa": [
+    "IPv6 با ۱۲۸ بیت فضای آدرس تقریباً بی‌پایانی می‌دهد. آدرس در هشت گروه چهاررقمی شانزده‌شانزدهی نوشته می‌شود؛ مثال: 2001:0db8:85a3:0000:0000:8a2e:0370:7334.",
+    "برای کوتاه‌نویسی، صفرهای ابتدای هر گروه حذف می‌شوند و یک دنباله‌ی پیوسته از گروه‌های صفر با دو دونقطه جایگزین می‌شود؛ مثال بالا به 2001:db8:85a3::8a2e:370:7334 تبدیل می‌شود.",
+    "انواع آدرس: Unicast (تک‌پخشی)، Multicast (چندپخشی) و Anycast. آدرس Broadcast حذف شده و Multicast جایش را گرفته است.",
+    "طول پیشوند رایج /64 است: ۶۴ بیت شبکه و ۶۴ بیت شناسه‌ی اینترفیس. پیکربندی می‌تواند دستی، DHCPv6 یا خودکار با SLAAC باشد. سرآیند ساده‌تر و بدون Fragment در مسیر است."
+   ],
+   "body_en": [
+    "IPv6 gives a practically unlimited address space with 128 bits. An address is written as eight groups of four hex digits; example: 2001:0db8:85a3:0000:0000:8a2e:0370:7334.",
+    "For short form, leading zeros in each group are dropped and one contiguous run of zero groups becomes a double colon; the example becomes 2001:db8:85a3::8a2e:370:7334.",
+    "Address types: unicast, multicast and anycast. Broadcast is gone and multicast takes its place.",
+    "The common prefix length is /64: 64 network bits and 64 interface identifier bits. Configuration can be manual, DHCPv6 or automatic with SLAAC. The header is simpler and routers do not fragment."
+   ],
+   "keys_fa": [
+    "۱۲۸ بیت، هشت گروه شانزده‌شانزدهی",
+    "حذف صفرها و :: برای کوتاه‌نویسی",
+    "بدون Broadcast؛ Multicast جای آن"
+   ],
+   "keys_en": [
+    "128 bits in eight hex groups",
+    "Drop leading zeros, use :: to compress",
+    "No broadcast; multicast replaces it"
+   ],
+   "figures": [
+    "l23_1.jpg"
+   ]
+  },
+  {
+   "id": "l24",
+   "fa": "Ping",
+   "en": "Ping",
+   "sum_fa": "تست دسترس‌پذیری و کیفیت مسیر با ICMP Echo.",
+   "sum_en": "Testing reachability and path quality with ICMP Echo.",
+   "body_fa": [
+    "Ping با ارسال پیام ICMP Echo Request و دریافت Echo Reply بررسی می‌کند که مقصد زنده و قابل دسترسی است یا نه.",
+    "خروجی چهار عدد مهم می‌دهد: تعداد پاسخ‌ها، نرخ گم‌شدن بسته (Packet Loss)، کمینه/بیشینه/میانگین زمان رفت‌وبرگشت (RTT) و TTL.",
+    "TTL نشان می‌دهد بسته چند روتر را رد کرده است؛ هر روتر یک واحد از TTL کم می‌کند. تفاوت TTL مقصدهای مختلف می‌تواند سرنخ تعداد هاپ باشد.",
+    "پاسخ نگرفتن همیشه به معنی خرابی نیست: بسیاری از فایروال‌ها ICMP را مسدود می‌کنند. در این حالت باید با ابزار دیگری مثل تست پورت یا Traceroute ادامه داد."
+   ],
+   "body_en": [
+    "Ping sends an ICMP Echo Request and waits for an Echo Reply to prove the destination is alive and reachable.",
+    "The output gives four key numbers: replies received, packet loss, minimum/average/maximum round-trip time and TTL.",
+    "TTL shows how many routers the packet crossed, because each router decrements it by one. Comparing TTL values hints at the hop count.",
+    "No reply does not always mean a fault: many firewalls block ICMP. Continue with a port test or traceroute instead."
+   ],
+   "keys_fa": [
+    "ICMP Echo Request / Reply",
+    "Packet Loss و RTT مهم‌ترین خروجی‌ها",
+    "بی‌پاسخ بودن می‌تواند ناشی از فایروال باشد"
+   ],
+   "keys_en": [
+    "ICMP Echo Request and Reply",
+    "Packet loss and RTT are the key outputs",
+    "No reply may simply mean a firewall"
+   ],
+   "figures": [
+    "l24_1.jpg",
+    "l24_2.jpg"
+   ]
+  },
+  {
+   "id": "l25",
+   "fa": "Traceroute",
+   "en": "Traceroute",
+   "sum_fa": "کشف مسیر گام‌به‌گام با دستکاری TTL.",
+   "sum_en": "Discovering the path hop by hop by manipulating TTL.",
+   "body_fa": [
+    "Traceroute بسته‌هایی با TTL یک، دو، سه و ... می‌فرستد. هر روتر که TTL را صفر کند، پیام ICMP Time Exceeded برمی‌گرداند و بدین ترتیب آدرس آن هاپ آشکار می‌شود.",
+    "خروجی فهرست هاپ‌ها با سه زمان رفت‌وبرگشت برای هر هاپ است. ستاره (＊) یعنی آن هاپ پاسخ نداد؛ می‌تواند فایروال باشد یا مسیر جایگزین.",
+    "کاربردها: پیدا کردن نقطه‌ای که تأخیر یا گم‌شدن بسته شروع می‌شود، تشخیص مسیر غیربهینه و بررسی وجود حلقه در مسیریابی.",
+    "در ویندوز دستور tracert و در لینوکس و تجهیزات سیسکو traceroute است. برای مسیرهای طولانی، مقایسه‌ی دو جهت رفت و برگشت اطلاعات ارزشمندی می‌دهد."
+   ],
+   "body_en": [
+    "Traceroute sends packets with TTL 1, 2, 3 and so on. Each router that decrements TTL to zero returns ICMP Time Exceeded, which reveals that hop's address.",
+    "The output lists the hops with three round-trip times each. An asterisk means the hop did not answer, which may be a firewall or an alternate path.",
+    "Uses: find the point where latency or loss begins, detect a suboptimal path and check for routing loops.",
+    "Windows uses tracert; Linux and Cisco use traceroute. On long paths, comparing both directions is very informative."
+   ],
+   "keys_fa": [
+    "افزایش تدریجی TTL + ICMP Time Exceeded",
+    "ستاره = بی‌پاسخ، نه لزوماً قطعی",
+    "کاربرد: یافتن نقطه شروع تأخیر"
+   ],
+   "keys_en": [
+    "Increment TTL and read ICMP Time Exceeded",
+    "An asterisk means no reply, not necessarily a break",
+    "Use it to locate where latency starts"
+   ],
+   "figures": [
+    "l25_1.jpg",
+    "l25_2.jpg"
+   ]
+  },
+  {
+   "id": "l26",
+   "fa": "AAA — احراز هویت، مجوز و حسابداری",
+   "en": "AAA — Authentication, Authorization, Accounting",
+   "sum_fa": "سه ستون کنترل دسترسی در شبکه.",
+   "sum_en": "The three pillars of network access control.",
+   "body_fa": [
+    "Authentication پاسخ می‌دهد «تو کی هستی؟» و با رمز، توکن، گواهی یا بیومتریک هویت را تأیید می‌کند.",
+    "Authorization پاسخ می‌دهد «چه کاری مجاز هستی انجام دهی؟» و سطح دسترسی را پس از احراز هویت تعیین می‌کند.",
+    "Accounting ثبت می‌کند «چه کاری انجام دادی و چه مدت؟» و برای حسابرسی، صورتحساب و تحلیل رفتار استفاده می‌شود.",
+    "دو پروتکل رایج: RADIUS برای دسترسی کاربران به شبکه (VPN، Wi-Fi، PPP) و TACACS+ برای مدیریت تجهیزات سیسکو با تفکیک کامل سه مرحله."
+   ],
+   "body_en": [
+    "Authentication answers who you are and verifies identity with a password, token, certificate or biometric.",
+    "Authorization answers what you may do and sets the privilege level after authentication.",
+    "Accounting records what you did and for how long, which supports auditing, billing and behaviour analysis.",
+    "Two common protocols: RADIUS for user network access (VPN, Wi-Fi, PPP) and TACACS+ for managing Cisco devices with full separation of the three steps."
+   ],
+   "keys_fa": [
+    "Authentication = هویت",
+    "Authorization = مجوز",
+    "Accounting = ثبت و حسابرسی"
+   ],
+   "keys_en": [
+    "Authentication: identity",
+    "Authorization: permission",
+    "Accounting: records and audit"
+   ],
+   "figures": [
+    "l26_1.jpg"
+   ]
+  },
+  {
+   "id": "l27",
+   "fa": "DHCP",
+   "en": "DHCP",
+   "sum_fa": "توزیع خودکار آدرس IP با فرآیند DORA.",
+   "sum_en": "Automatic IP configuration through the DORA exchange.",
+   "body_fa": [
+    "DHCP آدرس IP، ماسک، گیت‌وی و DNS را به‌صورت خودکار به کلاینت می‌دهد و از خطای تایپ دستی جلوگیری می‌کند.",
+    "فرآیند چهار مرحله‌ای DORA: Discover (کلاینت Broadcast می‌کند)، Offer (سرور آدرس پیشنهاد می‌دهد)، Request (کلاینت درخواست رسمی می‌کند) و Acknowledge (سرور تأیید و Lease می‌دهد).",
+    "Lease مدت اعتبار آدرس است؛ کلاینت پیش از پایان آن تمدید می‌کند. رزرو (Reservation) آدرس ثابت بر اساس MAC می‌دهد و برای سرورها و پرینترها مناسب است.",
+    "چون Discover به‌صورت Broadcast است، از هر روتر عبور نمی‌کند؛ در شبکه‌های چندبخشی باید DHCP Relay روی روتر تنظیم شود تا پیام به سرور مرکزی برسد."
+   ],
+   "body_en": [
+    "DHCP hands out the IP address, mask, gateway and DNS automatically and removes manual typing errors.",
+    "The four-step DORA exchange: Discover (client broadcasts), Offer (server proposes an address), Request (client formally asks) and Acknowledge (server confirms and grants a lease).",
+    "The lease is the validity period and the client renews before it expires. A reservation pins an address to a MAC, which suits servers and printers.",
+    "Because Discover is a broadcast it does not cross routers, so multi-segment networks need DHCP Relay on the router to reach a central server."
+   ],
+   "keys_fa": [
+    "DORA: Discover، Offer، Request، Acknowledge",
+    "Lease = مدت اعتبار آدرس",
+    "چند VLAN → نیاز به DHCP Relay"
+   ],
+   "keys_en": [
+    "DORA: Discover, Offer, Request, Acknowledge",
+    "Lease: how long the address is valid",
+    "Multiple VLANs need DHCP relay"
+   ],
+   "figures": [
+    "l27_1.jpg",
+    "l27_2.jpg"
+   ]
+  },
+  {
+   "id": "l28",
+   "fa": "مجازی‌سازی",
+   "en": "Virtualization",
+   "sum_fa": "چند ماشین مجازی روی یک سخت‌افزار با Hypervisor.",
+   "sum_en": "Several virtual machines on one host through a hypervisor.",
+   "body_fa": [
+    "Hypervisor لایه‌ای است که منابع سخت‌افزاری (CPU، RAM، دیسک، شبکه) را بین ماشین‌های مجازی تقسیم می‌کند و هر ماشین مجازی فکر می‌کند یک کامپیوتر مستقل است.",
+    "نوع ۱ (Bare-metal) مستقیم روی سخت‌افزار نصب می‌شود؛ مانند ESXi، Hyper-V و Proxmox. کارایی و پایداری بالاتری دارد و در دیتاسنتر استفاده می‌شود.",
+    "نوع ۲ (Hosted) روی سیستم‌عامل میزبان نصب می‌شود؛ مانند VirtualBox و VMware Workstation. برای تست و آموزش مناسب است.",
+    "مزایا: کاهش تعداد سرور فیزیکی و مصرف برق، جداسازی سرویس‌ها، Snapshot و بازگردانی سریع، و راه‌اندازی آزمایشگاه بدون سخت‌افزار اضافه. کانتینرها گام بعدی هستند: جداسازی در سطح سیستم‌عامل با سربار کمتر."
+   ],
+   "body_en": [
+    "A hypervisor divides hardware resources (CPU, RAM, disk, network) between virtual machines, and each VM believes it is a standalone computer.",
+    "Type 1 (bare-metal) runs directly on hardware, such as ESXi, Hyper-V and Proxmox. It gives better performance and stability and is used in data centres.",
+    "Type 2 (hosted) runs on a host operating system, such as VirtualBox and VMware Workstation, and suits testing and training.",
+    "Benefits: fewer physical servers and less power, service isolation, fast snapshots and rollback, and a lab without extra hardware. Containers are the next step: OS-level isolation with less overhead."
+   ],
+   "keys_fa": [
+    "Hypervisor = تقسیم منابع بین VMها",
+    "نوع ۱: روی سخت‌افزار (ESXi، Proxmox)",
+    "نوع ۲: روی سیستم‌عامل میزبان (VirtualBox)"
+   ],
+   "keys_en": [
+    "Hypervisor shares hardware between VMs",
+    "Type 1: on bare metal (ESXi, Proxmox)",
+    "Type 2: on a host OS (VirtualBox)"
+   ],
+   "figures": [
+    "l28_1.jpg",
+    "l28_2.jpg"
+   ]
+  },
+  {
+   "id": "l29",
+   "fa": "DNS",
+   "en": "DNS — Domain Name System",
+   "sum_fa": "تبدیل نام دامنه به آدرس IP و انواع رکورد.",
+   "sum_en": "Turning domain names into IP addresses, and the record types.",
+   "body_fa": [
+    "انسان نام را بهتر به یاد می‌آورد و کامپیوتر عدد را. DNS همان مترجم است: نامی مثل example.com را به آدرس IP تبدیل می‌کند.",
+    "ساختار سلسله‌مراتبی است: ریشه، دامنه‌های سطح بالا (TLD) مثل .com و .ir، دامنه‌ی سازمان و سپس زیردامنه‌ها. هر دامنه سرورهای نام معتبر (Authoritative) خودش را دارد.",
+    "رزولور ابتدا Cache خودش را می‌بیند، سپس از سرور ریشه، TLD و در نهایت سرور معتبر می‌پرسد. این فرآیند بازگشتی (Recursive) نام دارد و روی پورت ۵۳ معمولاً با UDP انجام می‌شود.",
+    "رکوردهای مهم: A (IPv4)، AAAA (IPv6)، CNAME (نام مستعار)، MX (ایمیل)، PTR (معکوس)، TXT (اعتبارسنجی و SPF/DKIM) و NS (سرور نام)."
+   ],
+   "body_en": [
+    "Humans remember names and computers prefer numbers. DNS is the translator that turns a name such as example.com into an IP address.",
+    "The structure is hierarchical: the root, top-level domains such as .com and .ir, the organisation domain and then subdomains. Each domain has its own authoritative name servers.",
+    "A resolver checks its cache first, then asks the root, the TLD and finally the authoritative server. This recursive process runs on port 53, usually over UDP.",
+    "Key records: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail), PTR (reverse), TXT (validation, SPF/DKIM) and NS (name server)."
+   ],
+   "keys_fa": [
+    "DNS = نام → IP، پورت ۵۳",
+    "سلسله‌مراتبی: ریشه → TLD → معتبر",
+    "A، AAAA، CNAME، MX، PTR، TXT، NS"
+   ],
+   "keys_en": [
+    "DNS maps name to IP on port 53",
+    "Hierarchy: root, TLD, authoritative",
+    "A, AAAA, CNAME, MX, PTR, TXT, NS"
+   ],
+   "figures": [
+    "l29_1.jpg"
+   ]
+  },
+  {
+   "id": "l30",
+   "fa": "مخفف‌های پرکاربرد شبکه",
+   "en": "Common Network Abbreviations",
+   "sum_fa": "مرجع سریع اصطلاحات کوتاه‌شده.",
+   "sum_en": "A quick reference of shortened terms.",
+   "body_fa": [
+    "در اسناد و تجهیزات شبکه با مخفف‌های زیادی روبه‌رو می‌شوید. شناختن آن‌ها سرعت خواندن مستندات و گفت‌وگو با تیم شبکه را بالا می‌برد."
+   ],
+   "body_en": [
+    "Network documents and devices are full of abbreviations. Knowing them speeds up reading documentation and talking with the network team."
+   ],
+   "keys_fa": [
+    "LAN — Local Area Network",
+    "WAN — Wide Area Network",
+    "DHCP — Dynamic Host Configuration Protocol",
+    "DNS — Domain Name System",
+    "NAT — Network Address Translation",
+    "VLAN — Virtual Local Area Network",
+    "OSPF — Open Shortest Path First",
+    "BGP — Border Gateway Protocol",
+    "VPN — Virtual Private Network",
+    "QoS — Quality of Service",
+    "PoE — Power over Ethernet",
+    "SLA — Service Level Agreement"
+   ],
+   "keys_en": [
+    "LAN — Local Area Network",
+    "WAN — Wide Area Network",
+    "DHCP — Dynamic Host Configuration Protocol",
+    "DNS — Domain Name System",
+    "NAT — Network Address Translation",
+    "VLAN — Virtual Local Area Network",
+    "OSPF — Open Shortest Path First",
+    "BGP — Border Gateway Protocol",
+    "VPN — Virtual Private Network",
+    "QoS — Quality of Service",
+    "PoE — Power over Ethernet",
+    "SLA — Service Level Agreement"
+   ],
+   "figures": []
+  },
+  {
+   "id": "l31",
+   "fa": "واژه‌نامه دوره",
+   "en": "Course Vocabulary",
+   "sum_fa": "معادل فارسی-انگلیسی اصطلاحات کلیدی.",
+   "sum_en": "Persian–English glossary of the key terms.",
+   "body_fa": [
+    "این واژه‌نامه اصطلاحات کلیدی دوره را در یک نگاه جمع کرده است تا هنگام مطالعه و عیب‌یابی سریع به آن رجوع کنید."
+   ],
+   "body_en": [
+    "This glossary collects the key terms of the course so you can look them up quickly while studying or troubleshooting."
+   ],
+   "keys_fa": [
+    "پهنای باند — Bandwidth",
+    "تأخیر — Latency",
+    "بسته — Packet",
+    "فریم — Frame",
+    "سگمنت — Segment",
+    "زیرشبکه — Subnet",
+    "ماسک زیرشبکه — Subnet Mask",
+    "درگاه — Gateway",
+    "مسیریابی — Routing",
+    "سوئیچینگ — Switching",
+    "دامنه برخورد — Collision Domain",
+    "دامنه پخش — Broadcast Domain"
+   ],
+   "keys_en": [
+    "Bandwidth — capacity of a link",
+    "Latency — delay of a packet",
+    "Packet — layer 3 data unit",
+    "Frame — layer 2 data unit",
+    "Segment — TCP data unit",
+    "Subnet — a division of a network",
+    "Subnet mask — marks the network boundary",
+    "Gateway — exit point to another network",
+    "Routing — choosing a path between networks",
+    "Switching — forwarding inside a LAN",
+    "Collision domain — area sharing one collision",
+    "Broadcast domain — area reached by one broadcast"
+   ],
+   "figures": []
+  }
+ ]
+}

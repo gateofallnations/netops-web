@@ -28,7 +28,9 @@ const state = {
   diagnostics: [],
   problemId: null,
   token: sessionStorage.getItem('netops.token') || '',
-  editTarget: null
+  editTarget: null,
+  course: null,
+  lesson: null
 };
 
 let audioCtx = null;
@@ -162,6 +164,7 @@ async function loadData() {
     state.data = Object.fromEntries(entries);
     try { state.refs = await (await fetch('./reference_library.json')).json(); } catch (e) {}
     try { state.diagnostics = await (await fetch('./diagnostics.json')).json(); } catch (e) {}
+    try { state.course = await (await fetch('./netplus/lessons.json')).json(); } catch (e) {}
     try { state.release = await api('/release'); localStorage.setItem('netops.release', JSON.stringify(state.release)); } catch (e) {}
     await saveCache();
     render();
@@ -221,11 +224,11 @@ function loginView() {
 function appView() {
   const screen = state.screen;
   const head = screen === 'dashboard' ? '' : apkHeader(screen);
-  const content = ({
+  const content = (screen === 'course' && state.lesson != null ? lessonView : ({
     dashboard: dashboardView, servers: serversView, inventory: inventoryView,
     phonebook: phoneView, academy: academyView, helpdesk: helpdeskView,
-    favorites: favoritesView, search: searchView, settings: settingsView, tools: toolsView, users: usersView, pdf: pdfView
-  }[screen] || dashboardView)();
+    favorites: favoritesView, search: searchView, settings: settingsView, tools: toolsView, users: usersView, course: courseView
+  }[screen] || dashboardView))();
   $app.innerHTML = `<div class="app">${head}${content}${footer()}</div>${state.article ? articleModal() : ''}${state.ticket ? ticketModal() : ''}${usersModal()}${problemModal()}${editModal()}`;
 }
 
@@ -240,7 +243,7 @@ function apkHeader(screen) {
     search: t('سرورها • سایتها • مقالات • مخاطبین', 'Servers • sites • guides • contacts'),
     settings: t('شخصیسازی • صدا • امنیت', 'Customization • sound • security'),
     tools: t('ماشینحسابهایnetwork', 'Network calculators'),
-    pdf: '102 pages • complete Network+ course'
+    course: t('۳۱ درس • ۵۹ شکل از خود جزوه', '31 lessons • 59 figures from the course')
   };
   return `<div class="apk-header">
     <button class="home-btn" data-act="go" data-id="dashboard" title="${t('داشبورد', 'Home')}">⌂</button>
@@ -259,7 +262,7 @@ function screenTitle(s) {
     search: t('جستجو', 'Search'), settings: t('تنظیمات', 'Settings'),
     tools: t('ابزارهای مهندسی', 'Engineering tools'),
     users: t('مدیریت کاربران', 'Users'),
-    pdf: 'Network+ — Shahmohammadi'
+    course: t('دوره Network+ — شاه‌محمدی', 'Network+ Course — Shahmohammadi')
   })[s] || t('داشبورد', 'Dashboard');
 }
 function navBar() {
@@ -393,10 +396,11 @@ function academyView() {
     (!state.category || x.category === state.category) &&
     (!onlyFav || state.favorites.has(x.title)) && matches(x, q));
   return `
-    <div class="glass card course-card" data-act="go" data-id="pdf">
-      <img src="./course_cover.jpg" alt="Network+ course cover">
-      <div><strong>Network+ — Mahdi Shahmohammadi</strong>
-        <div class="muted">${t('۱۰۲ صفحه • دورهی کامل •With کیفیت بالا', '102 pages • complete course • high quality')}</div></div>
+    <div class="glass card course-card" data-act="go" data-id="course">
+      <div class="course-badge">📘</div>
+      <div><strong>${t('دوره Network+ — مهدی شاه‌محمدی', 'Network+ Course — Mahdi Shahmohammadi')}</strong>
+        <div class="muted">${t('۳۱ درس کامل • ۵۹ شکل از جزوه • تاریخچه، OSI، کابل‌ها، IPv4، Subnetting، DNS',
+                            '31 full lessons • 59 figures • history, OSI, cables, IPv4, subnetting, DNS')}</div></div>
     </div>
     <div class="glass card">
       <h2>◈ ${t('آکادمی شبکه', 'Network Academy')}</h2>
@@ -602,16 +606,68 @@ Range   : ${oct(net + 1)} – ${oct((net | (~maskNum >>> 0)) - 1)}</div>`;
     </div>`;
 }
 
-function pdfView() {
-  return `<div class="glass card">
-      <h2>📕 Network+ — Mahdi Shahmohammadi</h2>
-      <div class="muted">${t('همان PDF اصلWith تمام شکلها و دیاگرامها — قابل زوم توسط مرورگر', 'The original PDF with all diagrams — zoomable in your browser')}</div>
-      <div class="row" style="margin-top:10px">
-        <a class="btn" href="./network_plus_shahmohammadi.pdf" target="_blank" rel="noopener">${t('باز کردن PDF', 'Open PDF')}</a>
-        <a class="btn ghost" href="./network_plus_shahmohammadi.pdf" download>${t('دانلود', 'Download')}</a>
-      </div>
+function courseLessons() {
+  return (state.course && state.course.lessons) || [];
+}
+function lessonTitle(l) { return state.lang === 'fa' ? l.fa : l.en; }
+function lessonSum(l) { return state.lang === 'fa' ? l.sum_fa : l.sum_en; }
+
+function courseView() {
+  const all = courseLessons();
+  if (!all.length) return empty(t('محتوای دوره در دسترس نیست.', 'Course content is unavailable.'));
+  const q = (state.q.course || '').trim();
+  const list = all.filter(l => !q || [l.fa, l.en, l.sum_fa, l.sum_en,
+    (l.body_fa || []).join(' '), (l.body_en || []).join(' '),
+    (l.keys_fa || []).join(' '), (l.keys_en || []).join(' ')].join(' ').toLowerCase().includes(q.toLowerCase()));
+  return `
+    <div class="glass card">
+      <h2>📘 ${t('دوره Network+ — مهدی شاه‌محمدی', 'Network+ Course — Mahdi Shahmohammadi')}</h2>
+      <div class="muted">${num(all.length)} ${t('درس', 'lessons')} • ${t('منبع: جزوه Network+ تابستان ۲۰۲۳', 'Source: Network+ / Summer 2023 notes')}</div>
     </div>
-    <embed class="pdf-embed" src="./network_plus_shahmohammadi.pdf" type="application/pdf">`;
+    ${searchInput('course', t('جستجو در درس‌ها و کلیدواژه‌ها…', 'Search lessons and keywords…'))}
+    <div class="muted">${num(list.length)} ${t('نتیجه', 'results')}</div>
+    ${list.length ? list.map(l => {
+      const i = all.indexOf(l);
+      return `<div class="list-item lesson-row" style="--i:${i}" data-act="lesson" data-id="${i}">
+        <div class="avatar">${num(i + 1)}</div>
+        <div class="col" style="flex:1">
+          <span class="item-title">${esc(lessonTitle(l))}</span>
+          <span class="item-sub">${esc(lessonSum(l))}</span>
+        </div>
+        ${(l.figures || []).length ? `<span class="fig-count">▣ ${num((l.figures || []).length)}</span>` : ''}
+      </div>`;
+    }).join('') : empty(t('درسی با این جستجو پیدا نشد.', 'No lesson matches this search.'))}`;
+}
+
+function lessonView() {
+  const all = courseLessons();
+  const i = state.lesson;
+  const l = all[i];
+  if (!l) { state.lesson = null; return courseView(); }
+  const fa = state.lang === 'fa';
+  const body = fa ? (l.body_fa || []) : (l.body_en || []);
+  const keys = fa ? (l.keys_fa || []) : (l.keys_en || []);
+  return `
+    <div class="glass card">
+      <div class="row" style="align-items:center;gap:8px">
+        <button class="chip" data-act="lessonback">‹ ${t('بازگشت', 'Back')}</button>
+        <div class="muted">${t('درس', 'Lesson')} ${num(i + 1)} / ${num(all.length)}</div>
+      </div>
+      <h2 style="margin-top:8px">${esc(lessonTitle(l))}</h2>
+      <div class="primary">${esc(lessonSum(l))}</div>
+    </div>
+    ${body.map(p => `<div class="glass card lesson-para">${esc(p)}</div>`).join('')}
+    ${keys.length ? `<div class="glass card">
+      <h2>${t('کلیدواژه‌های درس', 'Key points')}</h2>
+      ${keys.map(k => `<div class="key-line">• ${esc(k)}</div>`).join('')}
+    </div>` : ''}
+    ${(l.figures || []).length ? `<h2>${t('شکل‌های درس', 'Figures')}</h2>
+      ${(l.figures || []).map(f => `<a class="figure-wrap" href="./netplus/${esc(f)}" target="_blank" rel="noopener">
+        <img class="figure" loading="lazy" src="./netplus/${esc(f)}" alt="${esc(f)}"></a>`).join('')}` : ''}
+    <div class="row" style="margin-top:12px">
+      <button class="btn" data-act="lesson" data-id="${i - 1}" ${i <= 0 ? 'disabled' : ''}>‹ ${t('قبلی', 'Prev')}</button>
+      <button class="btn" data-act="lesson" data-id="${i + 1}" ${i >= all.length - 1 ? 'disabled' : ''}>${t('بعدی', 'Next')} ›</button>
+    </div>`;
 }
 
 function searchView() {
@@ -865,7 +921,14 @@ document.addEventListener('click', async e => {
     case 'go':
       state.screen = id;
       state.article = null; state.ticket = null;
+      if (id !== 'course') state.lesson = null;
       render(); break;
+    case 'lesson':
+      state.screen = 'course';
+      state.lesson = Math.max(0, Math.min(+id, courseLessons().length - 1));
+      render(); break;
+    case 'lessonback':
+      state.lesson = null; render(); break;
     case 'tab':
       state.tab[el.dataset.key] = +id; render(); break;
     case 'cat':
