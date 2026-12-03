@@ -165,11 +165,11 @@ async function loadData() {
       catch (e) { return [name, state.data[name] || []]; }
     }));
     state.data = Object.fromEntries(entries);
-    try { state.refs = await (await fetch('./reference_library.json?v=142')).json(); } catch (e) {}
-    try { state.diagnostics = await (await fetch('./diagnostics.json?v=142')).json(); } catch (e) {}
-    try { state.course = await (await fetch('./netplus/lessons.json?v=142')).json(); } catch (e) {}
+    try { state.refs = await (await fetch('./reference_library.json?v=143')).json(); } catch (e) {}
+    try { state.diagnostics = await (await fetch('./diagnostics.json?v=143')).json(); } catch (e) {}
+    try { state.course = await (await fetch('./netplus/lessons.json?v=143')).json(); } catch (e) {}
     try {
-      const extra = await (await fetch('./cheats_extra_en.json?v=142')).json();
+      const extra = await (await fetch('./cheats_extra_en.json?v=143')).json();
       const norm = s => String(s || '')
         .replace(/[\u200c\u200d\u200e\u200f]/g, '')
         .replace(/\u00a0/g, ' ')
