@@ -1,0 +1,914 @@
+[
+ {
+  "id": "services.msc",
+  "name": {
+   "fa": "سرویس‌ها",
+   "en": "Services"
+  },
+  "purpose": {
+   "fa": "مدیریت وضعیت، نوع شروع، وابستگی و حساب اجرای سرویس‌های ویندوز.",
+   "en": "Manages Windows service state, start type, dependencies and logon account."
+  },
+  "open": {
+   "fa": "Win+R و اجرای services.msc، یا Computer Management ← Services.",
+   "en": "Win+R then services.msc, or Computer Management → Services."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Startup type: Automatic / Manual / Disabled",
+    "en": "Startup type: Automatic / Manual / Disabled"
+   },
+   {
+    "fa": "Log On: LocalSystem / NetworkService / حساب سرویس",
+    "en": "Log On: LocalSystem / NetworkService / service account"
+   },
+   {
+    "fa": "Recovery: اقدام پس از خطا و ری‌استارت خودکار",
+    "en": "Recovery: action on failure and automatic restart"
+   },
+   {
+    "fa": "Dependencies: سرویس‌های وابسته",
+    "en": "Dependencies: dependent services"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "سرویس متوقف با خطای 1068 یا 1053",
+    "en": "A stopped service with error 1068 or 1053"
+   },
+   {
+    "fa": "تنظیم حساب اجرای سرویس پس از تغییر پسورد",
+    "en": "Updating a service logon account after a password change"
+   },
+   {
+    "fa": "غیرفعال کردن سرویس غیرضروری برای کاهش سطح حمله",
+    "en": "Disabling an unneeded service to reduce attack surface"
+   }
+  ],
+  "related": [
+   "SRV-002",
+   "SRV-003",
+   "PRINT-003",
+   "SRV-013"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "eventvwr.msc",
+  "name": {
+   "fa": "نمایشگر رویداد",
+   "en": "Event Viewer"
+  },
+  "purpose": {
+   "fa": "بررسی لاگ‌های System، Application، Security و لاگ‌های سرویس‌های ویندوز.",
+   "en": "Inspects System, Application, Security and Windows service logs."
+  },
+  "open": {
+   "fa": "Win+R و اجرای eventvwr.msc، یا Computer Management ← Event Viewer.",
+   "en": "Win+R then eventvwr.msc, or Computer Management → Event Viewer."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Filter Current Log بر اساس Level و Event ID",
+    "en": "Filter Current Log by level and event ID"
+   },
+   {
+    "fa": "Attach Task to This Event برای هشدار خودکار",
+    "en": "Attach Task to This Event for automatic alerting"
+   },
+   {
+    "fa": "اندازه و Overwrite policy هر لاگ",
+    "en": "Log size and overwrite policy per log"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "یافتن Event ID 1000 برای کرش برنامه",
+    "en": "Finding Event ID 1000 for an application crash"
+   },
+   {
+    "fa": "بررسی خطای سرویس در System log",
+    "en": "Checking a service failure in the System log"
+   },
+   {
+    "fa": "ردیابی failed logon با 4625",
+    "en": "Tracing failed logons with 4625"
+   }
+  ],
+  "related": [
+   "WIN-006",
+   "SRV-007",
+   "SRV-002",
+   "WIN-001"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "devmgmt.msc",
+  "name": {
+   "fa": "مدیریت دستگاه‌ها",
+   "en": "Device Manager"
+  },
+  "purpose": {
+   "fa": "بررسی درایور، وضعیت دستگاه، کد خطا و بازگرداندن نسخه درایور.",
+   "en": "Checks drivers, device state, error codes and driver rollback."
+  },
+  "open": {
+   "fa": "Win+R و اجرای devmgmt.msc، یا راست‌کلیک Start ← Device Manager.",
+   "en": "Win+R then devmgmt.msc, or right-click Start → Device Manager."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Show hidden devices",
+    "en": "Show hidden devices"
+   },
+   {
+    "fa": "Properties ← Driver ← Roll Back Driver",
+    "en": "Properties → Driver → Roll Back Driver"
+   },
+   {
+    "fa": "Properties ← Details ← Problem code",
+    "en": "Properties → Details → Problem code"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "کارت شبکه با کد 10 یا 31",
+    "en": "A NIC with code 10 or 31"
+   },
+   {
+    "fa": "دستگاه ناشناس بدون درایور",
+    "en": "An unknown device without a driver"
+   },
+   {
+    "fa": "بازگشت درایور پس از آپدیت معیوب",
+    "en": "Rolling back a driver after a bad update"
+   }
+  ],
+  "related": [
+   "NET-014",
+   "NET-015",
+   "WIN-010",
+   "WIN-011"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "diskmgmt.msc",
+  "name": {
+   "fa": "مدیریت دیسک",
+   "en": "Disk Management"
+  },
+  "purpose": {
+   "fa": "مشاهده دیسک‌ها، Volumeها، وضعیت Online/Offline و فضای آزاد.",
+   "en": "Views disks, volumes, online/offline state and free space."
+  },
+  "open": {
+   "fa": "Win+R و اجرای diskmgmt.msc، یا Computer Management ← Disk Management.",
+   "en": "Win+R then diskmgmt.msc, or Computer Management → Disk Management."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Initialize / Online / Offline دیسک",
+    "en": "Initialize / Online / Offline a disk"
+   },
+   {
+    "fa": "Extend / Shrink Volume",
+    "en": "Extend / Shrink a volume"
+   },
+   {
+    "fa": "Change Drive Letter and Paths",
+    "en": "Change drive letter and paths"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "دیسک Offline بعد از قطع SAN",
+    "en": "A disk offline after a SAN disconnect"
+   },
+   {
+    "fa": "کمبود فضا و نیاز به Extend",
+    "en": "Low space requiring an extend"
+   },
+   {
+    "fa": "Volume بدون حرف درایو",
+    "en": "A volume without a drive letter"
+   }
+  ],
+  "related": [
+   "SRV-017",
+   "SRV-006",
+   "SRV-016"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "compmgmt.msc",
+  "name": {
+   "fa": "مدیریت کامپیوتر",
+   "en": "Computer Management"
+  },
+  "purpose": {
+   "fa": "دسترسی یک‌جا به Event Viewer، Shared Folders، Disk Management و Services.",
+   "en": "Single console for Event Viewer, Shared Folders, Disk Management and Services."
+  },
+  "open": {
+   "fa": "Win+R و اجرای compmgmt.msc، یا راست‌کلیک Start ← Computer Management.",
+   "en": "Win+R then compmgmt.msc, or right-click Start → Computer Management."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Shared Folders ← Sessions / Open Files",
+    "en": "Shared Folders → Sessions / Open Files"
+   },
+   {
+    "fa": "Local Users and Groups",
+    "en": "Local Users and Groups"
+   },
+   {
+    "fa": "Device Manager و Services داخلی",
+    "en": "Embedded Device Manager and Services"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "بستن فایل باز روی Share",
+    "en": "Closing an open file on a share"
+   },
+   {
+    "fa": "بررسی نشست‌های SMB فعال",
+    "en": "Reviewing active SMB sessions"
+   },
+   {
+    "fa": "دسترسی سریع به چند ابزار در یک پنجره",
+    "en": "Reaching several tools in one window"
+   }
+  ],
+  "related": [
+   "SRV-014",
+   "SRV-015",
+   "PRINT-011"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "taskschd.msc",
+  "name": {
+   "fa": "زمان‌بند وظایف",
+   "en": "Task Scheduler"
+  },
+  "purpose": {
+   "fa": "بررسی Taskهای زمان‌بندی‌شده، آخرین نتیجه اجرا و Triggerها.",
+   "en": "Checks scheduled tasks, last run result and triggers."
+  },
+  "open": {
+   "fa": "Win+R و اجرای taskschd.msc.",
+   "en": "Win+R then taskschd.msc."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Last Run Result و Last Run Time",
+    "en": "Last Run Result and Last Run Time"
+   },
+   {
+    "fa": "Run whether user is logged on or not",
+    "en": "Run whether user is logged on or not"
+   },
+   {
+    "fa": "History و Triggerها",
+    "en": "History and triggers"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "Backup شبانه که اجرا نمی‌شود",
+    "en": "A nightly backup that does not run"
+   },
+   {
+    "fa": "Task با نتیجه 0x1",
+    "en": "A task returning 0x1"
+   },
+   {
+    "fa": "Task گیرکرده در حالت Running",
+    "en": "A task stuck in Running"
+   }
+  ],
+  "related": [
+   "SRV-018",
+   "WIN-005",
+   "SRV-020"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "wf.msc",
+  "name": {
+   "fa": "فایروال ویندوز با امنیت پیشرفته",
+   "en": "Windows Defender Firewall with Advanced Security"
+  },
+  "purpose": {
+   "fa": "مدیریت قانون‌های ورودی/خروجی، پروفایل‌ها و قانون‌های IPsec.",
+   "en": "Manages inbound/outbound rules, profiles and IPsec rules."
+  },
+  "open": {
+   "fa": "Win+R و اجرای wf.msc.",
+   "en": "Win+R then wf.msc."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Inbound / Outbound Rules و ترتیب اعمال",
+    "en": "Inbound / outbound rules and precedence"
+   },
+   {
+    "fa": "Domain / Private / Public profile",
+    "en": "Domain / Private / Public profiles"
+   },
+   {
+    "fa": "Connection Security Rules (IPsec)",
+    "en": "Connection Security Rules (IPsec)"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "باز کردن پورت سرویس فقط برای یک subnet",
+    "en": "Opening a service port for one subnet only"
+   },
+   {
+    "fa": "پیدا کردن قانون Block مؤثر",
+    "en": "Finding the effective Block rule"
+   },
+   {
+    "fa": "عیب‌یابی RDP با پروفایل Public",
+    "en": "Troubleshooting RDP on the Public profile"
+   }
+  ],
+  "related": [
+   "FW-001",
+   "WIN-018",
+   "SRV-019",
+   "VPN-011"
+  ],
+  "editions": "Windows 10/11 و Server 2016+ / Windows 10/11 and Server 2016+"
+ },
+ {
+  "id": "perfmon.msc",
+  "name": {
+   "fa": "مانیتور کارایی",
+   "en": "Performance Monitor"
+  },
+  "purpose": {
+   "fa": "نمونه‌گیری کانترها، ساخت Data Collector Set و ثبت Baseline.",
+   "en": "Samples counters, builds Data Collector Sets and records baselines."
+  },
+  "open": {
+   "fa": "Win+R و اجرای perfmon.msc.",
+   "en": "Win+R then perfmon.msc."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Performance Monitor ← Add Counters",
+    "en": "Performance Monitor → Add Counters"
+   },
+   {
+    "fa": "Data Collector Sets ← User Defined",
+    "en": "Data Collector Sets → User Defined"
+   },
+   {
+    "fa": "Reliability Monitor",
+    "en": "Reliability Monitor"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "ثبت Baseline قبل از تغییر",
+    "en": "Recording a baseline before a change"
+   },
+   {
+    "fa": "یافتن Disk Queue Length بالا",
+    "en": "Finding a high disk queue length"
+   },
+   {
+    "fa": "مقایسه کارایی قبل و بعد از حادثه",
+    "en": "Comparing performance before and after an incident"
+   }
+  ],
+  "related": [
+   "PERF-015",
+   "PERF-009",
+   "SRV-004",
+   "SRV-005"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "resmon.exe",
+  "name": {
+   "fa": "Resource Monitor",
+   "en": "Resource Monitor"
+  },
+  "purpose": {
+   "fa": "نمایش لحظه‌ای CPU، حافظه، دیسک و شبکه به تفکیک فرآیند.",
+   "en": "Live CPU, memory, disk and network view per process."
+  },
+  "open": {
+   "fa": "Win+R و اجرای resmon.exe، یا Task Manager ← Performance ← Open Resource Monitor.",
+   "en": "Win+R then resmon.exe, or Task Manager → Performance → Open Resource Monitor."
+  },
+  "privilege": "user",
+  "settings": [
+   {
+    "fa": "Overview و تب‌های CPU/Memory/Disk/Network",
+    "en": "Overview and CPU/Memory/Disk/Network tabs"
+   },
+   {
+    "fa": "ستون‌های Response Time و Total (B/sec)",
+    "en": "Response Time and Total (B/sec) columns"
+   },
+   {
+    "fa": "Search Handles و Associated Handles",
+    "en": "Search Handles and Associated Handles"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "پیدا کردن فرآیند پرمصرف دیسک",
+    "en": "Finding the disk-heavy process"
+   },
+   {
+    "fa": "پیدا کردن فرآیند اشغال‌کننده پورت",
+    "en": "Finding the process holding a port"
+   },
+   {
+    "fa": "بررسی Hard Faults حافظه",
+    "en": "Checking memory hard faults"
+   }
+  ],
+  "related": [
+   "WIN-013",
+   "SRV-004",
+   "PERF-003",
+   "SRV-005"
+  ],
+  "editions": "Windows 7+ / Windows 7+"
+ },
+ {
+  "id": "gpedit.msc",
+  "name": {
+   "fa": "ویرایشگر خط‌مشی گروهی محلی",
+   "en": "Local Group Policy Editor"
+  },
+  "purpose": {
+   "fa": "اعمال سیاست‌های محلی ویندوز روی یک دستگاه غیردامنه یا برای تست.",
+   "en": "Applies local Windows policies on a non-domain device or for testing."
+  },
+  "open": {
+   "fa": "Win+R و اجرای gpedit.msc (در نسخه Home موجود نیست).",
+   "en": "Win+R then gpedit.msc (not available on Home editions)."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Computer Configuration ← Administrative Templates",
+    "en": "Computer Configuration → Administrative Templates"
+   },
+   {
+    "fa": "User Configuration ← Windows Settings ← Scripts",
+    "en": "User Configuration → Windows Settings → Scripts"
+   },
+   {
+    "fa": "Security Options در Windows Settings",
+    "en": "Security Options under Windows Settings"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "تست یک GPO قبل از انتشار دامنه‌ای",
+    "en": "Testing a GPO before a domain rollout"
+   },
+   {
+    "fa": "بستن USB یا Control Panel روی کیوسک",
+    "en": "Blocking USB or Control Panel on a kiosk"
+   },
+   {
+    "fa": "تنظیم RDP و Firewall به‌صورت محلی",
+    "en": "Configuring RDP and firewall locally"
+   }
+  ],
+  "related": [
+   "WIN-003",
+   "WIN-017",
+   "WIN-020",
+   "PRINT-008"
+  ],
+  "editions": "Pro / Enterprise / Education؛ در Home نیست / Pro, Enterprise, Education; not Home"
+ },
+ {
+  "id": "lusrmgr.msc",
+  "name": {
+   "fa": "کاربران و گروه‌های محلی",
+   "en": "Local Users and Groups"
+  },
+  "purpose": {
+   "fa": "مدیریت کاربران محلی، گروه Administrators و وضعیت حساب‌ها.",
+   "en": "Manages local users, the Administrators group and account state."
+  },
+  "open": {
+   "fa": "Win+R و اجرای lusrmgr.msc.",
+   "en": "Win+R then lusrmgr.msc."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Groups ← Administrators ← Add to group",
+    "en": "Groups → Administrators → Add to group"
+   },
+   {
+    "fa": "Account is disabled / Password never expires",
+    "en": "Account is disabled / Password never expires"
+   },
+   {
+    "fa": "Set Password و عضوگیری گروه‌ها",
+    "en": "Set Password and group membership"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "بررسی دسترسی ادمین محلی",
+    "en": "Reviewing local admin access"
+   },
+   {
+    "fa": "فعال کردن حساب سرویس",
+    "en": "Enabling a service account"
+   },
+   {
+    "fa": "حذف کاربر محلی ناشناس",
+    "en": "Removing an unknown local user"
+   }
+  ],
+  "related": [
+   "WIN-020",
+   "SRV-014",
+   "WIN-008"
+  ],
+  "editions": "Pro / Enterprise / Server؛ در Home محدود / Pro, Enterprise, Server; limited on Home"
+ },
+ {
+  "id": "certlm.msc",
+  "name": {
+   "fa": "گواهی‌های کامپیوتر",
+   "en": "Certificates (Local Computer)"
+  },
+  "purpose": {
+   "fa": "مدیریت گواهی‌های ماشین در Personal، Trusted Root و Intermediate CA.",
+   "en": "Manages machine certificates in Personal, Trusted Root and Intermediate CA stores."
+  },
+  "open": {
+   "fa": "Win+R و اجرای certlm.msc.",
+   "en": "Win+R then certlm.msc."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Personal ← Certificates و انقضای گواهی",
+    "en": "Personal → Certificates and expiry"
+   },
+   {
+    "fa": "Trusted Root Certification Authorities",
+    "en": "Trusted Root Certification Authorities"
+   },
+   {
+    "fa": "All Tasks ← Import / Export",
+    "en": "All Tasks → Import / Export"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "گواهی منقضی سرویس IIS یا VPN",
+    "en": "An expired IIS or VPN certificate"
+   },
+   {
+    "fa": "نصب گواهی CA داخلی",
+    "en": "Installing an internal CA certificate"
+   },
+   {
+    "fa": "خطای زنجیره اعتماد TLS",
+    "en": "A TLS chain trust error"
+   }
+  ],
+  "related": [
+   "VPN-015",
+   "FW-008",
+   "SRV-010"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "certmgr.msc",
+  "name": {
+   "fa": "گواهی‌های کاربر",
+   "en": "Certificates (Current User)"
+  },
+  "purpose": {
+   "fa": "مدیریت گواهی‌های کاربر جاری برای امضا، رمزنگاری و احراز هویت.",
+   "en": "Manages current-user certificates for signing, encryption and authentication."
+  },
+  "open": {
+   "fa": "Win+R و اجرای certmgr.msc.",
+   "en": "Win+R then certmgr.msc."
+  },
+  "privilege": "user",
+  "settings": [
+   {
+    "fa": "Personal ← Certificates",
+    "en": "Personal → Certificates"
+   },
+   {
+    "fa": "Trusted Publishers",
+    "en": "Trusted Publishers"
+   },
+   {
+    "fa": "All Tasks ← Import",
+    "en": "All Tasks → Import"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "گواهی کلاینت VPN منقضی",
+    "en": "An expired VPN client certificate"
+   },
+   {
+    "fa": "امضای دیجیتال ایمیل",
+    "en": "Email digital signing"
+   },
+   {
+    "fa": "خطای گواهی در برنامه داخلی",
+    "en": "A certificate error in an internal app"
+   }
+  ],
+  "related": [
+   "VPN-015",
+   "VPN-007"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "printmanagement.msc",
+  "name": {
+   "fa": "مدیریت چاپ",
+   "en": "Print Management"
+  },
+  "purpose": {
+   "fa": "مدیریت Print Serverها، صف‌ها، درایورها و کارهای چاپ از یک کنسول.",
+   "en": "Manages print servers, queues, drivers and jobs from one console."
+  },
+  "open": {
+   "fa": "Win+R و اجرای printmanagement.msc.",
+   "en": "Win+R then printmanagement.msc."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Print Servers ← Printers / Drivers / Ports",
+    "en": "Print Servers → Printers / Drivers / Ports"
+   },
+   {
+    "fa": "All Printers ← Open Print Queue",
+    "en": "All Printers → Open Print Queue"
+   },
+   {
+    "fa": "Deployed Printers برای GPO",
+    "en": "Deployed Printers for GPO"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "حذف درایور معیوب چاپ",
+    "en": "Removing a faulty print driver"
+   },
+   {
+    "fa": "پاک کردن صف گیرکرده",
+    "en": "Clearing a stuck queue"
+   },
+   {
+    "fa": "انتشار پرینتر با GPO",
+    "en": "Publishing a printer with GPO"
+   }
+  ],
+  "related": [
+   "PRINT-001",
+   "PRINT-003",
+   "PRINT-004",
+   "PRINT-011"
+  ],
+  "editions": "Windows 7+ و Server 2008 R2+ / Windows 7+ and Server 2008 R2+"
+ },
+ {
+  "id": "ncpa.cpl",
+  "name": {
+   "fa": "اتصالات شبکه",
+   "en": "Network Connections"
+  },
+  "purpose": {
+   "fa": "فعال/غیرفعال کردن آداپتور، تنظیم IPv4 و بازنشانی آداپتور.",
+   "en": "Enables/disables adapters, sets IPv4 and resets an adapter."
+  },
+  "open": {
+   "fa": "Win+R و اجرای ncpa.cpl، یا Settings ← Network ← Advanced.",
+   "en": "Win+R then ncpa.cpl, or Settings → Network → Advanced."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Properties ← Internet Protocol Version 4 (TCP/IPv4)",
+    "en": "Properties → Internet Protocol Version 4 (TCP/IPv4)"
+   },
+   {
+    "fa": "Obtain an IP address automatically / Use the following",
+    "en": "Obtain an IP address automatically / Use the following"
+   },
+   {
+    "fa": "Diagnose و Disable/Enable",
+    "en": "Diagnose and Disable/Enable"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "آداپتور Disabled",
+    "en": "A disabled adapter"
+   },
+   {
+    "fa": "تنظیم IP استاتیک مستند",
+    "en": "Setting a documented static IP"
+   },
+   {
+    "fa": "بازنشانی آداپتور پس از تغییر VLAN",
+    "en": "Resetting an adapter after a VLAN change"
+   }
+  ],
+  "related": [
+   "NET-001",
+   "NET-005",
+   "IP-007",
+   "IP-008"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "sysdm.cpl",
+  "name": {
+   "fa": "System Properties",
+   "en": "System Properties"
+  },
+  "purpose": {
+   "fa": "نام کامپیوتر، عضویت دامنه، متغیرهای محیطی و تنظیمات Remote.",
+   "en": "Computer name, domain membership, environment variables and Remote settings."
+  },
+  "open": {
+   "fa": "Win+R و اجرای sysdm.cpl.",
+   "en": "Win+R then sysdm.cpl."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Computer Name ← Change (Domain / Workgroup)",
+    "en": "Computer Name → Change (Domain / Workgroup)"
+   },
+   {
+    "fa": "Advanced ← Environment Variables",
+    "en": "Advanced → Environment Variables"
+   },
+   {
+    "fa": "Remote ← Allow Remote Assistance / RDP",
+    "en": "Remote → Allow Remote Assistance / RDP"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "خطای Trust Relationship با دامنه",
+    "en": "A domain trust relationship error"
+   },
+   {
+    "fa": "تغییر نام سرور",
+    "en": "Renaming a server"
+   },
+   {
+    "fa": "فعال کردن RDP",
+    "en": "Enabling RDP"
+   }
+  ],
+  "related": [
+   "SRV-011",
+   "SRV-019",
+   "WIN-018"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "appwiz.cpl",
+  "name": {
+   "fa": "برنامه‌ها و ویژگی‌ها",
+   "en": "Programs and Features"
+  },
+  "purpose": {
+   "fa": "حذف/تعمیر برنامه، مشاهده آپدیت‌ها و فعال‌سازی ویژگی‌های ویندوز.",
+   "en": "Uninstalls/repairs programs, views updates and enables Windows features."
+  },
+  "open": {
+   "fa": "Win+R و اجرای appwiz.cpl.",
+   "en": "Win+R then appwiz.cpl."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Uninstall / Change / Repair",
+    "en": "Uninstall / Change / Repair"
+   },
+   {
+    "fa": "Turn Windows features on or off",
+    "en": "Turn Windows features on or off"
+   },
+   {
+    "fa": "View installed updates",
+    "en": "View installed updates"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "حذف درایور یا کلاینت VPN معیوب",
+    "en": "Removing a faulty driver or VPN client"
+   },
+   {
+    "fa": "نصب Telnet Client یا RSAT",
+    "en": "Installing Telnet Client or RSAT"
+   },
+   {
+    "fa": "حذف آپدیت مشکل‌دار",
+    "en": "Removing a problematic update"
+   }
+  ],
+  "related": [
+   "WIN-010",
+   "WIN-020",
+   "WIN-005"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ },
+ {
+  "id": "firewall.cpl",
+  "name": {
+   "fa": "Windows Defender Firewall",
+   "en": "Windows Defender Firewall"
+  },
+  "purpose": {
+   "fa": "روشن/خاموش کردن فایروال و باز کردن سریع یک برنامه از طریق Allow an app.",
+   "en": "Turns the firewall on/off and allows an app through the simple Allow an app dialog."
+  },
+  "open": {
+   "fa": "Win+R و اجرای firewall.cpl.",
+   "en": "Win+R then firewall.cpl."
+  },
+  "privilege": "admin",
+  "settings": [
+   {
+    "fa": "Turn Windows Defender Firewall on or off",
+    "en": "Turn Windows Defender Firewall on or off"
+   },
+   {
+    "fa": "Allow an app or feature through Windows Defender Firewall",
+    "en": "Allow an app or feature through Windows Defender Firewall"
+   },
+   {
+    "fa": "Restore defaults",
+    "en": "Restore defaults"
+   }
+  ],
+  "use_cases": [
+   {
+    "fa": "تست سریع بلاک بودن پورت",
+    "en": "Quickly testing whether a port is blocked"
+   },
+   {
+    "fa": "اجازه دادن به یک برنامه داخلی",
+    "en": "Allowing an internal application"
+   },
+   {
+    "fa": "بازگردانی تنظیمات پیش‌فرض",
+    "en": "Restoring default settings"
+   }
+  ],
+  "related": [
+   "FW-001",
+   "NET-020",
+   "WIN-018"
+  ],
+  "editions": "همه نسخه‌های ویندوز / All Windows editions"
+ }
+]

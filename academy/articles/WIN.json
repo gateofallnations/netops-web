@@ -1,0 +1,4766 @@
+[
+ {
+  "id": "WIN-001",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "تحلیل صفحه آبی (BSOD)",
+   "en": "Blue screen (BSOD) analysis"
+  },
+  "summary": {
+   "fa": "سیستم با صفحه آبی ری‌استارت می‌شود و باید کد Bugcheck و درایور مقصر از Dump استخراج شود.",
+   "en": "The system restarts with a blue screen; the bugcheck code and faulty driver must be extracted from the dump."
+  },
+  "symptoms": {
+   "fa": [
+    "سیستم با صفحه آبی ری‌استارت می‌شود",
+    "رویداد BugCheck با کد ثبت می‌شود",
+    "کرش بعد از نصب درایور یا آپدیت شروع شده است"
+   ],
+   "en": [
+    "The system restarts with a blue screen",
+    "A BugCheck event with a code is logged",
+    "Crashes started after a driver or update"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور یا سخت‌افزار ناسازگار است",
+    "حافظه یا دیسک خطای فیزیکی دارد"
+   ],
+   "en": [
+    "An incompatible driver or device",
+    "Memory or disk has a physical fault"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: سیستم با صفحه آبی ری‌استارت می‌شود",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: driverquery /v /fo table — نتیجه مورد انتظار: درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+    "اجرا کنید: pnputil /enum-drivers — نتیجه مورد انتظار: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور یا سخت‌افزار ناسازگار است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The system restarts with a blue screen",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: driverquery /v /fo table — expected result: Drivers show State = Running and a valid system path.",
+    "Run: pnputil /enum-drivers — expected result: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Match the abnormal result to the likely causes: An incompatible driver or device",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.driverquery",
+    "shell": "cmd",
+    "syntax": "driverquery /v /fo table",
+    "purpose": {
+     "fa": "فهرست درایورهای در حال اجرا با مسیر و وضعیت.",
+     "en": "Lists running drivers with path and state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+     "en": "Drivers show State = Running and a valid system path."
+    },
+    "error": {
+     "fa": "درایور Stop Pending یا مسیر نامعتبر نشانه مشکل است.",
+     "en": "A 'Stop Pending' driver or an invalid path indicates a problem."
+    },
+    "next": {
+     "fa": "برای بررسی دستگاه‌ها از devmgmt.msc استفاده کنید.",
+     "en": "Use devmgmt.msc to inspect devices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pnputil_enum",
+    "shell": "cmd",
+    "syntax": "pnputil /enum-drivers",
+    "purpose": {
+     "fa": "فهرست درایورهای شخص ثالث نصب‌شده و نسخه آن‌ها.",
+     "en": "Lists installed third-party drivers and versions."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+     "en": "Each package shows Published Name (oemXX.inf), Class and Version."
+    },
+    "error": {
+     "fa": "درایور با تاریخ نصب اخیر و نسخه مشکوک، علت خرابی است.",
+     "en": "A driver with a recent install date and suspect version is the likely cause."
+    },
+    "next": {
+     "fa": "برای حذف، pnputil /delete-driver oemXX.inf /uninstall را اجرا کنید.",
+     "en": "Remove with pnputil /delete-driver oemXX.inf /uninstall."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "eventvwr.msc",
+   "devmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "کد Bugcheck و درایور مقصر را از Dump استخراج کنید",
+    "درایور مشکوک را برگردانید و حافظه را تست کنید"
+   ],
+   "en": [
+    "Extract the bugcheck code and culprit driver from the dump",
+    "Roll back the suspect driver and test memory"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName» را اجرا و تأیید کنید: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: سیستم با صفحه آبی ری‌استارت می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName' and confirm: Error/Critical events from the same window appear.",
+    "Confirm the original symptom is gone: The system restarts with a blue screen",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تحلیل صفحه آبی (BSOD)",
+     "en": "Illustrative diagram for Blue screen (BSOD) analysis"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "BSOD",
+    "bugcheck",
+    "memory dump",
+    "driver"
+   ],
+   "en": [
+    "BSOD",
+    "bugcheck",
+    "memory dump",
+    "driver"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-002",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "لوپ بوت و Startup Repair",
+   "en": "Boot loop and startup repair"
+  },
+  "summary": {
+   "fa": "ویندوز قبل از رسیدن به Desktop ری‌استارت می‌شود و Startup Repair هم شکست می‌خورد.",
+   "en": "Windows restarts before the desktop appears and startup repair also fails."
+  },
+  "symptoms": {
+   "fa": [
+    "سیستم در حلقه بوت ری‌استارت می‌شود",
+    "Startup Repair قادر به تعمیر نیست",
+    "Safe Mode هم وارد نمی‌شود"
+   ],
+   "en": [
+    "The system restarts in a boot loop",
+    "Startup repair cannot fix it",
+    "Safe mode does not load either"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فایل بوت یا درایور بوت خراب است",
+    "آپدیت یا درایور جدید بوت را خراب کرده است"
+   ],
+   "en": [
+    "A boot file or boot driver is corrupt",
+    "A recent update or driver broke boot"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: سیستم در حلقه بوت ری‌استارت می‌شود",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: sfc /scannow — نتیجه مورد انتظار: پیام Windows Resource Protection did not find any integrity violations.",
+    "اجرا کنید: DISM /Online /Cleanup-Image /RestoreHealth — نتیجه مورد انتظار: پیام The restore operation completed successfully.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فایل بوت یا درایور بوت خراب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The system restarts in a boot loop",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: sfc /scannow — expected result: 'Windows Resource Protection did not find any integrity violations'.",
+    "Run: DISM /Online /Cleanup-Image /RestoreHealth — expected result: 'The restore operation completed successfully'.",
+    "Match the abnormal result to the likely causes: A boot file or boot driver is corrupt",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.sfc",
+    "shell": "cmd",
+    "syntax": "sfc /scannow",
+    "purpose": {
+     "fa": "اسکن و تعمیر فایل‌های سیستمی محافظت‌شده ویندوز.",
+     "en": "Scans and repairs protected Windows system files."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام Windows Resource Protection did not find any integrity violations.",
+     "en": "'Windows Resource Protection did not find any integrity violations'."
+    },
+    "error": {
+     "fa": "اگر فایل خراب تعمیر نشد، DISM /RestoreHealth را اجرا کنید.",
+     "en": "If corruption is not repaired, run DISM /RestoreHealth."
+    },
+    "next": {
+     "fa": "پس از تعمیر، رویداد CBS را در CBS.log بررسی کنید.",
+     "en": "Check CBS.log after the repair."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "cmd.dism",
+    "shell": "cmd",
+    "syntax": "DISM /Online /Cleanup-Image /RestoreHealth",
+    "purpose": {
+     "fa": "تعمیر Component Store ویندوز از منبع آنلاین.",
+     "en": "Repairs the Windows component store from an online source."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام The restore operation completed successfully.",
+     "en": "'The restore operation completed successfully'."
+    },
+    "error": {
+     "fa": "خطای 0x800f081f یعنی منبع تعمیر در دسترس نیست.",
+     "en": "Error 0x800f081f means the repair source is unavailable."
+    },
+    "next": {
+     "fa": "پس از موفقیت، sfc /scannow را دوباره اجرا کنید.",
+     "en": "After success, run sfc /scannow again."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "از WinRE تعمیر بوت و بازگردانی آپدیت را اجرا کنید",
+    "SFC و DISM را در محیط بازیابی اجرا کنید"
+   ],
+   "en": [
+    "Run boot repair and update rollback from WinRE",
+    "Run SFC and DISM from the recovery environment"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName» را اجرا و تأیید کنید: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: سیستم در حلقه بوت ری‌استارت می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName' and confirm: Error/Critical events from the same window appear.",
+    "Confirm the original symptom is gone: The system restarts in a boot loop",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با لوپ بوت و Startup Repair",
+     "en": "Illustrative diagram for Boot loop and startup repair"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "boot loop",
+    "startup repair",
+    "WinRE",
+    "bootrec"
+   ],
+   "en": [
+    "boot loop",
+    "startup repair",
+    "WinRE",
+    "bootrec"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-003",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کندی Logon با GPO یا Roaming Profile",
+   "en": "Slow logon due to GPO or roaming profile"
+  },
+  "summary": {
+   "fa": "Logon دامنه چند دقیقه طول می‌کشد چون GPO یا Roaming Profile کند است.",
+   "en": "Domain logon takes minutes because GPO or the roaming profile is slow."
+  },
+  "symptoms": {
+   "fa": [
+    "ورود کاربر چند دقیقه طول می‌کشد",
+    "پروفایل موقت یا پیام roaming load نمایش داده می‌شود",
+    "کاربران محلی سریع وارد می‌شوند"
+   ],
+   "en": [
+    "User logon takes minutes",
+    "A temporary profile or roaming load message appears",
+    "Local users log on quickly"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "GPO با اسکریپت سنگین یا Printer Map کند است",
+    "Roaming Profile روی Share دور ذخیره شده است"
+   ],
+   "en": [
+    "A GPO with a heavy script or printer mapping is slow",
+    "The roaming profile is on a distant share"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: ورود کاربر چند دقیقه طول می‌کشد",
+    "اجرا کنید: gpresult /r /scope:computer — نتیجه مورد انتظار: GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: GPO با اسکریپت سنگین یا Printer Map کند است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: User logon takes minutes",
+    "Run: gpresult /r /scope:computer — expected result: The expected GPO appears under Applied Group Policy Objects.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Match the abnormal result to the likely causes: A GPO with a heavy script or printer mapping is slow",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.gpresult",
+    "shell": "cmd",
+    "syntax": "gpresult /r /scope:computer",
+    "purpose": {
+     "fa": "نمایش GPOهای اعمال‌شده و رد‌شده روی کامپیوتر.",
+     "en": "Shows applied and filtered GPOs for the computer."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+     "en": "The expected GPO appears under Applied Group Policy Objects."
+    },
+    "error": {
+     "fa": "GPO در Denied (Filtering) است یا کاربر در OU درست نیست.",
+     "en": "The GPO is Denied (filtered) or the object is in the wrong OU."
+    },
+    "next": {
+     "fa": "برای خروجی کامل HTML از gpresult /h report.html استفاده کنید.",
+     "en": "Use gpresult /h report.html for a full HTML report."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "gpo"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "gpedit.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "GPOهای کند را با gpresult شناسایی کنید",
+    "مسیر پروفایل و Printer Map را بهینه کنید"
+   ],
+   "en": [
+    "Identify slow GPOs with gpresult",
+    "Optimise the profile path and printer mapping"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «gpresult /r /scope:computer» را اجرا و تأیید کنید: GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: ورود کاربر چند دقیقه طول می‌کشد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'gpresult /r /scope:computer' and confirm: The expected GPO appears under Applied Group Policy Objects.",
+    "Confirm the original symptom is gone: User logon takes minutes",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کندی Logon با GPO یا Roaming Profile",
+     "en": "Illustrative diagram for Slow logon due to GPO or roaming profile"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "slow logon",
+    "GPO",
+    "roaming profile",
+    "script"
+   ],
+   "en": [
+    "slow logon",
+    "GPO",
+    "roaming profile",
+    "script"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-004",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کرش مکرر Explorer.exe",
+   "en": "Explorer.exe keeps crashing"
+  },
+  "summary": {
+   "fa": "Explorer.exe مکرر کرش می‌کند و Taskbar و Desktop ری‌استارت می‌شوند.",
+   "en": "Explorer.exe keeps crashing and the taskbar and desktop restart."
+  },
+  "symptoms": {
+   "fa": [
+    "Taskbar ناپدید و دوباره ظاهر می‌شود",
+    "رویداد Application Error برای explorer.exe ثبت می‌شود",
+    "کرش بعد از نصب Shell Extension شروع شده است"
+   ],
+   "en": [
+    "The taskbar disappears and returns",
+    "An Application Error for explorer.exe is logged",
+    "Crashes started after a shell extension install"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Shell Extension یا Context Menu معیوب است",
+    "فایل سیستمی Explorer خراب است"
+   ],
+   "en": [
+    "A shell extension or context menu handler is faulty",
+    "An Explorer system file is corrupt"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Taskbar ناپدید و دوباره ظاهر می‌شود",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: sfc /scannow — نتیجه مورد انتظار: پیام Windows Resource Protection did not find any integrity violations.",
+    "اجرا کنید: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — نتیجه مورد انتظار: فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Shell Extension یا Context Menu معیوب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The taskbar disappears and returns",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: sfc /scannow — expected result: 'Windows Resource Protection did not find any integrity violations'.",
+    "Run: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — expected result: The top 15 processes are listed by memory use.",
+    "Match the abnormal result to the likely causes: A shell extension or context menu handler is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.sfc",
+    "shell": "cmd",
+    "syntax": "sfc /scannow",
+    "purpose": {
+     "fa": "اسکن و تعمیر فایل‌های سیستمی محافظت‌شده ویندوز.",
+     "en": "Scans and repairs protected Windows system files."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام Windows Resource Protection did not find any integrity violations.",
+     "en": "'Windows Resource Protection did not find any integrity violations'."
+    },
+    "error": {
+     "fa": "اگر فایل خراب تعمیر نشد، DISM /RestoreHealth را اجرا کنید.",
+     "en": "If corruption is not repaired, run DISM /RestoreHealth."
+    },
+    "next": {
+     "fa": "پس از تعمیر، رویداد CBS را در CBS.log بررسی کنید.",
+     "en": "Check CBS.log after the repair."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "ps.get-cim-process",
+    "shell": "powershell",
+    "syntax": "Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize",
+    "purpose": {
+     "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس حافظه کاری.",
+     "en": "Finds the top processes by working set."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+     "en": "The top 15 processes are listed by memory use."
+    },
+    "error": {
+     "fa": "یک فرآیند ناشناس با رشد مداوم حافظه نشانه نشتی یا بدافزار است.",
+     "en": "An unknown process with steadily growing memory indicates a leak or malware."
+    },
+    "next": {
+     "fa": "مسیر فایل اجرایی را با Select-Object ExecutablePath بررسی کنید.",
+     "en": "Check ExecutablePath with Select-Object ExecutablePath."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "cpu",
+     "memory",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "eventvwr.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "Shell Extension مشکوک را غیرفعال کنید",
+    "SFC را اجرا و پروفایل کاربر را بررسی کنید"
+   ],
+   "en": [
+    "Disable the suspect shell extension",
+    "Run SFC and check the user profile"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName» را اجرا و تأیید کنید: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Taskbar ناپدید و دوباره ظاهر می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName' and confirm: Error/Critical events from the same window appear.",
+    "Confirm the original symptom is gone: The taskbar disappears and returns",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کرش مکرر Explorer.exe",
+     "en": "Illustrative diagram for Explorer.exe keeps crashing"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "explorer.exe",
+    "shell extension",
+    "crash",
+    "Event 1000"
+   ],
+   "en": [
+    "explorer.exe",
+    "shell extension",
+    "crash",
+    "Event 1000"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-005",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "گیر کردن Windows Update",
+   "en": "Windows Update is stuck"
+  },
+  "summary": {
+   "fa": "Windows Update در درصدی گیر می‌کند یا مکرر شکست می‌خورد.",
+   "en": "Windows Update sticks at a percentage or fails repeatedly."
+  },
+  "symptoms": {
+   "fa": [
+    "آپدیت ساعت‌ها در ۰٪ یا یک درصد می‌ماند",
+    "کد خطای آپدیت تکرار می‌شود",
+    "فضای دیسک و اینترنت سالم است"
+   ],
+   "en": [
+    "The update stays at 0% for hours",
+    "An update error code repeats",
+    "Disk space and internet are fine"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "پوشه SoftwareDistribution خراب است",
+    "سرویس‌های wuauserv یا BITS مشکل دارند"
+   ],
+   "en": [
+    "The SoftwareDistribution folder is corrupt",
+    "wuauserv or BITS is broken"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آپدیت ساعت‌ها در ۰٪ یا یک درصد می‌ماند",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "اجرا کنید: DISM /Online /Cleanup-Image /RestoreHealth — نتیجه مورد انتظار: پیام The restore operation completed successfully.",
+    "اجرا کنید: Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID,Description,InstalledOn — نتیجه مورد انتظار: آخرین آپدیت‌ها با تاریخ نزدیک به Patch ماه جاری دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: پوشه SoftwareDistribution خراب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The update stays at 0% for hours",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Run: DISM /Online /Cleanup-Image /RestoreHealth — expected result: 'The restore operation completed successfully'.",
+    "Run: Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID,Description,InstalledOn — expected result: Recent updates show dates close to the current patch cycle.",
+    "Match the abnormal result to the likely causes: The SoftwareDistribution folder is corrupt",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.dism",
+    "shell": "cmd",
+    "syntax": "DISM /Online /Cleanup-Image /RestoreHealth",
+    "purpose": {
+     "fa": "تعمیر Component Store ویندوز از منبع آنلاین.",
+     "en": "Repairs the Windows component store from an online source."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام The restore operation completed successfully.",
+     "en": "'The restore operation completed successfully'."
+    },
+    "error": {
+     "fa": "خطای 0x800f081f یعنی منبع تعمیر در دسترس نیست.",
+     "en": "Error 0x800f081f means the repair source is unavailable."
+    },
+    "next": {
+     "fa": "پس از موفقیت، sfc /scannow را دوباره اجرا کنید.",
+     "en": "After success, run sfc /scannow again."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "ps.get-hotfix",
+    "shell": "powershell",
+    "syntax": "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID,Description,InstalledOn",
+    "purpose": {
+     "fa": "نمایش آخرین آپدیت‌های نصب‌شده و تاریخ آن‌ها.",
+     "en": "Shows the latest installed updates and their dates."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "آخرین آپدیت‌ها با تاریخ نزدیک به Patch ماه جاری دیده می‌شوند.",
+     "en": "Recent updates show dates close to the current patch cycle."
+    },
+    "error": {
+     "fa": "نبود آپدیت چندماهه یعنی Windows Update کار نمی‌کند.",
+     "en": "No updates for months means Windows Update is not working."
+    },
+    "next": {
+     "fa": "برای عیب‌یابی آپدیت، سرویس wuauserv و پوشه SoftwareDistribution را بررسی کنید.",
+     "en": "For update faults check wuauserv and the SoftwareDistribution folder."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "update",
+     "inventory"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "services.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "سرویس‌های آپدیت را متوقف و Cache را بازسازی کنید",
+    "DISM و SFC را اجرا کنید"
+   ],
+   "en": [
+    "Stop update services and rebuild the cache",
+    "Run DISM and SFC"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType» را اجرا و تأیید کنید: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آپدیت ساعت‌ها در ۰٪ یا یک درصد می‌ماند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType' and confirm: Status = Running and StartType = Automatic for critical services.",
+    "Confirm the original symptom is gone: The update stays at 0% for hours",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با گیر کردن Windows Update",
+     "en": "Illustrative diagram for Windows Update is stuck"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Windows Update",
+    "stuck",
+    "SoftwareDistribution",
+    "BITS"
+   ],
+   "en": [
+    "Windows Update",
+    "stuck",
+    "SoftwareDistribution",
+    "BITS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-006",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کرش برنامه (Event ID 1000)",
+   "en": "Application crash (Event ID 1000)"
+  },
+  "summary": {
+   "fa": "یک برنامه با Event ID 1000 کرش می‌کند و ماژول خطادار باید شناسایی شود.",
+   "en": "An application crashes with Event ID 1000 and the faulting module must be identified."
+  },
+  "symptoms": {
+   "fa": [
+    "برنامه ناگهان بسته می‌شود",
+    "رویداد 1000 با نام ماژول ثبت می‌شود",
+    "کرش با یک عملیات خاص تکرار می‌شود"
+   ],
+   "en": [
+    "The application closes suddenly",
+    "Event 1000 records a module name",
+    "The crash repeats with a specific action"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DLL یا Runtime برنامه ناسازگار است",
+    "افزونه یا پروفایل کاربر خراب است"
+   ],
+   "en": [
+    "An app DLL or runtime is incompatible",
+    "An add-in or user profile is corrupt"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: برنامه ناگهان بسته می‌شود",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: sfc /scannow — نتیجه مورد انتظار: پیام Windows Resource Protection did not find any integrity violations.",
+    "اجرا کنید: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — نتیجه مورد انتظار: فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DLL یا Runtime برنامه ناسازگار است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The application closes suddenly",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: sfc /scannow — expected result: 'Windows Resource Protection did not find any integrity violations'.",
+    "Run: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — expected result: The top 15 processes are listed by memory use.",
+    "Match the abnormal result to the likely causes: An app DLL or runtime is incompatible",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.sfc",
+    "shell": "cmd",
+    "syntax": "sfc /scannow",
+    "purpose": {
+     "fa": "اسکن و تعمیر فایل‌های سیستمی محافظت‌شده ویندوز.",
+     "en": "Scans and repairs protected Windows system files."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام Windows Resource Protection did not find any integrity violations.",
+     "en": "'Windows Resource Protection did not find any integrity violations'."
+    },
+    "error": {
+     "fa": "اگر فایل خراب تعمیر نشد، DISM /RestoreHealth را اجرا کنید.",
+     "en": "If corruption is not repaired, run DISM /RestoreHealth."
+    },
+    "next": {
+     "fa": "پس از تعمیر، رویداد CBS را در CBS.log بررسی کنید.",
+     "en": "Check CBS.log after the repair."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "ps.get-cim-process",
+    "shell": "powershell",
+    "syntax": "Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize",
+    "purpose": {
+     "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس حافظه کاری.",
+     "en": "Finds the top processes by working set."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+     "en": "The top 15 processes are listed by memory use."
+    },
+    "error": {
+     "fa": "یک فرآیند ناشناس با رشد مداوم حافظه نشانه نشتی یا بدافزار است.",
+     "en": "An unknown process with steadily growing memory indicates a leak or malware."
+    },
+    "next": {
+     "fa": "مسیر فایل اجرایی را با Select-Object ExecutablePath بررسی کنید.",
+     "en": "Check ExecutablePath with Select-Object ExecutablePath."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "cpu",
+     "memory",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "eventvwr.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "ماژول خطادار و نسخه آن را استخراج کنید",
+    "برنامه یا افزونه را به‌روز/حذف کنید"
+   ],
+   "en": [
+    "Extract the faulting module and version",
+    "Update or remove the app or add-in"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName» را اجرا و تأیید کنید: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: برنامه ناگهان بسته می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName' and confirm: Error/Critical events from the same window appear.",
+    "Confirm the original symptom is gone: The application closes suddenly",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کرش برنامه (Event ID 1000)",
+     "en": "Illustrative diagram for Application crash (Event ID 1000)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Event 1000",
+    "faulting module",
+    "application crash",
+    "DLL"
+   ],
+   "en": [
+    "Event 1000",
+    "faulting module",
+    "application crash",
+    "DLL"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-007",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "نبود DLL یا Runtime",
+   "en": "Missing DLL or runtime library"
+  },
+  "summary": {
+   "fa": "برنامه به دلیل نبود DLL یا Runtime با خطای 0xc000007b اجرا نمی‌شود.",
+   "en": "The application fails with a missing DLL or runtime and error 0xc000007b."
+  },
+  "symptoms": {
+   "fa": [
+    "خطای missing DLL نمایش داده می‌شود",
+    "کد خطای 0xc000007b ثبت می‌شود",
+    "برنامه روی کامپیوتر دیگر اجرا می‌شود"
+   ],
+   "en": [
+    "A missing DLL error appears",
+    "Error 0xc000007b is logged",
+    "The app runs on another computer"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Visual C++ Runtime نصب نیست",
+    "نسخه ۳۲ و ۶۴ بیتی اشتباه نصب شده است"
+   ],
+   "en": [
+    "The Visual C++ runtime is missing",
+    "The wrong 32/64-bit build is installed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: خطای missing DLL نمایش داده می‌شود",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: sfc /scannow — نتیجه مورد انتظار: پیام Windows Resource Protection did not find any integrity violations.",
+    "اجرا کنید: systeminfo — نتیجه مورد انتظار: OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Visual C++ Runtime نصب نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: A missing DLL error appears",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: sfc /scannow — expected result: 'Windows Resource Protection did not find any integrity violations'.",
+    "Run: systeminfo — expected result: OS name/version, total memory and boot time look normal.",
+    "Match the abnormal result to the likely causes: The Visual C++ runtime is missing",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.sfc",
+    "shell": "cmd",
+    "syntax": "sfc /scannow",
+    "purpose": {
+     "fa": "اسکن و تعمیر فایل‌های سیستمی محافظت‌شده ویندوز.",
+     "en": "Scans and repairs protected Windows system files."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام Windows Resource Protection did not find any integrity violations.",
+     "en": "'Windows Resource Protection did not find any integrity violations'."
+    },
+    "error": {
+     "fa": "اگر فایل خراب تعمیر نشد، DISM /RestoreHealth را اجرا کنید.",
+     "en": "If corruption is not repaired, run DISM /RestoreHealth."
+    },
+    "next": {
+     "fa": "پس از تعمیر، رویداد CBS را در CBS.log بررسی کنید.",
+     "en": "Check CBS.log after the repair."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "cmd.systeminfo",
+    "shell": "cmd",
+    "syntax": "systeminfo",
+    "purpose": {
+     "fa": "نمایش نسخه ویندوز، RAM، آخرین بوت و Hotfixهای نصب‌شده.",
+     "en": "Shows OS version, RAM, last boot and installed hotfixes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+     "en": "OS name/version, total memory and boot time look normal."
+    },
+    "error": {
+     "fa": "Uptime بسیار طولانی یا نبود Hotfix امنیتی نیاز به Patch دارد.",
+     "en": "Very long uptime or missing security hotfixes require patching."
+    },
+    "next": {
+     "fa": "برای فهرست دقیق‌تر از Get-HotFix استفاده کنید.",
+     "en": "Use Get-HotFix for a precise list."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "inventory"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "appwiz.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "Runtime مورد نیاز و معماری صحیح را نصب کنید",
+    "نصب برنامه را تعمیر کنید"
+   ],
+   "en": [
+    "Install the required runtime and correct architecture",
+    "Repair the application installation"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName» را اجرا و تأیید کنید: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: خطای missing DLL نمایش داده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName' and confirm: Error/Critical events from the same window appear.",
+    "Confirm the original symptom is gone: A missing DLL error appears",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نبود DLL یا Runtime",
+     "en": "Illustrative diagram for Missing DLL or runtime library"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "0xc000007b",
+    "missing DLL",
+    "Visual C++",
+    "runtime"
+   ],
+   "en": [
+    "0xc000007b",
+    "missing DLL",
+    "Visual C++",
+    "runtime"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-008",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خرابی پروفایل کاربر",
+   "en": "Corrupted user profile"
+  },
+  "summary": {
+   "fa": "پروفایل کاربر خراب شده و ویندوز پروفایل موقت بارگذاری می‌کند.",
+   "en": "The user profile is corrupt and Windows loads a temporary profile."
+  },
+  "symptoms": {
+   "fa": [
+    "پیام temporary profile نمایش داده می‌شود",
+    "تنظیمات و فایل‌های کاربر برنمی‌گردند",
+    "رویداد 1511 یا 1515 ثبت می‌شود"
+   ],
+   "en": [
+    "A temporary profile message appears",
+    "User settings and files do not return",
+    "Event 1511 or 1515 is logged"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فایل NTUSER.DAT خراب است",
+    "پروفایل روی Share ناقص Sync شده است"
+   ],
+   "en": [
+    "NTUSER.DAT is corrupt",
+    "The profile synced incompletely from a share"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پیام temporary profile نمایش داده می‌شود",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: whoami /groups — نتیجه مورد انتظار: گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+    "اجرا کنید: Get-LocalUser | Format-Table Name,Enabled,LastLogon,PasswordExpires — نتیجه مورد انتظار: کاربران لازم Enabled = True و کاربران پیش‌فرض غیرفعال‌اند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فایل NTUSER.DAT خراب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: A temporary profile message appears",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: whoami /groups — expected result: Expected groups (Domain Admins, Helpdesk) appear with Enabled.",
+    "Run: Get-LocalUser | Format-Table Name,Enabled,LastLogon,PasswordExpires — expected result: Required accounts are Enabled and default accounts are disabled.",
+    "Match the abnormal result to the likely causes: NTUSER.DAT is corrupt",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.whoami",
+    "shell": "cmd",
+    "syntax": "whoami /groups",
+    "purpose": {
+     "fa": "نمایش گروه‌های مؤثر کاربر برای بررسی مجوزها.",
+     "en": "Shows effective user groups to verify permissions."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+     "en": "Expected groups (Domain Admins, Helpdesk) appear with Enabled."
+    },
+    "error": {
+     "fa": "گروه لازم Enabled نیست یا کاربر در گروه اشتباه است.",
+     "en": "The required group is not enabled or the user is in the wrong group."
+    },
+    "next": {
+     "fa": "برای دیدن مجوز فایل از icacls استفاده کنید.",
+     "en": "Use icacls to inspect file permissions."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "ad"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-localuser",
+    "shell": "powershell",
+    "syntax": "Get-LocalUser | Format-Table Name,Enabled,LastLogon,PasswordExpires",
+    "purpose": {
+     "fa": "نمایش کاربران محلی و وضعیت فعال بودن و انقضای پسورد.",
+     "en": "Shows local users, enabled state and password expiry."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "کاربران لازم Enabled = True و کاربران پیش‌فرض غیرفعال‌اند.",
+     "en": "Required accounts are Enabled and default accounts are disabled."
+    },
+    "error": {
+     "fa": "حساب ناشناس فعال یا Administrator بدون پسورد یک ریسک امنیتی است.",
+     "en": "An unknown enabled account or passwordless Administrator is a security risk."
+    },
+    "next": {
+     "fa": "برای گروه ادمین از Get-LocalGroupMember -Group Administrators استفاده کنید.",
+     "en": "Use Get-LocalGroupMember -Group Administrators."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "security",
+     "account"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "sysdm.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "پروفایل خراب را تغییر نام و پروفایل جدید بسازید",
+    "داده‌ها را از پروفایل قبلی منتقل کنید"
+   ],
+   "en": [
+    "Rename the corrupt profile and create a new one",
+    "Copy the data from the old profile"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName» را اجرا و تأیید کنید: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پیام temporary profile نمایش داده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName' and confirm: Error/Critical events from the same window appear.",
+    "Confirm the original symptom is gone: A temporary profile message appears",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خرابی پروفایل کاربر",
+     "en": "Illustrative diagram for Corrupted user profile"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "corrupt profile",
+    "temporary profile",
+    "NTUSER.DAT",
+    "1511"
+   ],
+   "en": [
+    "corrupt profile",
+    "temporary profile",
+    "NTUSER.DAT",
+    "1511"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-009",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "درخواست Recovery بیت‌لاکر در بوت",
+   "en": "BitLocker recovery prompt at boot"
+  },
+  "summary": {
+   "fa": "بعد از تغییر Firmware یا مادربرد، BitLocker کلید Recovery می‌خواهد.",
+   "en": "After a firmware or motherboard change BitLocker asks for the recovery key."
+  },
+  "symptoms": {
+   "fa": [
+    "صفحه BitLocker Recovery در بوت ظاهر می‌شود",
+    "تغییر BIOS یا TPM نزدیک حادثه بوده است",
+    "درایو با کلید Recovery باز می‌شود"
+   ],
+   "en": [
+    "The BitLocker recovery screen appears at boot",
+    "A BIOS or TPM change happened near the incident",
+    "The drive unlocks with the recovery key"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "TPM یا Secure Boot تغییر کرده است",
+    "اندازه پارتیشن بوت تغییر کرده است"
+   ],
+   "en": [
+    "TPM or secure boot changed",
+    "The boot partition changed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: صفحه BitLocker Recovery در بوت ظاهر می‌شود",
+    "اجرا کنید: systeminfo — نتیجه مورد انتظار: OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size — نتیجه مورد انتظار: OperationalStatus = Online و HealthStatus = Healthy.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: TPM یا Secure Boot تغییر کرده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The BitLocker recovery screen appears at boot",
+    "Run: systeminfo — expected result: OS name/version, total memory and boot time look normal.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size — expected result: OperationalStatus = Online and HealthStatus = Healthy.",
+    "Match the abnormal result to the likely causes: TPM or secure boot changed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.systeminfo",
+    "shell": "cmd",
+    "syntax": "systeminfo",
+    "purpose": {
+     "fa": "نمایش نسخه ویندوز، RAM، آخرین بوت و Hotfixهای نصب‌شده.",
+     "en": "Shows OS version, RAM, last boot and installed hotfixes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+     "en": "OS name/version, total memory and boot time look normal."
+    },
+    "error": {
+     "fa": "Uptime بسیار طولانی یا نبود Hotfix امنیتی نیاز به Patch دارد.",
+     "en": "Very long uptime or missing security hotfixes require patching."
+    },
+    "next": {
+     "fa": "برای فهرست دقیق‌تر از Get-HotFix استفاده کنید.",
+     "en": "Use Get-HotFix for a precise list."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "inventory"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-disk",
+    "shell": "powershell",
+    "syntax": "Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size",
+    "purpose": {
+     "fa": "نمایش دیسک‌های فیزیکی و وضعیت سلامت آن‌ها.",
+     "en": "Shows physical disks and their health."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OperationalStatus = Online و HealthStatus = Healthy.",
+     "en": "OperationalStatus = Online and HealthStatus = Healthy."
+    },
+    "error": {
+     "fa": "Offline یا Warning یعنی مشکل SAN، کابل یا دیسک.",
+     "en": "Offline or Warning means a SAN, cabling or disk problem."
+    },
+    "next": {
+     "fa": "برای جزئیات SMART از Get-PhysicalDisk | Get-StorageReliabilityCounter استفاده کنید.",
+     "en": "Use Get-PhysicalDisk | Get-StorageReliabilityCounter for SMART data."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کلید Recovery را از AD یا حساب کاربری بازیابی کنید",
+    "پس از بوت، BitLocker را با TPM دوباره فعال کنید"
+   ],
+   "en": [
+    "Retrieve the recovery key from AD or the user account",
+    "After boot, re-enable BitLocker with TPM"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «systeminfo» را اجرا و تأیید کنید: OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: صفحه BitLocker Recovery در بوت ظاهر می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'systeminfo' and confirm: OS name/version, total memory and boot time look normal.",
+    "Confirm the original symptom is gone: The BitLocker recovery screen appears at boot",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با درخواست Recovery بیت‌لاکر در بوت",
+     "en": "Illustrative diagram for BitLocker recovery prompt at boot"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "BitLocker",
+    "recovery key",
+    "TPM",
+    "Secure Boot"
+   ],
+   "en": [
+    "BitLocker",
+    "recovery key",
+    "TPM",
+    "Secure Boot"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-010",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "بازگرداندن درایور معیوب",
+   "en": "Roll back a faulty driver update"
+  },
+  "summary": {
+   "fa": "دستگاه بعد از آپدیت درایور از کار می‌افتد و باید نسخه قبلی برگردد.",
+   "en": "The device fails after a driver update and the previous version must be restored."
+  },
+  "symptoms": {
+   "fa": [
+    "دستگاه بعد از آپدیت ناپدید یا خطادار می‌شود",
+    "Roll Back Driver فعال است",
+    "نسخه درایور جدید با تاریخ اخیر است"
+   ],
+   "en": [
+    "The device disappears or errors after the update",
+    "Roll Back Driver is available",
+    "The new driver has a recent date"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور جدید با سخت‌افزار ناسازگار است",
+    "Windows Update درایور را خودکار نصب کرده است"
+   ],
+   "en": [
+    "The new driver is incompatible with the hardware",
+    "Windows Update installed it automatically"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دستگاه بعد از آپدیت ناپدید یا خطادار می‌شود",
+    "اجرا کنید: pnputil /enum-drivers — نتیجه مورد انتظار: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "اجرا کنید: driverquery /v /fo table — نتیجه مورد انتظار: درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور جدید با سخت‌افزار ناسازگار است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The device disappears or errors after the update",
+    "Run: pnputil /enum-drivers — expected result: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Run: driverquery /v /fo table — expected result: Drivers show State = Running and a valid system path.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: The new driver is incompatible with the hardware",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.pnputil_enum",
+    "shell": "cmd",
+    "syntax": "pnputil /enum-drivers",
+    "purpose": {
+     "fa": "فهرست درایورهای شخص ثالث نصب‌شده و نسخه آن‌ها.",
+     "en": "Lists installed third-party drivers and versions."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+     "en": "Each package shows Published Name (oemXX.inf), Class and Version."
+    },
+    "error": {
+     "fa": "درایور با تاریخ نصب اخیر و نسخه مشکوک، علت خرابی است.",
+     "en": "A driver with a recent install date and suspect version is the likely cause."
+    },
+    "next": {
+     "fa": "برای حذف، pnputil /delete-driver oemXX.inf /uninstall را اجرا کنید.",
+     "en": "Remove with pnputil /delete-driver oemXX.inf /uninstall."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.driverquery",
+    "shell": "cmd",
+    "syntax": "driverquery /v /fo table",
+    "purpose": {
+     "fa": "فهرست درایورهای در حال اجرا با مسیر و وضعیت.",
+     "en": "Lists running drivers with path and state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+     "en": "Drivers show State = Running and a valid system path."
+    },
+    "error": {
+     "fa": "درایور Stop Pending یا مسیر نامعتبر نشانه مشکل است.",
+     "en": "A 'Stop Pending' driver or an invalid path indicates a problem."
+    },
+    "next": {
+     "fa": "برای بررسی دستگاه‌ها از devmgmt.msc استفاده کنید.",
+     "en": "Use devmgmt.msc to inspect devices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "devmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "Roll Back Driver را اجرا کنید",
+    "نصب خودکار درایور از Windows Update را محدود کنید"
+   ],
+   "en": [
+    "Run Roll Back Driver",
+    "Block automatic driver installs from Windows Update"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «pnputil /enum-drivers» را اجرا و تأیید کنید: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دستگاه بعد از آپدیت ناپدید یا خطادار می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'pnputil /enum-drivers' and confirm: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Confirm the original symptom is gone: The device disappears or errors after the update",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بازگرداندن درایور معیوب",
+     "en": "Illustrative diagram for Roll back a faulty driver update"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "driver rollback",
+    "device manager",
+    "incompatible driver",
+    "code 10"
+   ],
+   "en": [
+    "driver rollback",
+    "device manager",
+    "incompatible driver",
+    "code 10"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-011",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "دستگاه ناشناس در Device Manager",
+   "en": "Unknown device in Device Manager"
+  },
+  "summary": {
+   "fa": "در Device Manager یک دستگاه ناشناس با مثلث زرد وجود دارد.",
+   "en": "An unknown device with a yellow triangle appears in Device Manager."
+  },
+  "symptoms": {
+   "fa": [
+    "Unknown device با کد 28 یا 1 دیده می‌شود",
+    "دستگاه بدون درایور کار نمی‌کند",
+    "Windows Update درایور را پیدا نمی‌کند"
+   ],
+   "en": [
+    "An unknown device shows code 28 or 1",
+    "The device does not work without a driver",
+    "Windows Update finds no driver"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور سازگار نصب نشده است",
+    "شناسه سخت‌افزار با درایور مطابقت ندارد"
+   ],
+   "en": [
+    "No compatible driver is installed",
+    "The hardware ID does not match the driver"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Unknown device با کد 28 یا 1 دیده می‌شود",
+    "اجرا کنید: pnputil /enum-drivers — نتیجه مورد انتظار: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "اجرا کنید: driverquery /v /fo table — نتیجه مورد انتظار: درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور سازگار نصب نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: An unknown device shows code 28 or 1",
+    "Run: pnputil /enum-drivers — expected result: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Run: driverquery /v /fo table — expected result: Drivers show State = Running and a valid system path.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: No compatible driver is installed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.pnputil_enum",
+    "shell": "cmd",
+    "syntax": "pnputil /enum-drivers",
+    "purpose": {
+     "fa": "فهرست درایورهای شخص ثالث نصب‌شده و نسخه آن‌ها.",
+     "en": "Lists installed third-party drivers and versions."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+     "en": "Each package shows Published Name (oemXX.inf), Class and Version."
+    },
+    "error": {
+     "fa": "درایور با تاریخ نصب اخیر و نسخه مشکوک، علت خرابی است.",
+     "en": "A driver with a recent install date and suspect version is the likely cause."
+    },
+    "next": {
+     "fa": "برای حذف، pnputil /delete-driver oemXX.inf /uninstall را اجرا کنید.",
+     "en": "Remove with pnputil /delete-driver oemXX.inf /uninstall."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.driverquery",
+    "shell": "cmd",
+    "syntax": "driverquery /v /fo table",
+    "purpose": {
+     "fa": "فهرست درایورهای در حال اجرا با مسیر و وضعیت.",
+     "en": "Lists running drivers with path and state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+     "en": "Drivers show State = Running and a valid system path."
+    },
+    "error": {
+     "fa": "درایور Stop Pending یا مسیر نامعتبر نشانه مشکل است.",
+     "en": "A 'Stop Pending' driver or an invalid path indicates a problem."
+    },
+    "next": {
+     "fa": "برای بررسی دستگاه‌ها از devmgmt.msc استفاده کنید.",
+     "en": "Use devmgmt.msc to inspect devices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "devmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "شناسه سخت‌افزار را استخراج و درایور OEM را نصب کنید",
+    "درایور قدیمی را از پکیج حذف و دوباره نصب کنید"
+   ],
+   "en": [
+    "Extract the hardware ID and install the OEM driver",
+    "Remove the old package and reinstall"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «pnputil /enum-drivers» را اجرا و تأیید کنید: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Unknown device با کد 28 یا 1 دیده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'pnputil /enum-drivers' and confirm: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Confirm the original symptom is gone: An unknown device shows code 28 or 1",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با دستگاه ناشناس در Device Manager",
+     "en": "Illustrative diagram for Unknown device in Device Manager"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "unknown device",
+    "hardware ID",
+    "code 28",
+    "driver"
+   ],
+   "en": [
+    "unknown device",
+    "hardware ID",
+    "code 28",
+    "driver"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-012",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "نبود System Restore Point",
+   "en": "System restore point is missing"
+  },
+  "summary": {
+   "fa": "نقطه بازگردانی برای Rollback وجود ندارد و تغییر اخیر قابل برگشت نیست.",
+   "en": "No restore point exists for rollback and the recent change cannot be undone."
+  },
+  "symptoms": {
+   "fa": [
+    "System Restore هیچ نقطه‌ای نشان نمی‌دهد",
+    "System Protection خاموش است",
+    "تغییر اخیر مشکل را ایجاد کرده است"
+   ],
+   "en": [
+    "System Restore lists no points",
+    "System protection is off",
+    "A recent change caused the problem"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "System Protection برای درایو فعال نیست",
+    "فضای اختصاص‌یافته صفر است"
+   ],
+   "en": [
+    "System protection is not enabled for the drive",
+    "The allocated space is zero"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: System Restore هیچ نقطه‌ای نشان نمی‌دهد",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: systeminfo — نتیجه مورد انتظار: OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: System Protection برای درایو فعال نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: System Restore lists no points",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: systeminfo — expected result: OS name/version, total memory and boot time look normal.",
+    "Match the abnormal result to the likely causes: System protection is not enabled for the drive",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.systeminfo",
+    "shell": "cmd",
+    "syntax": "systeminfo",
+    "purpose": {
+     "fa": "نمایش نسخه ویندوز، RAM، آخرین بوت و Hotfixهای نصب‌شده.",
+     "en": "Shows OS version, RAM, last boot and installed hotfixes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+     "en": "OS name/version, total memory and boot time look normal."
+    },
+    "error": {
+     "fa": "Uptime بسیار طولانی یا نبود Hotfix امنیتی نیاز به Patch دارد.",
+     "en": "Very long uptime or missing security hotfixes require patching."
+    },
+    "next": {
+     "fa": "برای فهرست دقیق‌تر از Get-HotFix استفاده کنید.",
+     "en": "Use Get-HotFix for a precise list."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "inventory"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "sysdm.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "System Protection را برای درایو فعال کنید",
+    "برای تغییرات آینده قبل از اعمال، نقطه بسازید"
+   ],
+   "en": [
+    "Enable system protection for the drive",
+    "Create a point before future changes"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}» را اجرا و تأیید کنید: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: System Restore هیچ نقطه‌ای نشان نمی‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}' and confirm: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Confirm the original symptom is gone: System Restore lists no points",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نبود System Restore Point",
+     "en": "Illustrative diagram for System restore point is missing"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "restore point",
+    "system protection",
+    "rollback",
+    "snapshot"
+   ],
+   "en": [
+    "restore point",
+    "system protection",
+    "rollback",
+    "snapshot"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-013",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "مصرف بالای دیسک توسط System",
+   "en": "High disk usage by the System process"
+  },
+  "summary": {
+   "fa": "فرآیند System مصرف دیسک را به ۱۰۰٪ می‌رساند و سیستم کند می‌شود.",
+   "en": "The System process drives disk usage to 100% and the machine slows down."
+  },
+  "symptoms": {
+   "fa": [
+    "Disk Usage در Task Manager نزدیک ۱۰۰٪ است",
+    "فرآیند System یا svchost مقصر است",
+    "کندی در بوت و باز کردن فایل‌ها دیده می‌شود"
+   ],
+   "en": [
+    "Disk usage in Task Manager is near 100%",
+    "The System or svchost process is responsible",
+    "Boot and file access are slow"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور Storage یا Firmware مشکل دارد",
+    "لاگ یا Index در حال بازسازی است"
+   ],
+   "en": [
+    "A storage driver or firmware is faulty",
+    "Logs or indexing are rebuilding"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Disk Usage در Task Manager نزدیک ۱۰۰٪ است",
+    "اجرا کنید: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — نتیجه مورد انتظار: فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+    "اجرا کنید: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — نتیجه مورد انتظار: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور Storage یا Firmware مشکل دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Disk usage in Task Manager is near 100%",
+    "Run: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — expected result: The top 15 processes are listed by memory use.",
+    "Run: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — expected result: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Match the abnormal result to the likely causes: A storage driver or firmware is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-cim-process",
+    "shell": "powershell",
+    "syntax": "Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize",
+    "purpose": {
+     "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس حافظه کاری.",
+     "en": "Finds the top processes by working set."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+     "en": "The top 15 processes are listed by memory use."
+    },
+    "error": {
+     "fa": "یک فرآیند ناشناس با رشد مداوم حافظه نشانه نشتی یا بدافزار است.",
+     "en": "An unknown process with steadily growing memory indicates a leak or malware."
+    },
+    "next": {
+     "fa": "مسیر فایل اجرایی را با Select-Object ExecutablePath بررسی کنید.",
+     "en": "Check ExecutablePath with Select-Object ExecutablePath."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "cpu",
+     "memory",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-counter",
+    "shell": "powershell",
+    "syntax": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5",
+    "purpose": {
+     "fa": "نمونه‌گیری کارایی CPU و حافظه در چند بازه.",
+     "en": "Samples CPU and memory performance over several intervals."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+     "en": "Five samples are stable and Available MBytes is above the warning threshold."
+    },
+    "error": {
+     "fa": "مقدار پیوسته ۱۰۰٪ CPU یا حافظه کمتر از ۵۰۰MB نیاز به بررسی فوری دارد.",
+     "en": "Sustained 100% CPU or under 500 MB free needs immediate review."
+    },
+    "next": {
+     "fa": "برای دیسک و شبکه نام کانتر مربوطه را اضافه کنید.",
+     "en": "Add disk and network counters as needed."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "cpu",
+     "memory"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "resmon.exe"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "درایور Storage و Firmware را بررسی کنید",
+    "سرویس‌های Indexing و Superfetch را بازبینی کنید"
+   ],
+   "en": [
+    "Check the storage driver and firmware",
+    "Review indexing and Superfetch"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize» را اجرا و تأیید کنید: فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Disk Usage در Task Manager نزدیک ۱۰۰٪ است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize' and confirm: The top 15 processes are listed by memory use.",
+    "Confirm the original symptom is gone: Disk usage in Task Manager is near 100%",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با مصرف بالای دیسک توسط System",
+     "en": "Illustrative diagram for High disk usage by the System process"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "disk 100%",
+    "System process",
+    "storage driver",
+    "queue"
+   ],
+   "en": [
+    "disk 100%",
+    "System process",
+    "storage driver",
+    "queue"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-014",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خرابی Component Store (WinSxS)",
+   "en": "Component store (WinSxS) corruption"
+  },
+  "summary": {
+   "fa": "DISM خرابی Component Store را گزارش می‌کند و SFC نمی‌تواند تعمیر کند.",
+   "en": "DISM reports component store corruption and SFC cannot repair it."
+  },
+  "symptoms": {
+   "fa": [
+    "DISM خطای component store corruption می‌دهد",
+    "SFC فایل‌های خراب را تعمیر نمی‌کند",
+    "آپدیت‌ها با 0x800f081f شکست می‌خورند"
+   ],
+   "en": [
+    "DISM reports component store corruption",
+    "SFC cannot repair the corrupt files",
+    "Updates fail with 0x800f081f"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فایل‌های WinSxS خراب شده‌اند",
+    "منبع تعمیر آنلاین در دسترس نیست"
+   ],
+   "en": [
+    "WinSxS files are corrupt",
+    "The online repair source is unavailable"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: DISM خطای component store corruption می‌دهد",
+    "اجرا کنید: DISM /Online /Cleanup-Image /RestoreHealth — نتیجه مورد انتظار: پیام The restore operation completed successfully.",
+    "اجرا کنید: sfc /scannow — نتیجه مورد انتظار: پیام Windows Resource Protection did not find any integrity violations.",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فایل‌های WinSxS خراب شده‌اند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: DISM reports component store corruption",
+    "Run: DISM /Online /Cleanup-Image /RestoreHealth — expected result: 'The restore operation completed successfully'.",
+    "Run: sfc /scannow — expected result: 'Windows Resource Protection did not find any integrity violations'.",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Match the abnormal result to the likely causes: WinSxS files are corrupt",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.dism",
+    "shell": "cmd",
+    "syntax": "DISM /Online /Cleanup-Image /RestoreHealth",
+    "purpose": {
+     "fa": "تعمیر Component Store ویندوز از منبع آنلاین.",
+     "en": "Repairs the Windows component store from an online source."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام The restore operation completed successfully.",
+     "en": "'The restore operation completed successfully'."
+    },
+    "error": {
+     "fa": "خطای 0x800f081f یعنی منبع تعمیر در دسترس نیست.",
+     "en": "Error 0x800f081f means the repair source is unavailable."
+    },
+    "next": {
+     "fa": "پس از موفقیت، sfc /scannow را دوباره اجرا کنید.",
+     "en": "After success, run sfc /scannow again."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "cmd.sfc",
+    "shell": "cmd",
+    "syntax": "sfc /scannow",
+    "purpose": {
+     "fa": "اسکن و تعمیر فایل‌های سیستمی محافظت‌شده ویندوز.",
+     "en": "Scans and repairs protected Windows system files."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام Windows Resource Protection did not find any integrity violations.",
+     "en": "'Windows Resource Protection did not find any integrity violations'."
+    },
+    "error": {
+     "fa": "اگر فایل خراب تعمیر نشد، DISM /RestoreHealth را اجرا کنید.",
+     "en": "If corruption is not repaired, run DISM /RestoreHealth."
+    },
+    "next": {
+     "fa": "پس از تعمیر، رویداد CBS را در CBS.log بررسی کنید.",
+     "en": "Check CBS.log after the repair."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "DISM /RestoreHealth را با منبع معتبر اجرا کنید",
+    "پس از موفقیت SFC را دوباره اجرا کنید"
+   ],
+   "en": [
+    "Run DISM /RestoreHealth with a valid source",
+    "Run SFC again after success"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «DISM /Online /Cleanup-Image /RestoreHealth» را اجرا و تأیید کنید: پیام The restore operation completed successfully.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: DISM خطای component store corruption می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'DISM /Online /Cleanup-Image /RestoreHealth' and confirm: 'The restore operation completed successfully'.",
+    "Confirm the original symptom is gone: DISM reports component store corruption",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خرابی Component Store (WinSxS)",
+     "en": "Illustrative diagram for Component store (WinSxS) corruption"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "WinSxS",
+    "DISM",
+    "component store",
+    "0x800f081f"
+   ],
+   "en": [
+    "WinSxS",
+    "DISM",
+    "component store",
+    "0x800f081f"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-015",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "اشتباه بودن ساعت سیستم",
+   "en": "System clock is wrong"
+  },
+  "summary": {
+   "fa": "ساعت سیستم اشتباه است و احراز هویت و گواهی‌ها را خراب می‌کند.",
+   "en": "The system clock is wrong and breaks authentication and certificates."
+  },
+  "symptoms": {
+   "fa": [
+    "ساعت چند دقیقه یا ساعت اختلاف دارد",
+    "ورود دامنه با خطای time skew شکست می‌خورد",
+    "گواهی‌ها نامعتبر نمایش داده می‌شوند"
+   ],
+   "en": [
+    "The clock is minutes or hours off",
+    "Domain logon fails with time skew",
+    "Certificates appear invalid"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "منبع زمان NTP تنظیم نشده است",
+    "Region یا Time Zone اشتباه است"
+   ],
+   "en": [
+    "No NTP source is configured",
+    "The region or time zone is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: ساعت چند دقیقه یا ساعت اختلاف دارد",
+    "اجرا کنید: w32tm /query /status — نتیجه مورد انتظار: Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+    "اجرا کنید: w32tm /resync /force — نتیجه مورد انتظار: پیام The command completed successfully.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: منبع زمان NTP تنظیم نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The clock is minutes or hours off",
+    "Run: w32tm /query /status — expected result: Source is a valid DC or NTP server and the offset is a few seconds at most.",
+    "Run: w32tm /resync /force — expected result: 'The command completed successfully'.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: No NTP source is configured",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.w32tm",
+    "shell": "cmd",
+    "syntax": "w32tm /query /status",
+    "purpose": {
+     "fa": "نمایش منبع زمان، آخرین همگام‌سازی و Offset ساعت.",
+     "en": "Shows the time source, last sync and clock offset."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+     "en": "Source is a valid DC or NTP server and the offset is a few seconds at most."
+    },
+    "error": {
+     "fa": "Offset بزرگ یا Source = Local CMOS Clock یعنی همگام‌سازی زمان قطع است.",
+     "en": "A large offset or Source = Local CMOS Clock means time sync is broken."
+    },
+    "next": {
+     "fa": "برای همگام‌سازی فوری w32tm /resync /force را اجرا کنید.",
+     "en": "Run w32tm /resync /force for an immediate sync."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "time",
+     "kerberos"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.w32tm_resync",
+    "shell": "cmd",
+    "syntax": "w32tm /resync /force",
+    "purpose": {
+     "fa": "همگام‌سازی فوری ساعت با منبع زمان (تغییر وضعیت).",
+     "en": "Forces an immediate time sync with the source (state change)."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "both",
+    "expected": {
+     "fa": "پیام The command completed successfully.",
+     "en": "'The command completed successfully'."
+    },
+    "error": {
+     "fa": "خطای The computer did not resync یعنی منبع زمان در دسترس نیست.",
+     "en": "'The computer did not resync' means the time source is unreachable."
+    },
+    "next": {
+     "fa": "پس از اجرا دوباره w32tm /query /status را بررسی کنید.",
+     "en": "Re-check w32tm /query /status afterwards."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "time"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "timedate.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "منبع زمان و Region را اصلاح کنید",
+    "ساعت را با دامنه همگام کنید"
+   ],
+   "en": [
+    "Fix the time source and region",
+    "Sync the clock with the domain"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «w32tm /query /status» را اجرا و تأیید کنید: Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: ساعت چند دقیقه یا ساعت اختلاف دارد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'w32tm /query /status' and confirm: Source is a valid DC or NTP server and the offset is a few seconds at most.",
+    "Confirm the original symptom is gone: The clock is minutes or hours off",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اشتباه بودن ساعت سیستم",
+     "en": "Illustrative diagram for System clock is wrong"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "clock skew",
+    "NTP",
+    "time zone",
+    "w32tm"
+   ],
+   "en": [
+    "clock skew",
+    "NTP",
+    "time zone",
+    "w32tm"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-016",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "آیکون شبکه بدون اینترنت ولی اینترنت وصل است",
+   "en": "Network icon says no internet but internet works"
+  },
+  "summary": {
+   "fa": "آیکون شبکه No Internet نشان می‌دهد ولی اینترنت کار می‌کند (NCSI).",
+   "en": "The network icon says no internet although the internet works (NCSI)."
+  },
+  "symptoms": {
+   "fa": [
+    "آیکون No Internet با مرورگر سالم",
+    "برنامه‌های UWP اتصال را تشخیص نمی‌دهند",
+    "فقط یک شبکه یا پروکسی مشکل دارد"
+   ],
+   "en": [
+    "A no-internet icon with working browsing",
+    "UWP apps do not detect connectivity",
+    "Only one network or proxy is affected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "NCSI نتوانسته به dns.msftncsi.com برسد",
+    "پروکسی یا فایروال پاسخ NCSI را بلاک می‌کند"
+   ],
+   "en": [
+    "NCSI cannot reach dns.msftncsi.com",
+    "A proxy or firewall blocks the NCSI probe"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آیکون No Internet با مرورگر سالم",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Get-NetConnectionProfile — نتیجه مورد انتظار: NetworkCategory با طراحی مطابقت دارد (شبکه داخلی = Private/Domain).",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: NCSI نتوانسته به dns.msftncsi.com برسد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: A no-internet icon with working browsing",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Get-NetConnectionProfile — expected result: NetworkCategory matches the design (internal network = Private/Domain).",
+    "Match the abnormal result to the likely causes: NCSI cannot reach dns.msftncsi.com",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netconnectionprofile",
+    "shell": "powershell",
+    "syntax": "Get-NetConnectionProfile",
+    "purpose": {
+     "fa": "نمایش نام شبکه، دسته (Public/Private) و وضعیت اینترنت اتصال فعال.",
+     "en": "Shows the network name, category (Public/Private) and internet status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "NetworkCategory با طراحی مطابقت دارد (شبکه داخلی = Private/Domain).",
+     "en": "NetworkCategory matches the design (internal network = Private/Domain)."
+    },
+    "error": {
+     "fa": "Public بودن شبکه داخلی باعث بلاک شدن اشتراک و کشف می‌شود.",
+     "en": "A Public category on an internal network blocks sharing and discovery."
+    },
+    "next": {
+     "fa": "دسته را با Set-NetConnectionProfile اصلاح کنید.",
+     "en": "Fix the category with Set-NetConnectionProfile."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "profile"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "دسترسی به dns.msftncsi.com را باز کنید",
+    "پروکسی یا DNS را برای Probe بررسی کنید"
+   ],
+   "en": [
+    "Allow access to dns.msftncsi.com",
+    "Check the proxy or DNS for the probe"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آیکون No Internet با مرورگر سالم",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: A no-internet icon with working browsing",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با آیکون شبکه بدون اینترنت ولی اینترنت وصل است",
+     "en": "Illustrative diagram for Network icon says no internet but internet works"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "NCSI",
+    "no internet",
+    "connectivity",
+    "probe"
+   ],
+   "en": [
+    "NCSI",
+    "no internet",
+    "connectivity",
+    "probe"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-017",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "بلاک شدن برنامه قدیمی با UAC",
+   "en": "UAC blocks a legacy application"
+  },
+  "summary": {
+   "fa": "UAC اجرای یک برنامه قدیمی را بلاک می‌کند یا برنامه بی‌صدا شکست می‌خورد.",
+   "en": "UAC blocks a legacy application or the app fails silently."
+  },
+  "symptoms": {
+   "fa": [
+    "برنامه بدون پیام بسته می‌شود",
+    "اجرا با Run as administrator کار می‌کند",
+    "UAC Prompt ظاهر نمی‌شود"
+   ],
+   "en": [
+    "The app closes without a message",
+    "Running as administrator works",
+    "No UAC prompt appears"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "برنامه به دسترسی ادمین نیاز دارد",
+    "Manifest یا محل نصب اجازه اجرا نمی‌دهد"
+   ],
+   "en": [
+    "The app needs administrator rights",
+    "The manifest or install location blocks execution"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: برنامه بدون پیام بسته می‌شود",
+    "اجرا کنید: whoami /groups — نتیجه مورد انتظار: گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: icacls \"D:\\Share\" /T /C — نتیجه مورد انتظار: گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: برنامه به دسترسی ادمین نیاز دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The app closes without a message",
+    "Run: whoami /groups — expected result: Expected groups (Domain Admins, Helpdesk) appear with Enabled.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: icacls \"D:\\Share\" /T /C — expected result: The user group shows (OI)(CI)(RX) or equivalent.",
+    "Match the abnormal result to the likely causes: The app needs administrator rights",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.whoami",
+    "shell": "cmd",
+    "syntax": "whoami /groups",
+    "purpose": {
+     "fa": "نمایش گروه‌های مؤثر کاربر برای بررسی مجوزها.",
+     "en": "Shows effective user groups to verify permissions."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+     "en": "Expected groups (Domain Admins, Helpdesk) appear with Enabled."
+    },
+    "error": {
+     "fa": "گروه لازم Enabled نیست یا کاربر در گروه اشتباه است.",
+     "en": "The required group is not enabled or the user is in the wrong group."
+    },
+    "next": {
+     "fa": "برای دیدن مجوز فایل از icacls استفاده کنید.",
+     "en": "Use icacls to inspect file permissions."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "ad"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.icacls",
+    "shell": "cmd",
+    "syntax": "icacls \"D:\\Share\" /T /C",
+    "purpose": {
+     "fa": "نمایش ACL فایل‌ها و پوشه‌ها برای عیب‌یابی Access Denied.",
+     "en": "Shows file and folder ACLs to troubleshoot Access Denied."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+     "en": "The user group shows (OI)(CI)(RX) or equivalent."
+    },
+    "error": {
+     "fa": "نبود گروه یا وجود (DENY) علت مستقیم Access Denied است.",
+     "en": "A missing group or a (DENY) entry directly explains Access Denied."
+    },
+    "next": {
+     "fa": "برای تست مؤثر از Effective Access در تب Security استفاده کنید.",
+     "en": "Use Effective Access on the Security tab for a definitive test."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "share"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "gpedit.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "سطح UAC و Manifest برنامه را بررسی کنید",
+    "برنامه را در مسیر مجاز نصب کنید"
+   ],
+   "en": [
+    "Check the UAC level and the app manifest",
+    "Install the app in an allowed path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «whoami /groups» را اجرا و تأیید کنید: گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: برنامه بدون پیام بسته می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'whoami /groups' and confirm: Expected groups (Domain Admins, Helpdesk) appear with Enabled.",
+    "Confirm the original symptom is gone: The app closes without a message",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بلاک شدن برنامه قدیمی با UAC",
+     "en": "Illustrative diagram for UAC blocks a legacy application"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "UAC",
+    "legacy app",
+    "manifest",
+    "elevation"
+   ],
+   "en": [
+    "UAC",
+    "legacy app",
+    "manifest",
+    "elevation"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-018",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "بلاک شدن Remote Assistance با فایروال",
+   "en": "Remote Assistance is blocked by firewall"
+  },
+  "summary": {
+   "fa": "Remote Assistance به دلیل فایروال یا سیاست گروهی وصل نمی‌شود.",
+   "en": "Remote assistance cannot connect because of the firewall or Group Policy."
+  },
+  "symptoms": {
+   "fa": [
+    "دعوت‌نامه Remote Assistance وصل نمی‌شود",
+    "فایروال پورت مربوطه را بلاک می‌کند",
+    "سیاست گروهی Remote Assistance را غیرفعال کرده است"
+   ],
+   "en": [
+    "The remote assistance invitation cannot connect",
+    "The firewall blocks the port",
+    "Group Policy disabled remote assistance"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "قانون فایروال Remote Assistance غیرفعال است",
+    "GPO اجازه را محدود کرده است"
+   ],
+   "en": [
+    "The remote assistance firewall rule is disabled",
+    "A GPO restricts permission"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دعوت‌نامه Remote Assistance وصل نمی‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: netsh advfirewall show allprofiles — نتیجه مورد انتظار: State = ON و Inbound = Block (default) برای همه پروفایل‌ها.",
+    "اجرا کنید: Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile — نتیجه مورد انتظار: قوانین Block فقط روی پورت‌ها و برنامه‌های غیرلازم اعمال شده‌اند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: قانون فایروال Remote Assistance غیرفعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The remote assistance invitation cannot connect",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: netsh advfirewall show allprofiles — expected result: State = ON and Inbound = Block (default) for all profiles.",
+    "Run: Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile — expected result: Block rules apply only to unneeded ports and programs.",
+    "Match the abnormal result to the likely causes: The remote assistance firewall rule is disabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_fw_show",
+    "shell": "cmd",
+    "syntax": "netsh advfirewall show allprofiles",
+    "purpose": {
+     "fa": "نمایش وضعیت فایروال ویندوز در پروفایل‌های Domain/Private/Public.",
+     "en": "Shows Windows Firewall state for Domain/Private/Public profiles."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "State = ON و Inbound = Block (default) برای همه پروفایل‌ها.",
+     "en": "State = ON and Inbound = Block (default) for all profiles."
+    },
+    "error": {
+     "fa": "خاموش بودن فایروال یا پروفایل اشتباه فعال، علت باز شدن یا بسته شدن پورت است.",
+     "en": "A disabled firewall or the wrong active profile explains open or closed ports."
+    },
+    "next": {
+     "fa": "پروفایل فعال را با Get-NetConnectionProfile تطبیق دهید.",
+     "en": "Match the active profile with Get-NetConnectionProfile."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "firewall"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netfirewallrule",
+    "shell": "powershell",
+    "syntax": "Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile",
+    "purpose": {
+     "fa": "فهرست قوانین Block فعال که ممکن است ترافیک لازم را ببندند.",
+     "en": "Lists active Block rules that may close required traffic."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "قوانین Block فقط روی پورت‌ها و برنامه‌های غیرلازم اعمال شده‌اند.",
+     "en": "Block rules apply only to unneeded ports and programs."
+    },
+    "error": {
+     "fa": "وجود Block روی پورت سرویس سازمان علت قطعی است.",
+     "en": "A Block rule on a corporate service port explains the outage."
+    },
+    "next": {
+     "fa": "قانون را با Disable-NetFirewallRule موقتاً غیرفعال و تست کنید.",
+     "en": "Temporarily disable it with Disable-NetFirewallRule and test."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "firewall"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "wf.msc",
+   "sysdm.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "قانون فایروال Remote Assistance را فعال کنید",
+    "GPO مربوطه را بررسی کنید"
+   ],
+   "en": [
+    "Enable the remote assistance firewall rule",
+    "Review the related GPO"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دعوت‌نامه Remote Assistance وصل نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The remote assistance invitation cannot connect",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بلاک شدن Remote Assistance با فایروال",
+     "en": "Illustrative diagram for Remote Assistance is blocked by firewall"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Remote Assistance",
+    "firewall",
+    "GPO",
+    "RDP"
+   ],
+   "en": [
+    "Remote Assistance",
+    "firewall",
+    "GPO",
+    "RDP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-019",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خطای فعال‌سازی یا لایسنس ویندوز",
+   "en": "Windows activation or license error"
+  },
+  "summary": {
+   "fa": "فعال‌سازی ویندوز با خطای 0xC004F074 شکست می‌خورد.",
+   "en": "Windows activation fails with error 0xC004F074."
+  },
+  "symptoms": {
+   "fa": [
+    "پیام Windows is not activated نمایش داده می‌شود",
+    "کد خطای 0xC004F074 ثبت می‌شود",
+    "سرور KMS در دسترس نیست"
+   ],
+   "en": [
+    "Windows reports it is not activated",
+    "Error 0xC004F074 is logged",
+    "The KMS server is unreachable"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "ارتباط با KMS یا زمان سیستم مشکل دارد",
+    "کلید محصول یا نسخه ویندوز اشتباه است"
+   ],
+   "en": [
+    "KMS connectivity or the system clock is wrong",
+    "The product key or edition is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پیام Windows is not activated نمایش داده می‌شود",
+    "اجرا کنید: w32tm /query /status — نتیجه مورد انتظار: Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: systeminfo — نتیجه مورد انتظار: OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: ارتباط با KMS یا زمان سیستم مشکل دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Windows reports it is not activated",
+    "Run: w32tm /query /status — expected result: Source is a valid DC or NTP server and the offset is a few seconds at most.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: systeminfo — expected result: OS name/version, total memory and boot time look normal.",
+    "Match the abnormal result to the likely causes: KMS connectivity or the system clock is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.w32tm",
+    "shell": "cmd",
+    "syntax": "w32tm /query /status",
+    "purpose": {
+     "fa": "نمایش منبع زمان، آخرین همگام‌سازی و Offset ساعت.",
+     "en": "Shows the time source, last sync and clock offset."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+     "en": "Source is a valid DC or NTP server and the offset is a few seconds at most."
+    },
+    "error": {
+     "fa": "Offset بزرگ یا Source = Local CMOS Clock یعنی همگام‌سازی زمان قطع است.",
+     "en": "A large offset or Source = Local CMOS Clock means time sync is broken."
+    },
+    "next": {
+     "fa": "برای همگام‌سازی فوری w32tm /resync /force را اجرا کنید.",
+     "en": "Run w32tm /resync /force for an immediate sync."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "time",
+     "kerberos"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.systeminfo",
+    "shell": "cmd",
+    "syntax": "systeminfo",
+    "purpose": {
+     "fa": "نمایش نسخه ویندوز، RAM، آخرین بوت و Hotfixهای نصب‌شده.",
+     "en": "Shows OS version, RAM, last boot and installed hotfixes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+     "en": "OS name/version, total memory and boot time look normal."
+    },
+    "error": {
+     "fa": "Uptime بسیار طولانی یا نبود Hotfix امنیتی نیاز به Patch دارد.",
+     "en": "Very long uptime or missing security hotfixes require patching."
+    },
+    "next": {
+     "fa": "برای فهرست دقیق‌تر از Get-HotFix استفاده کنید.",
+     "en": "Use Get-HotFix for a precise list."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "inventory"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "sysdm.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "دسترسی به KMS و ساعت را اصلاح کنید",
+    "کلید محصول را با نسخه ویندوز تطبیق دهید"
+   ],
+   "en": [
+    "Fix KMS access and the clock",
+    "Match the product key to the Windows edition"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «w32tm /query /status» را اجرا و تأیید کنید: Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پیام Windows is not activated نمایش داده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'w32tm /query /status' and confirm: Source is a valid DC or NTP server and the offset is a few seconds at most.",
+    "Confirm the original symptom is gone: Windows reports it is not activated",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خطای فعال‌سازی یا لایسنس ویندوز",
+     "en": "Illustrative diagram for Windows activation or license error"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "activation",
+    "0xC004F074",
+    "KMS",
+    "product key"
+   ],
+   "en": [
+    "activation",
+    "0xC004F074",
+    "KMS",
+    "product key"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIN-020",
+  "category_id": "WIN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "عدم امکان نصب یا اجرای برنامه توسط کاربر",
+   "en": "User cannot install or run an application"
+  },
+  "summary": {
+   "fa": "کاربر نمی‌تواند برنامه‌ای را نصب یا اجرا کند چون سیاست یا مجوز مانع است.",
+   "en": "The user cannot install or run an application because policy or permissions block it."
+  },
+  "symptoms": {
+   "fa": [
+    "نصب‌کننده با پیام policy بلاک می‌شود",
+    "برنامه برای ادمین اجرا می‌شود ولی برای کاربر نه",
+    "AppLocker یا Software Restriction فعال است"
+   ],
+   "en": [
+    "The installer is blocked by policy",
+    "The app runs for admin but not the user",
+    "AppLocker or software restriction is active"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "AppLocker یا SRP مسیر را بلاک می‌کند",
+    "مجوز NTFS اجرای فایل را نمی‌دهد"
+   ],
+   "en": [
+    "AppLocker or SRP blocks the path",
+    "NTFS permission blocks execution"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator یا دسترسی محلی به دستگاه",
+    "نقطه بازگردانی یا نسخه پشتیبان پروفایل"
+   ],
+   "en": [
+    "Administrator or local access to the device",
+    "A restore point or profile backup"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: نصب‌کننده با پیام policy بلاک می‌شود",
+    "اجرا کنید: whoami /groups — نتیجه مورد انتظار: گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+    "اجرا کنید: icacls \"D:\\Share\" /T /C — نتیجه مورد انتظار: گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: AppLocker یا SRP مسیر را بلاک می‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The installer is blocked by policy",
+    "Run: whoami /groups — expected result: Expected groups (Domain Admins, Helpdesk) appear with Enabled.",
+    "Run: icacls \"D:\\Share\" /T /C — expected result: The user group shows (OI)(CI)(RX) or equivalent.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: AppLocker or SRP blocks the path",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.whoami",
+    "shell": "cmd",
+    "syntax": "whoami /groups",
+    "purpose": {
+     "fa": "نمایش گروه‌های مؤثر کاربر برای بررسی مجوزها.",
+     "en": "Shows effective user groups to verify permissions."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+     "en": "Expected groups (Domain Admins, Helpdesk) appear with Enabled."
+    },
+    "error": {
+     "fa": "گروه لازم Enabled نیست یا کاربر در گروه اشتباه است.",
+     "en": "The required group is not enabled or the user is in the wrong group."
+    },
+    "next": {
+     "fa": "برای دیدن مجوز فایل از icacls استفاده کنید.",
+     "en": "Use icacls to inspect file permissions."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "ad"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.icacls",
+    "shell": "cmd",
+    "syntax": "icacls \"D:\\Share\" /T /C",
+    "purpose": {
+     "fa": "نمایش ACL فایل‌ها و پوشه‌ها برای عیب‌یابی Access Denied.",
+     "en": "Shows file and folder ACLs to troubleshoot Access Denied."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+     "en": "The user group shows (OI)(CI)(RX) or equivalent."
+    },
+    "error": {
+     "fa": "نبود گروه یا وجود (DENY) علت مستقیم Access Denied است.",
+     "en": "A missing group or a (DENY) entry directly explains Access Denied."
+    },
+    "next": {
+     "fa": "برای تست مؤثر از Effective Access در تب Security استفاده کنید.",
+     "en": "Use Effective Access on the Security tab for a definitive test."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "share"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "gpedit.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "سیاست AppLocker را برای برنامه اصلاح کنید",
+    "مجوز پوشه نصب و اجرا را بررسی کنید"
+   ],
+   "en": [
+    "Adjust AppLocker for the app",
+    "Check install and execute permissions"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «whoami /groups» را اجرا و تأیید کنید: گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: نصب‌کننده با پیام policy بلاک می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'whoami /groups' and confirm: Expected groups (Domain Admins, Helpdesk) appear with Enabled.",
+    "Confirm the original symptom is gone: The installer is blocked by policy",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر اخیر (درایور، آپدیت یا تنظیم) را بازگردانید"
+   ],
+   "en": [
+    "Revert the recent change (driver, update or setting)"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رجیستری یا درایور، نقطه بازگردانی بسازید",
+    "فقط یک متغیر را در هر مرحله تغییر دهید"
+   ],
+   "en": [
+    "Create a restore point before registry or driver changes",
+    "Change one variable at a time"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به سخت‌افزار یا فایل‌های سیستمی عمیق مربوط است، دستگاه را برای بازیابی ارجاع دهید.",
+   "en": "If the fault concerns hardware or deep system files, refer the device for recovery."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم امکان نصب یا اجرای برنامه توسط کاربر",
+     "en": "Illustrative diagram for User cannot install or run an application"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows troubleshooting",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/"
+   },
+   {
+    "title": "Microsoft Learn - Windows commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "AppLocker",
+    "SRP",
+    "install blocked",
+    "permission"
+   ],
+   "en": [
+    "AppLocker",
+    "SRP",
+    "install blocked",
+    "permission"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

@@ -30,7 +30,16 @@ const state = {
   token: sessionStorage.getItem('netops.token') || '',
   editTarget: null,
   course: null,
-  lesson: null
+  lesson: null,
+  it: null,
+  itroute: 'home',
+  itcat: null,
+  itarticle: null,
+  itcommand: null,
+  itscript: null,
+  ittool: null,
+  itq: '',
+  itCode: []
 };
 
 let audioCtx = null;
@@ -165,11 +174,11 @@ async function loadData() {
       catch (e) { return [name, state.data[name] || []]; }
     }));
     state.data = Object.fromEntries(entries);
-    try { state.refs = await (await fetch('./reference_library.json?v=143')).json(); } catch (e) {}
-    try { state.diagnostics = await (await fetch('./diagnostics.json?v=143')).json(); } catch (e) {}
-    try { state.course = await (await fetch('./netplus/lessons.json?v=143')).json(); } catch (e) {}
+    try { state.refs = await (await fetch('./reference_library.json?v=144')).json(); } catch (e) {}
+    try { state.diagnostics = await (await fetch('./diagnostics.json?v=144')).json(); } catch (e) {}
+    try { state.course = await (await fetch('./netplus/lessons.json?v=144')).json(); } catch (e) {}
     try {
-      const extra = await (await fetch('./cheats_extra_en.json?v=143')).json();
+      const extra = await (await fetch('./cheats_extra_en.json?v=144')).json();
       const norm = s => String(s || '')
         .replace(/[\u200c\u200d\u200e\u200f]/g, '')
         .replace(/\u00a0/g, ' ')
@@ -222,6 +231,432 @@ function catLabel(slug) {
   return c ? t(c[1], c[2]) : slug;
 }
 
+/* ------------------------------------------------------------ IT Academy */
+const IT_ASSET_V = 144;
+
+function itPick(obj, fa) {
+  if (!obj) return '';
+  return fa ? (obj.fa || obj.en || '') : (obj.en || obj.fa || '');
+}
+function itList(obj, fa) {
+  if (!obj) return [];
+  const list = fa ? (obj.fa && obj.fa.length ? obj.fa : obj.en) : (obj.en && obj.en.length ? obj.en : obj.fa);
+  return Array.isArray(list) ? list : [];
+}
+function itNorm(value) {
+  return String(value == null ? '' : value)
+    .replace(/[\u200c\u200d\u200e\u200f\u0640]/g, '')
+    .replace(/[\u00a0\s]+/g, ' ')
+    .replace(/\u064a/g, '\u06cc')
+    .replace(/\u0643/g, '\u06a9')
+    .replace(/[\u06f0-\u06f9]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[\u0660-\u0669]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .trim()
+    .toLowerCase();
+}
+function itMatch(haystack, needle) {
+  const q = itNorm(needle);
+  return !q || itNorm(haystack).includes(q);
+}
+function itArticleBlob(a) {
+  return [
+    a.id, itPick(a.title, true), itPick(a.title, false),
+    itPick(a.summary, true), itPick(a.summary, false),
+    ...itList(a.search_keywords, true), ...itList(a.search_keywords, false)
+  ].join(' ');
+}
+function itCommandBlob(c) {
+  return [c.id, c.syntax, itPick(c.purpose, true), itPick(c.purpose, false), ...(c.tags || [])].join(' ');
+}
+function itScriptBlob(s) {
+  return [s.id, itPick(s.name, true), itPick(s.name, false), itPick(s.purpose, true), itPick(s.purpose, false)].join(' ');
+}
+function itToolBlob(x) {
+  return [x.id, itPick(x.name, true), itPick(x.name, false), itPick(x.purpose, true), itPick(x.purpose, false)].join(' ');
+}
+
+async function loadItAcademy() {
+  if (state.it) return;
+  const get = async p => (await fetch('./academy/' + p + '?v=' + IT_ASSET_V)).json();
+  try {
+    const categories = (await get('categories.json')).slice().sort((a, b) => a.order - b.order);
+    const [commands, scripts, tools] = await Promise.all([
+      get('commands.json'), get('scripts.json'), get('msc_tools.json')
+    ]);
+    const articles = [];
+    for (const category of categories) {
+      const items = await get('articles/' + category.id + '.json');
+      articles.push(...items);
+    }
+    state.it = {
+      categories, commands, scripts, tools, articles,
+      catById: Object.fromEntries(categories.map(c => [c.id, c])),
+      artById: Object.fromEntries(articles.map(a => [a.id, a])),
+      cmdById: Object.fromEntries(commands.map(c => [c.id, c])),
+      scrById: Object.fromEntries(scripts.map(s => [s.id, s])),
+      toolById: Object.fromEntries(tools.map(x => [x.id, x]))
+    };
+  } catch (e) {
+    toast(t('بارگذاری آکادمی IT ناموفق بود', 'IT Academy failed to load'));
+  }
+}
+
+function itBadge(text, cls) {
+  return `<span class="tag ${cls || ''}">${esc(text)}</span>`;
+}
+function itCode(code, label) {
+  const index = state.itCode.push(code) - 1;
+  return `<div style="margin:8px 0">
+    <div class="row"><span class="dim mono" style="flex:1">${esc(label || '')}</span>
+      <button class="chip" data-act="itcopy" data-id="${index}">⧉ ${t('کپی', 'Copy')}</button></div>
+    <div class="cmd" dir="ltr" style="text-align:left">${esc(code)}</div>
+  </div>`;
+}
+function itRiskLabel(risk, fa) {
+  return risk === 'read' ? (fa ? 'فقط خواندنی' : 'read-only')
+    : risk === 'low' ? (fa ? 'خطر کم' : 'low risk')
+    : risk === 'medium' ? (fa ? 'خطر متوسط' : 'medium risk')
+    : (fa ? 'خطر بالا' : 'high risk');
+}
+function itRiskClass(risk) {
+  return risk === 'read' ? 'ok' : risk === 'low' ? 'ok' : risk === 'medium' ? 'p2' : 'p1';
+}
+function itStatusLabel(status, fa) {
+  return status === 'draft' ? (fa ? 'پیش‌نویس' : 'draft')
+    : status === 'approved' ? (fa ? 'تأییدشده' : 'approved')
+    : status === 'published' ? (fa ? 'منتشرشده' : 'published')
+    : (fa ? 'در حال بازبینی' : 'in review');
+}
+function itDifficultyLabel(d, fa) {
+  return d === 'beginner' ? (fa ? 'مقدماتی' : 'beginner')
+    : d === 'advanced' ? (fa ? 'پیشرفته' : 'advanced')
+    : (fa ? 'متوسط' : 'intermediate');
+}
+function itBullets(title, items, numbered) {
+  if (!items || !items.length) return '';
+  return `<div class="glass card">
+    <h3 class="primary">${esc(title)}</h3>
+    ${items.map((item, i) => `<div class="row" style="align-items:flex-start;margin-top:6px">
+      <span class="primary mono" style="width:22px;text-align:center">${numbered ? (i + 1) + '.' : '•'}</span>
+      <span style="flex:1;font-size:12px;line-height:1.75">${esc(item)}</span>
+    </div>`).join('')}
+  </div>`;
+}
+function itInfo(title, body, cls) {
+  if (!body) return '';
+  return `<div class="glass card"><h3 class="${cls || 'primary'}">${esc(title)}</h3>
+    <div style="font-size:12px;line-height:1.75">${esc(body)}</div></div>`;
+}
+function itArticleRow(a) {
+  const fa = state.lang === 'fa';
+  const cat = state.it.catById[a.category_id];
+  return `<div class="list-item" data-act="itarticle" data-id="${esc(a.id)}">
+    <div class="avatar">◈</div>
+    <div class="col" style="flex:1">
+      <span class="item-title">${esc(itPick(a.title, fa))}</span>
+      <span class="item-sub">${esc(a.id)} • ${esc(cat ? itPick(cat.title, fa) : a.category_id)}</span>
+    </div>
+    <span class="tag">${esc(num(a.reading_minutes))} ${t('دقیقه', 'min')}</span>
+  </div>`;
+}
+function itCommandCard(c, compact) {
+  const fa = state.lang === 'fa';
+  return `<div class="glass card">
+    <div class="row wrap" style="margin-bottom:6px">
+      ${itBadge(c.shell.toUpperCase())}
+      ${itBadge(itRiskLabel(c.risk, fa), itRiskClass(c.risk))}
+      ${c.read_only ? itBadge(fa ? 'خواندنی' : 'read-only', 'ok') : ''}
+      <span class="spacer"></span>
+      <button class="chip" data-act="itcommand" data-id="${esc(c.id)}">${t('جزئیات', 'Details')}</button>
+    </div>
+    ${itCode(c.syntax, c.shell.toUpperCase())}
+    <div style="font-size:12px;line-height:1.7">${esc(itPick(c.purpose, fa))}</div>
+    ${compact ? '' : `<div class="muted" style="margin-top:6px">${t('انتظار', 'Expected')}: ${esc(itPick(c.expected, fa))}</div>`}
+  </div>`;
+}
+function itScriptRow(s) {
+  const fa = state.lang === 'fa';
+  return `<div class="list-item" data-act="itscript" data-id="${esc(s.id)}">
+    <div class="avatar">▤</div>
+    <div class="col" style="flex:1">
+      <span class="item-title">${esc(itPick(s.name, fa))}</span>
+      <span class="item-sub">${esc(s.id)} • ${esc(itRiskLabel(s.risk, fa))}</span>
+    </div>
+    <span class="tag p2">${esc(itStatusLabel(s.test_status, fa))}</span>
+  </div>`;
+}
+function itToolRow(x) {
+  const fa = state.lang === 'fa';
+  return `<div class="list-item" data-act="ittool" data-id="${esc(x.id)}">
+    <div class="avatar">⚙</div>
+    <div class="col" style="flex:1">
+      <span class="item-title">${esc(itPick(x.name, fa))}</span>
+      <span class="item-sub">${esc(itPick(x.purpose, fa))}</span>
+    </div>
+    <span class="tag mono">${esc(x.id)}</span>
+  </div>`;
+}
+
+function itHomeView() {
+  const fa = state.lang === 'fa';
+  const d = state.it;
+  const q = state.itq || '';
+  const articleHits = q ? d.articles.filter(a => itMatch(itArticleBlob(a), q)).slice(0, 40) : [];
+  const commandHits = q ? d.commands.filter(c => itMatch(itCommandBlob(c), q)).slice(0, 12) : [];
+  const scriptHits = q ? d.scripts.filter(s => itMatch(itScriptBlob(s), q)).slice(0, 8) : [];
+  const toolHits = q ? d.tools.filter(x => itMatch(itToolBlob(x), q)).slice(0, 8) : [];
+  const total = articleHits.length + commandHits.length + scriptHits.length + toolHits.length;
+
+  const library = `<div class="row wrap" style="gap:8px;margin-bottom:14px">
+    <button class="glass chip" data-act="itlib" data-id="commands" style="flex:1;padding:12px">›_ ${t('کتابخانه فرمان', 'Command library')} (${num(d.commands.length)})</button>
+    <button class="glass chip" data-act="itlib" data-id="scripts" style="flex:1;padding:12px">▤ ${t('اسکریپت‌ها', 'PowerShell')} (${num(d.scripts.length)})</button>
+    <button class="glass chip" data-act="itlib" data-id="tools" style="flex:1;padding:12px">⚙ ${t('ابزار MSC', 'MSC tools')} (${num(d.tools.length)})</button>
+  </div>`;
+
+  const body = q ? `
+    <div class="muted">${num(total)} ${t('نتیجه', 'results')}</div>
+    ${total === 0 ? empty(t('چیزی پیدا نشد. نام سرویس، پورت یا کد خطا را امتحان کنید.', 'Nothing matched. Try a service name, a port or an error code.')) : ''}
+    ${articleHits.length ? `<h3 class="primary">${t('مقاله‌ها', 'Articles')} (${num(articleHits.length)})</h3>` + articleHits.map(itArticleRow).join('') : ''}
+    ${commandHits.length ? `<h3 class="primary">${t('فرمان‌ها', 'Commands')} (${num(commandHits.length)})</h3>` + commandHits.map(c => itCommandCard(c, true)).join('') : ''}
+    ${scriptHits.length ? `<h3 class="primary">${t('اسکریپت‌ها', 'Scripts')} (${num(scriptHits.length)})</h3>` + scriptHits.map(itScriptRow).join('') : ''}
+    ${toolHits.length ? `<h3 class="primary">${t('ابزارها', 'Tools')} (${num(toolHits.length)})</h3>` + toolHits.map(itToolRow).join('') : ''}
+  ` : `
+    ${library}
+    <h3>${t('دسته‌بندی‌ها', 'Categories')} (${num(d.categories.length)})</h3>
+    ${d.categories.map(c => `
+      <div class="list-item" data-act="itcat" data-id="${esc(c.id)}">
+        <div class="avatar">◈</div>
+        <div class="col" style="flex:1">
+          <span class="item-title">${esc(itPick(c.title, fa))}</span>
+          <span class="item-sub">${esc(itPick(c.description, fa))}</span>
+        </div>
+        <span class="tag">${esc(num(c.article_count))}</span>
+      </div>`).join('')}
+  `;
+
+  return `<div class="glass card">
+      <div class="row">
+        <div class="course-badge">🎓</div>
+        <div style="flex:1"><strong>${t('آکادمی IT', 'IT Academy')}</strong>
+          <div class="muted">${t('عیب‌یابی عملی شبکه، ویندوز، سرور و امنیت', 'Practical troubleshooting for networks, Windows, servers and security')}</div></div>
+      </div>
+      <div class="kpis" style="margin-top:12px;grid-template-columns:repeat(3,1fr)">
+        <div class="kpi"><strong class="primary">${num(d.articles.length)}</strong><span>${t('مقاله', 'articles')}</span></div>
+        <div class="kpi"><strong class="primary">${num(d.categories.length)}</strong><span>${t('دسته', 'categories')}</span></div>
+        <div class="kpi"><strong class="primary">${num(d.commands.length)}</strong><span>${t('فرمان', 'commands')}</span></div>
+      </div>
+    </div>
+    <input class="field" data-input="itq" value="${esc(q)}" placeholder="${esc(t('جستجو در مقاله‌ها، فرمان‌ها و ابزارها…', 'Search articles, commands and tools…'))}">
+    ${body}`;
+}
+
+function itCategoryView() {
+  const fa = state.lang === 'fa';
+  const d = state.it;
+  const category = d.catById[state.itcat];
+  const articles = d.articles.filter(a => a.category_id === state.itcat);
+  const q = state.itq || '';
+  const visible = q ? articles.filter(a => itMatch(itArticleBlob(a), q)) : articles;
+  return `<div class="row" style="margin-bottom:10px">
+      <button class="chip" data-act="itback">‹ ${t('همه دسته‌ها', 'All categories')}</button>
+      <span class="spacer"></span>${itBadge(num(articles.length) + ' ' + t('مقاله', 'articles'))}
+    </div>
+    <div class="glass card">
+      <h2>◈ ${esc(category ? itPick(category.title, fa) : state.itcat)}</h2>
+      <div class="muted">${esc(category ? itPick(category.description, fa) : '')}</div>
+    </div>
+    <input class="field" data-input="itq" value="${esc(q)}" placeholder="${esc(t('جستجو در این دسته…', 'Search this category…'))}">
+    <div class="muted" style="margin:6px 0">${num(visible.length)} ${t('مقاله', 'articles')}</div>
+    ${visible.length ? visible.map(itArticleRow).join('') : empty(t('مقاله‌ای با این عبارت پیدا نشد.', 'No article matched this query.'))}`;
+}
+
+function itArticleView() {
+  const fa = state.lang === 'fa';
+  const d = state.it;
+  const a = d.artById[state.itarticle];
+  if (!a) return empty(t('مقاله پیدا نشد.', 'Article not found.'));
+  const category = d.catById[a.category_id];
+  const related = d.articles.filter(x => x.category_id === a.category_id && x.id !== a.id).slice(0, 4);
+  const keywords = itList(a.search_keywords, fa);
+  return `<div class="row" style="margin-bottom:10px">
+      <button class="chip" data-act="itback">‹ ${esc(category ? itPick(category.title, fa) : t('بازگشت', 'Back'))}</button>
+    </div>
+    <div class="glass card">
+      <div class="row wrap" style="margin-bottom:6px">
+        ${itBadge(a.id)} ${itBadge(itDifficultyLabel(a.difficulty, fa))} ${itBadge(itStatusLabel(a.status, fa), 'p2')}
+        <span class="spacer"></span><span class="dim">${num(a.reading_minutes)} ${t('دقیقه', 'min')}</span>
+      </div>
+      <h2>${esc(itPick(a.title, fa))}</h2>
+      <div class="primary" style="font-size:12px;line-height:1.8">${esc(itPick(a.summary, fa))}</div>
+    </div>
+    ${itBullets(t('نشانه‌ها', 'Symptoms'), itList(a.symptoms, fa))}
+    ${itBullets(t('علت‌های محتمل', 'Possible causes'), itList(a.possible_causes, fa))}
+    ${itBullets(t('پیش‌نیازها', 'Prerequisites'), itList(a.prerequisites, fa))}
+    ${itBullets(t('مراحل تشخیص', 'Diagnostic steps'), itList(a.diagnostic_steps, fa), true)}
+    ${(a.commands || []).length ? `<h3>${t('فرمان‌ها', 'Commands')} (${num(a.commands.length)})</h3>` + a.commands.map(c => itCommandCard(c, false)).join('') : ''}
+    ${(a.powershell_scripts || []).length ? `<h3>${t('اسکریپت‌های PowerShell', 'PowerShell scripts')}</h3>` + a.powershell_scripts.map(id => d.scrById[id] ? itScriptRow(d.scrById[id]) : '').join('') : ''}
+    ${(a.msc_tools || []).length ? `<h3>${t('ابزارهای ویندوز', 'Windows tools')}</h3>` + a.msc_tools.map(id => d.toolById[id] ? itToolRow(d.toolById[id]) : '').join('') : ''}
+    ${itBullets(t('مراحل رفع', 'Resolution steps'), itList(a.resolution_steps, fa), true)}
+    ${itBullets(t('تأیید نهایی', 'Verification'), itList(a.verification, fa), true)}
+    ${itBullets(t('بازگردانی (Rollback)', 'Rollback'), itList(a.rollback, fa))}
+    ${itBullets(t('هشدارها', 'Precautions'), itList(a.precautions, fa))}
+    ${itInfo(t('ارجاع به سطح بعد', 'Escalation'), itPick(a.escalation, fa), 'warn')}
+    ${(a.images || []).map(img => `<div class="glass card">
+        <div class="muted" style="margin-bottom:6px">${esc(itPick(img.caption, fa))}</div>
+        <img class="it-figure" loading="lazy" src="./academy/${esc(img.file)}" alt="${esc(itPick(img.caption, fa))}">
+        <div class="dim" style="margin-top:6px">${t('نمودار مفهومی و شماتیک — نه تصویر واقعی تجهیزات.', 'Conceptual schematic — not a photograph of the actual equipment.')}</div>
+      </div>`).join('')}
+    ${(a.references || []).length ? `<div class="glass card"><h3 class="primary">${t('منابع', 'References')}</h3>
+        ${a.references.map(r => `<div class="row" style="margin-top:6px"><span style="flex:1;font-size:11px">${esc(r.title)}</span>
+          <button class="chip" data-act="openlink" data-id="${esc(r.url)}">↗</button></div>`).join('')}</div>` : ''}
+    ${keywords.length ? `<div class="glass card"><h3 class="primary">${t('کلیدواژه‌ها', 'Keywords')}</h3>
+        <div class="row wrap" style="margin-top:6px">${keywords.map(k => itBadge(k)).join(' ')}</div></div>` : ''}
+    <div class="glass card"><div class="row" style="align-items:flex-start">
+      <span class="warn">⚠</span>
+      <div class="muted" style="flex:1">${fa
+        ? `وضعیت محتوا: ${esc(itStatusLabel(a.status, true))}. فرمان‌ها از نظر فنی بازبینی شده‌اند اما روی هاست واقعی اجرا نشده‌اند؛ قبل از استفاده، خروجی را روی دستگاه آزمایشی تأیید کنید.`
+        : `Content status: ${esc(itStatusLabel(a.status, false))}. Commands are technically reviewed but were not executed on a live host; validate output on a test device before use.`}</div>
+    </div></div>
+    ${related.length ? `<h3>${t('مقاله‌های مرتبط', 'Related articles')}</h3>` + related.map(itArticleRow).join('') : ''}`;
+}
+
+function itCommandsView() {
+  const fa = state.lang === 'fa';
+  const d = state.it;
+  const q = state.itq || '';
+  const shell = state.tab.itShell || 'all';
+  const readOnly = state.tab.itRead || false;
+  const visible = d.commands.filter(c =>
+    (shell === 'all' || c.shell === shell) && (!readOnly || c.read_only) && itMatch(itCommandBlob(c), q));
+  return `<div class="row" style="margin-bottom:10px">
+      <button class="chip" data-act="itback">‹ ${t('آکادمی IT', 'IT Academy')}</button>
+    </div>
+    <div class="glass card"><h2>›_ ${t('کتابخانه فرمان', 'Command library')}</h2>
+      <div class="muted">${t('فرمان‌های CMD و PowerShell با هدف، خروجی مورد انتظار و سطح خطر.', 'CMD and PowerShell commands with purpose, expected output and risk level.')}</div></div>
+    <input class="field" data-input="itq" value="${esc(q)}" placeholder="${esc(t('جستجوی فرمان یا سرویس…', 'Search a command or service…'))}">
+    <div class="chips">
+      <button class="chip ${shell === 'all' ? 'active' : ''}" data-act="ittab" data-key="itShell" data-id="all">${t('همه', 'All')}</button>
+      <button class="chip ${shell === 'cmd' ? 'active' : ''}" data-act="ittab" data-key="itShell" data-id="cmd">CMD</button>
+      <button class="chip ${shell === 'powershell' ? 'active' : ''}" data-act="ittab" data-key="itShell" data-id="powershell">PowerShell</button>
+      <button class="chip ${readOnly ? 'active' : ''}" data-act="ittoggle" data-key="itRead">${t('فقط خواندنی', 'Read-only')}</button>
+    </div>
+    <div class="muted" style="margin:4px 0">${num(visible.length)} ${t('فرمان', 'commands')}</div>
+    ${visible.length ? visible.map(c => itCommandCard(c, true)).join('') : empty(t('فرمانی پیدا نشد.', 'No command matched.'))}`;
+}
+
+function itCommandView() {
+  const fa = state.lang === 'fa';
+  const c = state.it.cmdById[state.itcommand];
+  if (!c) return empty(t('فرمان پیدا نشد.', 'Command not found.'));
+  return `<div class="row" style="margin-bottom:10px"><button class="chip" data-act="itback">‹ ${t('کتابخانه فرمان', 'Command library')}</button></div>
+    <div class="glass card">
+      <div class="row wrap" style="margin-bottom:6px">
+        ${itBadge(c.shell.toUpperCase())} ${itBadge(itRiskLabel(c.risk, fa), itRiskClass(c.risk))} ${itBadge(c.privilege === 'admin' ? 'Administrator' : t('کاربر عادی', 'standard user'))}
+        <span class="spacer"></span>${itBadge(c.where || '')}
+      </div>
+      ${itCode(c.syntax, c.shell.toUpperCase())}
+      <div style="font-size:13px;line-height:1.8">${esc(itPick(c.purpose, fa))}</div>
+    </div>
+    ${itInfo(t('خروجی مورد انتظار', 'Expected output'), itPick(c.expected, fa), 'ok')}
+    ${itInfo(t('خطاهای رایج', 'Common errors'), itPick(c.error, fa), 'warn')}
+    ${itInfo(t('گام بعدی', 'Next step'), itPick(c.next, fa), 'primary')}
+    ${itInfo(t('سازگاری', 'Compatibility'), c.windows, 'dim')}
+    <div class="glass card"><h3 class="primary">${t('برچسب‌ها', 'Tags')}</h3>
+      <div class="row wrap" style="margin-top:6px">${(c.tags || []).map(x => itBadge(x)).join(' ')}</div></div>
+    <div class="glass card"><div class="row" style="align-items:flex-start"><span class="warn">⚠</span>
+      <div class="muted" style="flex:1">${t('فرمان‌های تغییردهنده فقط با دسترسی Administrator و پس از ثبت وضعیت قبلی اجرا شوند. این برنامه هیچ فرمانی را اجرا نمی‌کند.', 'State-changing commands require Administrator rights and a recorded baseline. This app never executes a command.')}</div></div></div>`;
+}
+
+function itScriptsView() {
+  const fa = state.lang === 'fa';
+  const q = state.itq || '';
+  const visible = q ? state.it.scripts.filter(s => itMatch(itScriptBlob(s), q)) : state.it.scripts;
+  return `<div class="row" style="margin-bottom:10px"><button class="chip" data-act="itback">‹ ${t('آکادمی IT', 'IT Academy')}</button></div>
+    <div class="glass card"><h2>▤ ${t('اسکریپت‌های PowerShell', 'PowerShell scripts')}</h2>
+      <div class="muted">${t('کد کامل، پیش‌نیاز، سطح خطر و بازگردانی. برنامه هرگز اسکریپت را اجرا نمی‌کند.', 'Full code, requirements, risk and rollback. The app never runs a script.')}</div></div>
+    <input class="field" data-input="itq" value="${esc(q)}" placeholder="${esc(t('جستجوی اسکریپت…', 'Search a script…'))}">
+    ${visible.map(itScriptRow).join('')}`;
+}
+
+function itScriptView() {
+  const fa = state.lang === 'fa';
+  const s = state.it.scrById[state.itscript];
+  if (!s) return empty(t('اسکریپت پیدا نشد.', 'Script not found.'));
+  const requirements = [s.versions, (s.modules || []).length ? 'Modules: ' + s.modules.join(', ') : '', itPick(s.permissions, fa)].filter(Boolean);
+  return `<div class="row" style="margin-bottom:10px"><button class="chip" data-act="itback">‹ ${t('اسکریپت‌ها', 'Scripts')}</button></div>
+    <div class="glass card">
+      <div class="row wrap" style="margin-bottom:6px">
+        ${itBadge(s.id)} ${itBadge(itRiskLabel(s.risk, fa), itRiskClass(s.risk))}
+        <span class="spacer"></span>${itBadge(itStatusLabel(s.test_status, fa), 'p2')}
+      </div>
+      <h2>${esc(itPick(s.name, fa))}</h2>
+      <div class="primary" style="font-size:12px;line-height:1.8">${esc(itPick(s.purpose, fa))}</div>
+    </div>
+    ${itBullets(t('پیش‌نیازها', 'Requirements'), requirements)}
+    ${(s.parameters || []).length ? `<div class="glass card"><h3 class="primary">${t('پارامترها', 'Parameters')}</h3>
+      ${s.parameters.map(p => `<div style="font-size:12px;line-height:1.8;margin-top:4px"><span class="mono">-${esc(p.name)}</span>: ${esc(fa ? p.fa : p.en)}</div>`).join('')}</div>` : ''}
+    <div class="glass card">
+      <div class="row"><h3 class="primary" style="flex:1">PowerShell</h3>
+        <button class="chip" data-act="itcopycode" data-id="${esc(s.id)}">⧉ ${t('کپی', 'Copy')}</button>
+        <button class="chip" data-act="itdownload" data-id="${esc(s.id)}">⭳ ${t('دانلود', 'Download')}</button>
+      </div>
+      <div class="cmd" dir="ltr" style="text-align:left">${esc(s.code)}</div>
+    </div>
+    ${itInfo(t('خروجی مورد انتظار', 'Expected output'), itPick(s.expected, fa), 'ok')}
+    ${itInfo(t('مدیریت خطا', 'Error handling'), itPick(s.error_handling, fa), 'warn')}
+    ${itInfo(t('بازگردانی', 'Rollback'), itPick(s.rollback, fa), 'primary')}
+    <div class="glass card"><div class="row" style="align-items:flex-start"><span class="warn">⚠</span>
+      <div class="muted" style="flex:1">${t('این اسکریپت فقط برای بازبینی نمایش داده می‌شود و برنامه آن را اجرا نمی‌کند. قبل از استفاده، کد را در محیط آزمایشی بررسی کنید.', 'This script is shown for review only; the app never runs it. Review the code in a test environment before use.')}</div></div></div>`;
+}
+
+function itToolsView() {
+  const fa = state.lang === 'fa';
+  const q = state.itq || '';
+  const visible = q ? state.it.tools.filter(x => itMatch(itToolBlob(x), q)) : state.it.tools;
+  return `<div class="row" style="margin-bottom:10px"><button class="chip" data-act="itback">‹ ${t('آکادمی IT', 'IT Academy')}</button></div>
+    <div class="glass card"><h2>⚙ ${t('ابزارهای MSC و CPL', 'MSC and CPL tools')}</h2>
+      <div class="muted">${t('کنسول‌های داخلی ویندوز با کاربرد، تنظیمات کلیدی و مقاله‌های مرتبط.', 'Built-in Windows consoles with purpose, key settings and related articles.')}</div></div>
+    <input class="field" data-input="itq" value="${esc(q)}" placeholder="${esc(t('جستجوی ابزار…', 'Search a tool…'))}">
+    ${visible.map(itToolRow).join('')}`;
+}
+
+function itToolView() {
+  const fa = state.lang === 'fa';
+  const x = state.it.toolById[state.ittool];
+  if (!x) return empty(t('ابزار پیدا نشد.', 'Tool not found.'));
+  const related = (x.related || []).map(id => state.it.artById[id]).filter(Boolean);
+  return `<div class="row" style="margin-bottom:10px"><button class="chip" data-act="itback">‹ ${t('ابزارها', 'Tools')}</button></div>
+    <div class="glass card">
+      <div class="row wrap" style="margin-bottom:6px">${itBadge(x.id)} ${itBadge(x.privilege === 'admin' ? 'Administrator' : t('کاربر عادی', 'standard user'))}</div>
+      <h2>${esc(itPick(x.name, fa))}</h2>
+      <div class="primary" style="font-size:12px;line-height:1.8">${esc(itPick(x.purpose, fa))}</div>
+    </div>
+    ${itInfo(t('نحوه باز کردن', 'How to open'), itPick(x.open, fa), 'primary')}
+    ${itBullets(t('تنظیمات کلیدی', 'Key settings'), (x.settings || []).map(s => itPick(s, fa)))}
+    ${itBullets(t('موارد استفاده', 'Use cases'), (x.use_cases || []).map(s => itPick(s, fa)))}
+    ${itInfo(t('نسخه‌ها', 'Editions'), x.editions, 'dim')}
+    ${related.length ? `<h3>${t('مقاله‌های مرتبط', 'Related articles')}</h3>` + related.map(itArticleRow).join('') : ''}`;
+}
+
+function itAcademyView() {
+  state.itCode = [];
+  if (!state.it) {
+    return `<div class="glass card"><h2>🎓 ${t('آکادمی IT', 'IT Academy')}</h2>
+      <div class="muted">${t('در حال بارگذاری محتوای آکادمی…', 'Loading Academy content…')}</div></div>`;
+  }
+  const route = state.itroute;
+  if (route === 'category') return itCategoryView();
+  if (route === 'article') return itArticleView();
+  if (route === 'commands') return itCommandsView();
+  if (route === 'command') return itCommandView();
+  if (route === 'scripts') return itScriptsView();
+  if (route === 'script') return itScriptView();
+  if (route === 'tools') return itToolsView();
+  if (route === 'tool') return itToolView();
+  return itHomeView();
+}
+
+
 /* ---------------------------------------------------------------- login */
 function loginView() {
   $app.innerHTML = `
@@ -248,7 +683,7 @@ function appView() {
   const head = screen === 'dashboard' ? '' : apkHeader(screen);
   const content = (screen === 'course' && state.lesson != null ? lessonView : ({
     dashboard: dashboardView, servers: serversView, inventory: inventoryView,
-    phonebook: phoneView, academy: academyView, helpdesk: helpdeskView,
+    phonebook: phoneView, academy: academyView, itacademy: itAcademyView, helpdesk: helpdeskView,
     favorites: favoritesView, search: searchView, settings: settingsView, tools: toolsView, users: usersView, course: courseView
   }[screen] || dashboardView))();
   $app.innerHTML = `<div class="app">${head}${content}${footer()}</div>${state.article ? articleModal() : ''}${state.ticket ? ticketModal() : ''}${usersModal()}${problemModal()}${editModal()}`;
@@ -260,6 +695,7 @@ function apkHeader(screen) {
     inventory: t('اطلاعات شرکت', 'Company information'),
     phonebook: t('دفتر تلفن', 'Phone directory'),
     academy: t(' Network+ • CCNA • CCNP', 'Network+ • CCNA • CCNP'),
+    itacademy: t('۱۲ دسته • ۱۹۵ مقاله • فرمان • اسکریپت • ابزار', '12 categories • 195 articles • commands • scripts • tools'),
     helpdesk: t('عیبیابی • تیکت • دانشنامه', 'Diagnostics • tickets • knowledge'),
     favorites: t('یادداشت و دسترسی سریع', 'Saved notes and quick access'),
     search: t('سرورها • سایتها • مقالات • مخاطبین', 'Servers • sites • guides • contacts'),
@@ -313,6 +749,9 @@ function dashboardView() {
     ['academy', '◈', t('آکادمی شبکه', 'Network Academy'),
       t('نقشههای امنیتی، اینفوگرافیکها، Network+، CCNA، CCNP و راهنماها', 'Cyber maps, infographics, Network+, CCNA, CCNP and guides'),
       [t('نقشههای سایبری', 'Visual Cyber Maps'), 'URL Anatomy', 'Hashing/Encoding']],
+    ['itacademy', '🎓', t('آکادمی IT', 'IT Academy'),
+      t('۱۹۵ مقاله عیب‌یابی، کتابخانه فرمان، اسکریپت PowerShell و ابزارهای MSC', '195 troubleshooting articles, command library, PowerShell scripts and MSC tools'),
+      [t('شبکه و LAN', 'Network & LAN'), t('ویندوز و سرور', 'Windows & Server'), t('فرمان و اسکریپت', 'Commands & Scripts')]],
     ['helpdesk', '◉', t('هلپدسک عیبیابی', 'Troubleshooting Helpdesk'),
       t('عیبیابی تعاملی NOC، فلوچارت، تریاژ حادثه و رفع سریع', 'Interactive NOC diagnostics, triage and quick resolution'),
       ['NOC Incident Triage', 'LAN Packet Loss', `Tickets (${open})`]],
@@ -418,6 +857,12 @@ function academyView() {
     (!state.category || x.category === state.category) &&
     (!onlyFav || state.favorites.has(x.title)) && matches({ ...x, title: x.title + ' ' + (x.titleEn || ''), subtitle: (x.subtitle || '') + ' ' + (x.subtitleEn || '') }, q));
   return `
+    <div class="glass card course-card" data-act="go" data-id="itacademy">
+      <div class="course-badge">🎓</div>
+      <div><strong>${t('آکادمی IT', 'IT Academy')}</strong>
+        <div class="muted">${t('۱۲ دسته • ۱۹۵ مقاله عیب‌یابی • کتابخانه فرمان • اسکریپت PowerShell • ابزار MSC',
+                            '12 categories • 195 troubleshooting articles • command library • PowerShell scripts • MSC tools')}</div></div>
+    </div>
     <div class="glass card course-card" data-act="go" data-id="course">
       <div class="course-badge">📘</div>
       <div><strong>${t('دوره Network+', 'Network+ Course')}</strong>
@@ -890,6 +1335,14 @@ document.addEventListener('input', e => {
     applyTheme();
     return;
   }
+  if (key === 'itq') {
+    state.itq = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const next = document.querySelector('[data-input="itq"]');
+    if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+    return;
+  }
   state.q[key] = e.target.value;
   // فیلدهای دیالوگ ویرایش نباید کل رابط را بازسازی کنند؛ بازسازی باعث از دست رفتن فوکوس میشود
   if (key.startsWith('edit_') || key === 'note') return;
@@ -944,7 +1397,55 @@ document.addEventListener('click', async e => {
       state.screen = id;
       state.article = null; state.ticket = null;
       if (id !== 'course') state.lesson = null;
+      if (id === 'itacademy') {
+        state.itroute = 'home'; state.itcat = null; state.itarticle = null;
+        state.itcommand = null; state.itscript = null; state.ittool = null; state.itq = '';
+        await loadItAcademy();
+      }
       render(); break;
+    case 'itlib':
+      state.itq = ''; state.itroute = id; render(); break;
+    case 'itcat':
+      state.itcat = id; state.itq = ''; state.itroute = 'category'; render(); break;
+    case 'itarticle':
+      state.itarticle = id; state.itroute = 'article'; render(); break;
+    case 'itcommand':
+      state.itcommand = id; state.itroute = 'command'; render(); break;
+    case 'itscript':
+      state.itscript = id; state.itroute = 'script'; render(); break;
+    case 'ittool':
+      state.ittool = id; state.itroute = 'tool'; render(); break;
+    case 'itback':
+      if (state.itroute === 'article') state.itroute = 'category';
+      else if (['category', 'commands', 'scripts', 'tools'].includes(state.itroute)) { state.itroute = 'home'; state.itq = ''; }
+      else if (state.itroute === 'command') state.itroute = 'commands';
+      else if (state.itroute === 'script') state.itroute = 'scripts';
+      else if (state.itroute === 'tool') state.itroute = 'tools';
+      else state.itroute = 'home';
+      render(); break;
+    case 'ittab':
+      state.tab[el.dataset.key] = id; render(); break;
+    case 'ittoggle':
+      state.tab[el.dataset.key] = !state.tab[el.dataset.key]; render(); break;
+    case 'itcopy':
+      copyText(state.itCode[+id] || ''); break;
+    case 'itcopycode': {
+      const s = state.it.scrById[id];
+      if (s) copyText(s.code);
+      break;
+    }
+    case 'itdownload': {
+      const s = state.it.scrById[id];
+      if (!s) break;
+      const blob = new Blob([s.code], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = id + '.ps1';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast(t('اسکریپت دانلود شد', 'Script downloaded'));
+      break;
+    }
     case 'lesson':
       state.screen = 'course';
       state.lesson = Math.max(0, Math.min(+id, courseLessons().length - 1));

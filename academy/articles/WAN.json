@@ -1,0 +1,3571 @@
+[
+ {
+  "id": "WAN-001",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "قطع شدن لینک ISP (LOS)",
+   "en": "ISP circuit is down (LOS)"
+  },
+  "summary": {
+   "fa": "لینک ISP قطع است و ماژول نوری سیگنال دریافت نمی‌کند (LOS).",
+   "en": "The ISP circuit is down and the optical module receives no signal (LOS)."
+  },
+  "symptoms": {
+   "fa": [
+    "LED LOS روی ماژول نوری روشن است",
+    "اینترفیس WAN هیچ Carrier ندارد",
+    "کل سایت اینترنت ندارد"
+   ],
+   "en": [
+    "The LOS LED on the optical module is lit",
+    "The WAN interface has no carrier",
+    "The whole site has no internet"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فیبر قطع یا کانکتور آلوده است",
+    "ماژول SFP یا پورت ISP معیوب است"
+   ],
+   "en": [
+    "The fibre is cut or the connector is dirty",
+    "The SFP or ISP port is faulty"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: LED LOS روی ماژول نوری روشن است",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فیبر قطع یا کانکتور آلوده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The LOS LED on the optical module is lit",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The fibre is cut or the connector is dirty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "شماره خط و وضعیت لینک را به ISP اعلام کنید",
+    "ماژول و کانکتور نوری را تمیز یا تعویض کنید"
+   ],
+   "en": [
+    "Report the circuit and link state to the ISP",
+    "Clean or replace the optical module and connector"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress» را اجرا و تأیید کنید: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: LED LOS روی ماژول نوری روشن است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress' and confirm: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Confirm the original symptom is gone: The LOS LED on the optical module is lit",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با قطع شدن لینک ISP (LOS)",
+     "en": "Illustrative diagram for ISP circuit is down (LOS)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "LOS",
+    "fibre",
+    "ISP down",
+    "carrier"
+   ],
+   "en": [
+    "LOS",
+    "fibre",
+    "ISP down",
+    "carrier"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-002",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "شکست احراز هویت PPPoE",
+   "en": "PPPoE authentication fails"
+  },
+  "summary": {
+   "fa": "PPPoE احراز هویت نمی‌شود و Dialer بالا نمی‌آید.",
+   "en": "PPPoE authentication fails and the dialer never comes up."
+  },
+  "symptoms": {
+   "fa": [
+    "Dialer در حالت up/down نوسان می‌کند",
+    "Log خطای authentication failed نشان می‌دهد",
+    "لینک فیزیکی سالم است"
+   ],
+   "en": [
+    "The dialer flaps up and down",
+    "The log shows authentication failed",
+    "The physical link is healthy"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "نام کاربری یا رمز PPPoE اشتباه است",
+    "سرویس ISP برای این خط فعال نیست"
+   ],
+   "en": [
+    "The PPPoE username or password is wrong",
+    "The ISP service is not enabled for this line"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Dialer در حالت up/down نوسان می‌کند",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: نام کاربری یا رمز PPPoE اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The dialer flaps up and down",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The PPPoE username or password is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "نام کاربری و رمز را با قرارداد ISP تطبیق دهید",
+    "تنظیمات VLAN و encapsulation را بررسی کنید"
+   ],
+   "en": [
+    "Match the credentials to the ISP contract",
+    "Check the VLAN and encapsulation settings"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Dialer در حالت up/down نوسان می‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The dialer flaps up and down",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست احراز هویت PPPoE",
+     "en": "Illustrative diagram for PPPoE authentication fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "PPPoE",
+    "dialer",
+    "authentication",
+    "ISP"
+   ],
+   "en": [
+    "PPPoE",
+    "dialer",
+    "authentication",
+    "ISP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-003",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "Latency و Jitter بالا روی WAN",
+   "en": "High latency and jitter on the WAN"
+  },
+  "summary": {
+   "fa": "Latency و Jitter روی WAN بالا می‌رود و تماس و ویدیو دچار اختلال می‌شود.",
+   "en": "Latency and jitter rise on the WAN and voice and video break up."
+  },
+  "symptoms": {
+   "fa": [
+    "تماس VoIP تکه‌تکه می‌شود",
+    "Jitter در تست بالا است",
+    "Latency در ساعات اوج افزایش می‌یابد"
+   ],
+   "en": [
+    "VoIP calls break up",
+    "Jitter is high in tests",
+    "Latency increases at peak hours"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "صف‌بندی یا QoS تنظیم نشده است",
+    "لینک در حالت اشباع است"
+   ],
+   "en": [
+    "Queuing or QoS is not configured",
+    "The link is saturated"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: تماس VoIP تکه‌تکه می‌شود",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: صف‌بندی یا QoS تنظیم نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: VoIP calls break up",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: Queuing or QoS is not configured",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "QoS و اولویت‌بندی VoIP را فعال کنید",
+    "ظرفیت لینک و ترافیک پرمصرف را بررسی کنید"
+   ],
+   "en": [
+    "Enable QoS and voice prioritisation",
+    "Check link capacity and heavy traffic"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -n 20 <host>» را اجرا و تأیید کنید: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: تماس VoIP تکه‌تکه می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -n 20 <host>' and confirm: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Confirm the original symptom is gone: VoIP calls break up",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Latency و Jitter بالا روی WAN",
+     "en": "Illustrative diagram for High latency and jitter on the WAN"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "latency",
+    "jitter",
+    "VoIP",
+    "QoS"
+   ],
+   "en": [
+    "latency",
+    "jitter",
+    "VoIP",
+    "QoS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-004",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "Packet Loss روی لینک ISP",
+   "en": "Packet loss on the ISP circuit"
+  },
+  "summary": {
+   "fa": "Packet Loss روی لینک ISP وجود دارد و با اندازه بسته یا ساعت روز تغییر می‌کند.",
+   "en": "Packet loss exists on the ISP circuit and varies with packet size or time of day."
+  },
+  "symptoms": {
+   "fa": [
+    "پینگ با اندازه بزرگ‌تر Loss بیشتری دارد",
+    "Loss فقط در ساعات اوج دیده می‌شود",
+    "TCP Retransmission بالا است"
+   ],
+   "en": [
+    "Larger pings show more loss",
+    "Loss appears only at peak hours",
+    "TCP retransmissions are high"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "لینک در حالت اشباع یا Policing است",
+    "خطای فیزیکی روی فیبر یا مسی وجود دارد"
+   ],
+   "en": [
+    "The link is saturated or policed",
+    "A physical fault exists on fibre or copper"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پینگ با اندازه بزرگ‌تر Loss بیشتری دارد",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: ping -f -l 1472 <host> — نتیجه مورد انتظار: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: لینک در حالت اشباع یا Policing است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Larger pings show more loss",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: ping -f -l 1472 <host> — expected result: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Match the abnormal result to the likely causes: The link is saturated or policed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping_mtu",
+    "shell": "cmd",
+    "syntax": "ping -f -l 1472 <host>",
+    "purpose": {
+     "fa": "تست MTU با بیت DF؛ ۱۴۷۲ + ۲۸ = ۱۵۰۰ بایت.",
+     "en": "MTU probe with the DF bit; 1472 + 28 = 1500 bytes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+     "en": "A successful reply means the path carries 1500-byte packets unfragmented."
+    },
+    "error": {
+     "fa": "خطای Packet needs to be fragmented یعنی MTU مسیر کوچک‌تر است (PPPoE/VPN).",
+     "en": "'Packet needs to be fragmented' means the path MTU is smaller (PPPoE/VPN)."
+    },
+    "next": {
+     "fa": "اندازه را پله‌ای کم کنید تا MTU واقعی مسیر پیدا شود.",
+     "en": "Reduce the size stepwise until the real path MTU is found."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "mtu",
+     "wan",
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Loss را به تفکیک Hop و اندازه بسته مستند کنید",
+    "شواهد را به ISP ارسال و خطاهای فیزیکی را رفع کنید"
+   ],
+   "en": [
+    "Document loss per hop and packet size",
+    "Send evidence to the ISP and fix physical errors"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -n 20 <host>» را اجرا و تأیید کنید: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پینگ با اندازه بزرگ‌تر Loss بیشتری دارد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -n 20 <host>' and confirm: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Confirm the original symptom is gone: Larger pings show more loss",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Packet Loss روی لینک ISP",
+     "en": "Illustrative diagram for Packet loss on the ISP circuit"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "packet loss",
+    "policing",
+    "retransmission",
+    "ISP"
+   ],
+   "en": [
+    "packet loss",
+    "policing",
+    "retransmission",
+    "ISP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-005",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "مشکل MTU/MSS روی PPPoE یا VPN",
+   "en": "MTU / MSS problems on PPPoE or VPN"
+  },
+  "summary": {
+   "fa": "MTU یا MSS روی PPPoE یا VPN اشتباه است و بسته‌های بزرگ Drop می‌شوند.",
+   "en": "MTU or MSS is wrong on PPPoE or VPN, so large packets are dropped."
+  },
+  "symptoms": {
+   "fa": [
+    "صفحات ناقص باز می‌شوند",
+    "Ping بزرگ با DF شکست می‌خورد",
+    "فقط بعضی سرویس‌ها مشکل دارند"
+   ],
+   "en": [
+    "Pages load partially",
+    "Large pings with DF fail",
+    "Only some services fail"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "MTU اینترفیس با PPPoE هم‌خوان نیست",
+    "MSS Clamping تنظیم نشده است"
+   ],
+   "en": [
+    "The interface MTU does not match PPPoE",
+    "MSS clamping is not configured"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: صفحات ناقص باز می‌شوند",
+    "اجرا کنید: ping -f -l 1472 <host> — نتیجه مورد انتظار: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: MTU اینترفیس با PPPoE هم‌خوان نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Pages load partially",
+    "Run: ping -f -l 1472 <host> — expected result: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The interface MTU does not match PPPoE",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping_mtu",
+    "shell": "cmd",
+    "syntax": "ping -f -l 1472 <host>",
+    "purpose": {
+     "fa": "تست MTU با بیت DF؛ ۱۴۷۲ + ۲۸ = ۱۵۰۰ بایت.",
+     "en": "MTU probe with the DF bit; 1472 + 28 = 1500 bytes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+     "en": "A successful reply means the path carries 1500-byte packets unfragmented."
+    },
+    "error": {
+     "fa": "خطای Packet needs to be fragmented یعنی MTU مسیر کوچک‌تر است (PPPoE/VPN).",
+     "en": "'Packet needs to be fragmented' means the path MTU is smaller (PPPoE/VPN)."
+    },
+    "next": {
+     "fa": "اندازه را پله‌ای کم کنید تا MTU واقعی مسیر پیدا شود.",
+     "en": "Reduce the size stepwise until the real path MTU is found."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "mtu",
+     "wan",
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "MTU را روی ۱۴۹۲ برای PPPoE تنظیم کنید",
+    "MSS Clamping را روی روتر فعال کنید"
+   ],
+   "en": [
+    "Set MTU to 1492 for PPPoE",
+    "Enable MSS clamping on the router"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -f -l 1472 <host>» را اجرا و تأیید کنید: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: صفحات ناقص باز می‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -f -l 1472 <host>' and confirm: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Confirm the original symptom is gone: Pages load partially",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با مشکل MTU/MSS روی PPPoE یا VPN",
+     "en": "Illustrative diagram for MTU / MSS problems on PPPoE or VPN"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "MTU",
+    "MSS",
+    "PPPoE",
+    "DF bit"
+   ],
+   "en": [
+    "MTU",
+    "MSS",
+    "PPPoE",
+    "DF bit"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-006",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "سوئیچ نشدن Dual WAN Failover",
+   "en": "Dual WAN failover does not switch"
+  },
+  "summary": {
+   "fa": "Dual WAN هنگام قطع لینک اصلی به لینک پشتیبان سوئیچ نمی‌شود.",
+   "en": "Dual WAN does not switch to the backup link when the primary fails."
+  },
+  "symptoms": {
+   "fa": [
+    "لینک اصلی قطع است ولی ترافیک منتقل نمی‌شود",
+    "لینک پشتیبان Up است",
+    "Failover در لاگ ثبت نمی‌شود"
+   ],
+   "en": [
+    "The primary is down but traffic does not move",
+    "The backup link is up",
+    "No failover is logged"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Health Check اشتباه تنظیم شده است",
+    "Policy یا Route به لینک پشتیبان اشاره نمی‌کند"
+   ],
+   "en": [
+    "The health check is misconfigured",
+    "The policy or route does not use the backup"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: لینک اصلی قطع است ولی ترافیک منتقل نمی‌شود",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Health Check اشتباه تنظیم شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The primary is down but traffic does not move",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The health check is misconfigured",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Health Check و آدرس Probe را اصلاح کنید",
+    "Route و NAT لینک پشتیبان را تنظیم کنید"
+   ],
+   "en": [
+    "Fix the health check and probe address",
+    "Configure routing and NAT for the backup link"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «tracert -d -h 15 8.8.8.8» را اجرا و تأیید کنید: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: لینک اصلی قطع است ولی ترافیک منتقل نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'tracert -d -h 15 8.8.8.8' and confirm: Hops appear in order with reasonably increasing latency to the destination.",
+    "Confirm the original symptom is gone: The primary is down but traffic does not move",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با سوئیچ نشدن Dual WAN Failover",
+     "en": "Illustrative diagram for Dual WAN failover does not switch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "dual WAN",
+    "failover",
+    "health check",
+    "backup link"
+   ],
+   "en": [
+    "dual WAN",
+    "failover",
+    "health check",
+    "backup link"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-007",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "تغییر IP عمومی و قدیمی شدن DDNS",
+   "en": "Public IP changed and DDNS is stale"
+  },
+  "summary": {
+   "fa": "آدرس عمومی تغییر کرده و DDNS قدیمی مانده است؛ دسترسی ریموت قطع می‌شود.",
+   "en": "The public IP changed and DDNS is stale, breaking remote access."
+  },
+  "symptoms": {
+   "fa": [
+    "دسترسی ریموت بعد از تغییر ISP قطع شد",
+    "نام DDNS به آدرس قدیمی اشاره می‌کند",
+    "آدرس عمومی فعلی متفاوت است"
+   ],
+   "en": [
+    "Remote access broke after the ISP change",
+    "The DDNS name points to the old address",
+    "The current public address differs"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DDNS خودکار به‌روزرسانی نمی‌شود",
+    "ISP آدرس را عوض کرده است"
+   ],
+   "en": [
+    "DDNS does not update automatically",
+    "The ISP changed the address"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دسترسی ریموت بعد از تغییر ISP قطع شد",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DDNS خودکار به‌روزرسانی نمی‌شود",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Remote access broke after the ISP change",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: DDNS does not update automatically",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "رکورد DDNS را به‌روز یا دستی اصلاح کنید",
+    "کلاینت DDNS را روی روتر فعال کنید"
+   ],
+   "en": [
+    "Update or manually correct the DDNS record",
+    "Enable the DDNS client on the router"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «curl.exe -I --max-time 10 https://app.corp.local» را اجرا و تأیید کنید: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دسترسی ریموت بعد از تغییر ISP قطع شد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'curl.exe -I --max-time 10 https://app.corp.local' and confirm: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Confirm the original symptom is gone: Remote access broke after the ISP change",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تغییر IP عمومی و قدیمی شدن DDNS",
+     "en": "Illustrative diagram for Public IP changed and DDNS is stale"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DDNS",
+    "public IP",
+    "dynamic address",
+    "remote access"
+   ],
+   "en": [
+    "DDNS",
+    "public IP",
+    "dynamic address",
+    "remote access"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-008",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "بلاک شدن دسترسی ورودی با CGNAT",
+   "en": "CGNAT blocks inbound access"
+  },
+  "summary": {
+   "fa": "CGNAT دسترسی ورودی را بلاک می‌کند و IP عمومی در محدوده 100.64.0.0/10 است.",
+   "en": "CGNAT blocks inbound access and the public IP is inside 100.64.0.0/10."
+  },
+  "symptoms": {
+   "fa": [
+    "آدرس WAN در محدوده 100.64.x.x است",
+    "Port Forward از بیرون کار نمی‌کند",
+    "IP عمومی واقعی قابل مشاهده نیست"
+   ],
+   "en": [
+    "The WAN address is in 100.64.x.x",
+    "Port forwarding from outside fails",
+    "The real public IP is not visible"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "ISP از CGNAT استفاده می‌کند",
+    "سرویس IP ثابت خریداری نشده است"
+   ],
+   "en": [
+    "The ISP uses CGNAT",
+    "No static IP service was purchased"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آدرس WAN در محدوده 100.64.x.x است",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: ISP از CGNAT استفاده می‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The WAN address is in 100.64.x.x",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The ISP uses CGNAT",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "از ISP سرویس IP ثابت یا خروج از CGNAT بخواهید",
+    "برای دسترسی ریموت از VPN خروجی استفاده کنید"
+   ],
+   "en": [
+    "Request a static IP or CGNAT exit from the ISP",
+    "Use an outbound VPN for remote access"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «curl.exe -I --max-time 10 https://app.corp.local» را اجرا و تأیید کنید: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آدرس WAN در محدوده 100.64.x.x است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'curl.exe -I --max-time 10 https://app.corp.local' and confirm: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Confirm the original symptom is gone: The WAN address is in 100.64.x.x",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بلاک شدن دسترسی ورودی با CGNAT",
+     "en": "Illustrative diagram for CGNAT blocks inbound access"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "CGNAT",
+    "100.64.0.0/10",
+    "port forward",
+    "static IP"
+   ],
+   "en": [
+    "CGNAT",
+    "100.64.0.0/10",
+    "port forward",
+    "static IP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-009",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "اشباع لینک WAN",
+   "en": "WAN link is saturated"
+  },
+  "summary": {
+   "fa": "لینک WAN اشباع شده و صف ارسال یا دریافت در حد ظرفیت خط است.",
+   "en": "The WAN link is saturated and the send or receive queue runs at line rate."
+  },
+  "symptoms": {
+   "fa": [
+    "آپلود یا دانلود در حد ظرفیت خط است",
+    "Latency در ساعات کاری بالا می‌رود",
+    "سرویس‌های حیاتی کند می‌شوند"
+   ],
+   "en": [
+    "Upload or download runs at line rate",
+    "Latency rises during business hours",
+    "Critical services slow down"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "یک هاست یا Backup کل پهنای باند را می‌گیرد",
+    "ظرفیت لینک با نیاز سازمان هم‌خوان نیست"
+   ],
+   "en": [
+    "One host or a backup consumes the link",
+    "Link capacity does not match demand"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آپلود یا دانلود در حد ظرفیت خط است",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: یک هاست یا Backup کل پهنای باند را می‌گیرد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Upload or download runs at line rate",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Match the abnormal result to the likely causes: One host or a backup consumes the link",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "ترافیک پرمصرف را شناسایی و محدود کنید",
+    "QoS و ظرفیت لینک را بازبینی کنید"
+   ],
+   "en": [
+    "Identify and limit the heavy traffic",
+    "Review QoS and link capacity"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آپلود یا دانلود در حد ظرفیت خط است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: Upload or download runs at line rate",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اشباع لینک WAN",
+     "en": "Illustrative diagram for WAN link is saturated"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "WAN saturation",
+    "bandwidth",
+    "QoS",
+    "capacity"
+   ],
+   "en": [
+    "WAN saturation",
+    "bandwidth",
+    "QoS",
+    "capacity"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-010",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "عدم تطابق Duplex با CPE مخابرات",
+   "en": "Duplex mismatch with the ISP CPE"
+  },
+  "summary": {
+   "fa": "Duplex یا سرعت با CPE مخابرات هم‌خوان نیست و Collision و Throughput پایین دیده می‌شود.",
+   "en": "Duplex or speed does not match the ISP CPE, producing collisions and low throughput."
+  },
+  "symptoms": {
+   "fa": [
+    "Throughput روی Handoff پایین است",
+    "شمارنده Collision رشد می‌کند",
+    "لینک با سرعت کمتر مذاکره می‌کند"
+   ],
+   "en": [
+    "Throughput on the handoff is low",
+    "Collision counters grow",
+    "The link negotiates a lower speed"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "یک طرف Auto و طرف دیگر ثابت است",
+    "کابل Handoff کیفیت لازم را ندارد"
+   ],
+   "en": [
+    "One side is auto and the other fixed",
+    "The handoff cable is not good enough"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Throughput روی Handoff پایین است",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: یک طرف Auto و طرف دیگر ثابت است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Throughput on the handoff is low",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Match the abnormal result to the likely causes: One side is auto and the other fixed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "دو طرف را Auto یا صریح یکسان کنید",
+    "کابل Handoff را تعویض و تست کنید"
+   ],
+   "en": [
+    "Use auto on both sides or set both explicitly",
+    "Replace and test the handoff cable"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress» را اجرا و تأیید کنید: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Throughput روی Handoff پایین است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress' and confirm: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Confirm the original symptom is gone: Throughput on the handoff is low",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق Duplex با CPE مخابرات",
+     "en": "Illustrative diagram for Duplex mismatch with the ISP CPE"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "duplex",
+    "CPE",
+    "handoff",
+    "collision"
+   ],
+   "en": [
+    "duplex",
+    "CPE",
+    "handoff",
+    "collision"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-011",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "دریافت نشدن Default Route از BGP",
+   "en": "BGP default route is not received"
+  },
+  "summary": {
+   "fa": "مسیر پیش‌فرض از BGP دریافت نمی‌شود و جدول مسیر 0.0.0.0/0 ندارد.",
+   "en": "The default route is not received over BGP and the table has no 0.0.0.0/0."
+  },
+  "symptoms": {
+   "fa": [
+    "جدول مسیر پیش‌فرض ندارد",
+    "نشست BGP بالاست",
+    "Prefixها دریافت می‌شوند ولی Default نه"
+   ],
+   "en": [
+    "The table has no default route",
+    "The BGP session is up",
+    "Prefixes arrive but not the default"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "ISP Default Route را اعلام نمی‌کند",
+    "Prefix-list ورودی آن را فیلتر می‌کند"
+   ],
+   "en": [
+    "The ISP does not advertise the default",
+    "An inbound prefix list filters it"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: جدول مسیر پیش‌فرض ندارد",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: ISP Default Route را اعلام نمی‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The table has no default route",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The ISP does not advertise the default",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "اعلام Default Route را از ISP تأیید کنید",
+    "Prefix-list ورودی را بازبینی کنید"
+   ],
+   "en": [
+    "Confirm default-route advertisement with the ISP",
+    "Review the inbound prefix list"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: جدول مسیر پیش‌فرض ندارد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: The table has no default route",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با دریافت نشدن Default Route از BGP",
+     "en": "Illustrative diagram for BGP default route is not received"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "BGP default",
+    "0.0.0.0/0",
+    "prefix-list",
+    "ISP"
+   ],
+   "en": [
+    "BGP default",
+    "0.0.0.0/0",
+    "prefix-list",
+    "ISP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-012",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "افت کیفیت VoIP روی WAN",
+   "en": "VoIP / SIP quality degrades over WAN"
+  },
+  "summary": {
+   "fa": "کیفیت VoIP روی WAN افت می‌کند و صدای یک‌طرفه یا قطع تماس رخ می‌دهد.",
+   "en": "VoIP quality degrades over the WAN with one-way audio or dropped calls."
+  },
+  "symptoms": {
+   "fa": [
+    "صدای یک‌طرفه شنیده می‌شود",
+    "تماس‌ها در ساعات شلوغی قطع می‌شوند",
+    "Jitter و Loss در تست بالا است"
+   ],
+   "en": [
+    "Audio is one-way",
+    "Calls drop at busy hours",
+    "Jitter and loss are high in tests"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "QoS برای RTP اعمال نشده است",
+    "NAT یا فایروال SIP را ناقص عبور می‌دهد"
+   ],
+   "en": [
+    "QoS is not applied to RTP",
+    "NAT or the firewall handles SIP incompletely"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: صدای یک‌طرفه شنیده می‌شود",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: QoS برای RTP اعمال نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Audio is one-way",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: QoS is not applied to RTP",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "QoS را برای RTP و SIP فعال کنید",
+    "ALG یا مسیر SIP را با تیم تلفن بررسی کنید"
+   ],
+   "en": [
+    "Enable QoS for RTP and SIP",
+    "Check the SIP ALG or path with the voice team"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -n 20 <host>» را اجرا و تأیید کنید: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: صدای یک‌طرفه شنیده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -n 20 <host>' and confirm: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Confirm the original symptom is gone: Audio is one-way",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با افت کیفیت VoIP روی WAN",
+     "en": "Illustrative diagram for VoIP / SIP quality degrades over WAN"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "VoIP",
+    "SIP",
+    "RTP",
+    "jitter",
+    "QoS"
+   ],
+   "en": [
+    "VoIP",
+    "SIP",
+    "RTP",
+    "jitter",
+    "QoS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-013",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "Throughput پایین TCP",
+   "en": "Low TCP throughput (window scaling)"
+  },
+  "summary": {
+   "fa": "Throughput پایین TCP فقط روی لینک‌های با Latency بالا دیده می‌شود؛ Window Scaling مشکل دارد.",
+   "en": "Low TCP throughput appears only on high-latency links; window scaling is the issue."
+  },
+  "symptoms": {
+   "fa": [
+    "سرعت فقط روی لینک دور پایین است",
+    "LAN سریع و WAN کند است",
+    "Retransmission کم است ولی Throughput پایین"
+   ],
+   "en": [
+    "Speed is low only on long-distance links",
+    "LAN is fast and WAN is slow",
+    "Retransmissions are low but throughput is poor"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Window Scaling یا Buffers کافی نیست",
+    "Middlebox ترافیک را محدود می‌کند"
+   ],
+   "en": [
+    "Window scaling or buffers are insufficient",
+    "A middlebox throttles the flow"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: سرعت فقط روی لینک دور پایین است",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Window Scaling یا Buffers کافی نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Speed is low only on long-distance links",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Match the abnormal result to the likely causes: Window scaling or buffers are insufficient",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "پروفایل TCP و Buffer را روی دو سرور بررسی کنید",
+    "Middlebox و Policing را با ISP بررسی کنید"
+   ],
+   "en": [
+    "Check TCP profiles and buffers on both servers",
+    "Review middleboxes and policing with the ISP"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: سرعت فقط روی لینک دور پایین است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Speed is low only on long-distance links",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Throughput پایین TCP",
+     "en": "Illustrative diagram for Low TCP throughput (window scaling)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "TCP throughput",
+    "window scaling",
+    "BDP",
+    "latency"
+   ],
+   "en": [
+    "TCP throughput",
+    "window scaling",
+    "BDP",
+    "latency"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-014",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کندی DNS فقط روی لینک WAN",
+   "en": "DNS is slow only over the WAN link"
+  },
+  "summary": {
+   "fa": "Resolve نام فقط از شعبه کند است چون DNS از لینک WAN و با Timeout انجام می‌شود.",
+   "en": "Name resolution is slow only at the branch because DNS crosses the WAN and times out."
+  },
+  "symptoms": {
+   "fa": [
+    "در دفتر مرکزی سریع و در شعبه کند است",
+    "کوئری اول Timeout می‌خورد",
+    "IP مستقیم سریع کار می‌کند"
+   ],
+   "en": [
+    "Fast at HQ and slow at the branch",
+    "The first query times out",
+    "Direct IP access is fast"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DNS محلی در شعبه وجود ندارد",
+    "Forwarder به سرور دور با Latency بالا اشاره می‌کند"
+   ],
+   "en": [
+    "No local DNS exists at the branch",
+    "The forwarder points to a distant server"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: در دفتر مرکزی سریع و در شعبه کند است",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DNS محلی در شعبه وجود ندارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Fast at HQ and slow at the branch",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: No local DNS exists at the branch",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "DNS کش محلی یا Conditional Forwarder در شعبه راه‌اندازی کنید",
+    "Forwarder نزدیک‌تر را انتخاب کنید"
+   ],
+   "en": [
+    "Deploy a local DNS cache or conditional forwarder at the branch",
+    "Choose a nearer forwarder"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «nslookup app.corp.local 10.0.0.10» را اجرا و تأیید کنید: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: در دفتر مرکزی سریع و در شعبه کند است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'nslookup app.corp.local 10.0.0.10' and confirm: An authoritative answer with the expected address returns without a timeout.",
+    "Confirm the original symptom is gone: Fast at HQ and slow at the branch",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کندی DNS فقط روی لینک WAN",
+     "en": "Illustrative diagram for DNS is slow only over the WAN link"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DNS latency",
+    "branch",
+    "forwarder",
+    "caching"
+   ],
+   "en": [
+    "DNS latency",
+    "branch",
+    "forwarder",
+    "caching"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WAN-015",
+  "category_id": "WAN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "خطای ماژول SFP فیبر",
+   "en": "Fiber SFP module reports errors"
+  },
+  "summary": {
+   "fa": "ماژول SFP خطای نوری یا توان خارج از محدوده گزارش می‌کند و اینترفیس نوسان دارد.",
+   "en": "The SFP module reports optical errors or out-of-range power and the interface flaps."
+  },
+  "symptoms": {
+   "fa": [
+    "اینترفیس با آلارم نوری Reset می‌شود",
+    "توان Rx یا Tx خارج از محدوده است",
+    "خطا فقط روی یک ماژول دیده می‌شود"
+   ],
+   "en": [
+    "The interface resets with optical alarms",
+    "Rx or Tx power is out of range",
+    "Errors appear on one module only"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "ماژول SFP ناسازگار یا معیوب است",
+    "کانکتور نوری آلوده یا فیبر خمیده است"
+   ],
+   "en": [
+    "The SFP is incompatible or faulty",
+    "The optical connector is dirty or the fibre is bent"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "اطلاعات قرارداد و شماره خط ISP",
+    "دسترسی به رابط مدیریت CPE"
+   ],
+   "en": [
+    "ISP contract details and circuit ID",
+    "Access to the CPE management interface"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اینترفیس با آلارم نوری Reset می‌شود",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: ماژول SFP ناسازگار یا معیوب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The interface resets with optical alarms",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Match the abnormal result to the likely causes: The SFP is incompatible or faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "ماژول را با مدل سازگار تعویض کنید",
+    "کانکتور و فیبر را تمیز و بازبینی کنید"
+   ],
+   "en": [
+    "Replace the module with a compatible model",
+    "Clean and inspect the connector and fibre"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress» را اجرا و تأیید کنید: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اینترفیس با آلارم نوری Reset می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress' and confirm: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Confirm the original symptom is gone: The interface resets with optical alarms",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پیکربندی WAN یا MTU تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed WAN or MTU configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر MTU را با تست DF تأیید کنید",
+    "قبل از تغییر، شواهد Loss و Latency را ثبت کنید"
+   ],
+   "en": [
+    "Verify MTU changes with a DF-bit test",
+    "Record loss and latency evidence before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر شواهد به خط ISP اشاره دارد، تیکت با لاگ و تست‌ها برای ISP ثبت کنید.",
+   "en": "If the evidence points to the ISP circuit, open a ticket with logs and tests."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خطای ماژول SFP فیبر",
+     "en": "Illustrative diagram for Fiber SFP module reports errors"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - TCP/IP performance",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/tcpip-performance"
+   },
+   {
+    "title": "RFC 9293 - TCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "SFP",
+    "optical power",
+    "Rx Tx",
+    "fibre"
+   ],
+   "en": [
+    "SFP",
+    "optical power",
+    "Rx Tx",
+    "fibre"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

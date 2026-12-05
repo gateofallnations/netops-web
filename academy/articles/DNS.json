@@ -1,0 +1,3536 @@
+[
+ {
+  "id": "DNS-001",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "خطای NXDOMAIN در resolve نام",
+   "en": "Name resolution returns NXDOMAIN"
+  },
+  "summary": {
+   "fa": "برای یک نام معتبر پاسخ NXDOMAIN برمی‌گردد؛ رکورد در زون وجود ندارد یا زون اشتباه پاسخ می‌دهد.",
+   "en": "A valid name returns NXDOMAIN because the record is missing or the wrong zone answers."
+  },
+  "symptoms": {
+   "fa": [
+    "nslookup برای نام معتبر NXDOMAIN می‌دهد",
+    "نام کوتاه کار می‌کند ولی FQDN نه",
+    "فقط نام‌های یک دامنه مشکل دارند"
+   ],
+   "en": [
+    "nslookup returns NXDOMAIN for a valid name",
+    "The short name works but the FQDN does not",
+    "Only names in one domain fail"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "رکورد A/CNAME در زون ثبت نشده است",
+    "کلاینت به زون یا دامنه اشتباه می‌پرسد"
+   ],
+   "en": [
+    "The A/CNAME record is missing from the zone",
+    "The client queries the wrong zone or domain"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: nslookup برای نام معتبر NXDOMAIN می‌دهد",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: ipconfig /displaydns — نتیجه مورد انتظار: رکورد مورد نظر با Record Name و TTL باقی‌مانده دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: رکورد A/CNAME در زون ثبت نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: nslookup returns NXDOMAIN for a valid name",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: ipconfig /displaydns — expected result: The record appears with Record Name and remaining TTL.",
+    "Match the abnormal result to the likely causes: The A/CNAME record is missing from the zone",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_displaydns",
+    "shell": "cmd",
+    "syntax": "ipconfig /displaydns",
+    "purpose": {
+     "fa": "نمایش رکوردهای کش‌شده و TTL باقی‌مانده.",
+     "en": "Shows cached records and remaining TTL."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "رکورد مورد نظر با Record Name و TTL باقی‌مانده دیده می‌شود.",
+     "en": "The record appears with Record Name and remaining TTL."
+    },
+    "error": {
+     "fa": "اگر رکورد قدیمی با TTL بالا کش شده باشد، مهاجرت DNS انجام نشده است.",
+     "en": "A stale record with a high TTL means the DNS migration is incomplete."
+    },
+    "next": {
+     "fa": "کش را پاک کنید و مقدار TTL رکورد را در زون کاهش دهید.",
+     "en": "Flush the cache and lower the record TTL in the zone."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns",
+     "cache"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "رکورد را در زون صحیح ایجاد یا اصلاح کنید",
+    "Suffix جستجو را برای نام کوتاه بررسی کنید"
+   ],
+   "en": [
+    "Create or fix the record in the correct zone",
+    "Check the search suffix for the short name"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «nslookup app.corp.local 10.0.0.10» را اجرا و تأیید کنید: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: nslookup برای نام معتبر NXDOMAIN می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'nslookup app.corp.local 10.0.0.10' and confirm: An authoritative answer with the expected address returns without a timeout.",
+    "Confirm the original symptom is gone: nslookup returns NXDOMAIN for a valid name",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/dns-resolution.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خطای NXDOMAIN در resolve نام",
+     "en": "Illustrative diagram for Name resolution returns NXDOMAIN"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "NXDOMAIN",
+    "missing record",
+    "zone",
+    "FQDN"
+   ],
+   "en": [
+    "NXDOMAIN",
+    "missing record",
+    "zone",
+    "FQDN"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-002",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "دسترس‌ناپذیری DNS Server",
+   "en": "DNS server is unreachable"
+  },
+  "summary": {
+   "fa": "کوئری DNS روی UDP/TCP 53 Timeout می‌شود و سرور در دسترس نیست.",
+   "en": "DNS queries time out on UDP/TCP 53 and the server is unreachable."
+  },
+  "symptoms": {
+   "fa": [
+    "همه کوئری‌ها Timeout می‌شوند",
+    "nslookup پیام server can't find یا timeout می‌دهد",
+    "پینگ به سرور DNS هم ناموفق است"
+   ],
+   "en": [
+    "Every query times out",
+    "nslookup reports cannot find or a timeout",
+    "Pinging the DNS server also fails"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرور DNS خاموش یا سرویس آن متوقف است",
+    "UDP/53 در مسیر بسته است"
+   ],
+   "en": [
+    "The DNS server is down or its service is stopped",
+    "UDP/53 is blocked on the path"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: همه کوئری‌ها Timeout می‌شوند",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — نتیجه مورد انتظار: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرور DNS خاموش یا سرویس آن متوقف است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Every query times out",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — expected result: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Match the abnormal result to the likely causes: The DNS server is down or its service is stopped",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dnsclient",
+    "shell": "powershell",
+    "syntax": "Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses",
+    "purpose": {
+     "fa": "نمایش سرورهای DNS هر اینترفیس به‌صورت جدول.",
+     "en": "Shows DNS servers per interface as a table."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+     "en": "ServerAddresses lists the internal DNS first, then the secondary."
+    },
+    "error": {
+     "fa": "اگر سرور عمومی (8.8.8.8) اول باشد، نام‌های داخلی resolve نمی‌شوند.",
+     "en": "A public server (8.8.8.8) listed first breaks internal name resolution."
+    },
+    "next": {
+     "fa": "ترتیب را اصلاح کنید؛ DNS عمومی نباید روی کلاینت دامنه تنظیم شود.",
+     "en": "Fix the order; public DNS should not be set on domain clients."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "دسترس‌پذیری سرور و سرویس DNS را تأیید کنید",
+    "UDP/53 و TCP/53 را در مسیر باز کنید"
+   ],
+   "en": [
+    "Confirm server reachability and the DNS service",
+    "Allow UDP/53 and TCP/53 on the path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: همه کوئری‌ها Timeout می‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Every query times out",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با دسترس‌ناپذیری DNS Server",
+     "en": "Illustrative diagram for DNS server is unreachable"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DNS timeout",
+    "port 53",
+    "unreachable",
+    "SERVFAIL"
+   ],
+   "en": [
+    "DNS timeout",
+    "port 53",
+    "unreachable",
+    "SERVFAIL"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-003",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "استفاده کلاینت از DNS اشتباه",
+   "en": "Client uses the wrong DNS servers"
+  },
+  "summary": {
+   "fa": "کلاینت از DNS عمومی استفاده می‌کند و نام‌های داخلی را resolve نمی‌کند.",
+   "en": "The client uses public DNS and cannot resolve internal names."
+  },
+  "symptoms": {
+   "fa": [
+    "نام‌های اینترنتی کار می‌کنند ولی داخلی نه",
+    "آدرس 8.8.8.8 در تنظیمات کلاینت دیده می‌شود",
+    "nslookup با سرور داخلی پاسخ می‌دهد"
+   ],
+   "en": [
+    "Internet names work but internal names do not",
+    "8.8.8.8 appears in the client settings",
+    "nslookup against the internal server answers"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DNS کلاینت دستی روی سرور عمومی تنظیم شده است",
+    "Option 006 در DHCP اشتباه است"
+   ],
+   "en": [
+    "Client DNS is manually set to a public server",
+    "DHCP option 006 is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: نام‌های اینترنتی کار می‌کنند ولی داخلی نه",
+    "اجرا کنید: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — نتیجه مورد انتظار: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "اجرا کنید: netsh interface ip show dnsservers — نتیجه مورد انتظار: Statically Configured یا DHCP Configured با آدرس‌های مورد انتظار دیده می‌شود.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DNS کلاینت دستی روی سرور عمومی تنظیم شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Internet names work but internal names do not",
+    "Run: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — expected result: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Run: netsh interface ip show dnsservers — expected result: Statically Configured or DHCP Configured appears with the expected addresses.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Match the abnormal result to the likely causes: Client DNS is manually set to a public server",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-dnsclient",
+    "shell": "powershell",
+    "syntax": "Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses",
+    "purpose": {
+     "fa": "نمایش سرورهای DNS هر اینترفیس به‌صورت جدول.",
+     "en": "Shows DNS servers per interface as a table."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+     "en": "ServerAddresses lists the internal DNS first, then the secondary."
+    },
+    "error": {
+     "fa": "اگر سرور عمومی (8.8.8.8) اول باشد، نام‌های داخلی resolve نمی‌شوند.",
+     "en": "A public server (8.8.8.8) listed first breaks internal name resolution."
+    },
+    "next": {
+     "fa": "ترتیب را اصلاح کنید؛ DNS عمومی نباید روی کلاینت دامنه تنظیم شود.",
+     "en": "Fix the order; public DNS should not be set on domain clients."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_dns_show",
+    "shell": "cmd",
+    "syntax": "netsh interface ip show dnsservers",
+    "purpose": {
+     "fa": "نمایش DNS سرورهای پیکربندی‌شده هر اینترفیس.",
+     "en": "Shows the configured DNS servers per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Statically Configured یا DHCP Configured با آدرس‌های مورد انتظار دیده می‌شود.",
+     "en": "Statically Configured or DHCP Configured appears with the expected addresses."
+    },
+    "error": {
+     "fa": "آدرس اشتباه یا خالی یعنی کلاینت به DNS داخلی وصل نیست.",
+     "en": "A wrong or empty address means the client is not using internal DNS."
+    },
+    "next": {
+     "fa": "اگر DHCP است، Option 006 سرور DHCP را بررسی کنید.",
+     "en": "If DHCP is used, check DHCP option 006."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "ncpa.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "DNS کلاینت را به سرور داخلی برگردانید",
+    "Option 006 را در Scope اصلاح کنید"
+   ],
+   "en": [
+    "Point the client back to internal DNS",
+    "Correct option 006 in the scope"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses» را اجرا و تأیید کنید: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: نام‌های اینترنتی کار می‌کنند ولی داخلی نه",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses' and confirm: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Confirm the original symptom is gone: Internet names work but internal names do not",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/dns-resolution.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با استفاده کلاینت از DNS اشتباه",
+     "en": "Illustrative diagram for Client uses the wrong DNS servers"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "public DNS",
+    "internal name",
+    "option 006",
+    "split DNS"
+   ],
+   "en": [
+    "public DNS",
+    "internal name",
+    "option 006",
+    "split DNS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-004",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "اشتباه بودن DNS Suffix Search List",
+   "en": "DNS suffix search list is wrong"
+  },
+  "summary": {
+   "fa": "لیست Suffix جستجو ناقص است و نام‌های کوتاه resolve نمی‌شوند.",
+   "en": "The suffix search list is incomplete and short names do not resolve."
+  },
+  "symptoms": {
+   "fa": [
+    "نام کوتاه شکست می‌خورد ولی FQDN کار می‌کند",
+    "فقط نام‌های یک دامنه دوم مشکل دارند",
+    "nslookup با پسوند کامل پاسخ می‌دهد"
+   ],
+   "en": [
+    "The short name fails but the FQDN works",
+    "Only names in a second domain fail",
+    "nslookup with the full suffix answers"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Suffix دامنه در DHCP یا GPO تنظیم نشده است",
+    "Primary DNS Suffix اشتباه است"
+   ],
+   "en": [
+    "The domain suffix is missing from DHCP or GPO",
+    "The primary DNS suffix is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: نام کوتاه شکست می‌خورد ولی FQDN کار می‌کند",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Suffix دامنه در DHCP یا GPO تنظیم نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The short name fails but the FQDN works",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Match the abnormal result to the likely causes: The domain suffix is missing from DHCP or GPO",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Suffix جستجو را در DHCP یا GPO اضافه کنید",
+    "Primary DNS Suffix را با دامنه هم‌راستا کنید"
+   ],
+   "en": [
+    "Add the search suffix in DHCP or GPO",
+    "Align the primary DNS suffix with the domain"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /all» را اجرا و تأیید کنید: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: نام کوتاه شکست می‌خورد ولی FQDN کار می‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /all' and confirm: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Confirm the original symptom is gone: The short name fails but the FQDN works",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اشتباه بودن DNS Suffix Search List",
+     "en": "Illustrative diagram for DNS suffix search list is wrong"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DNS suffix",
+    "short name",
+    "search list",
+    "FQDN"
+   ],
+   "en": [
+    "DNS suffix",
+    "short name",
+    "search list",
+    "FQDN"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-005",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "رکوردهای قدیمی DNS و Scavenging",
+   "en": "Stale DNS records and scavenging"
+  },
+  "summary": {
+   "fa": "رکوردهای قدیمی در زون مانده‌اند و نام‌ها به آدرس دستگاه‌های حذف‌شده اشاره می‌کنند.",
+   "en": "Stale records remain in the zone and names point to decommissioned addresses."
+  },
+  "symptoms": {
+   "fa": [
+    "نام به آدرس دستگاه حذف‌شده resolve می‌شود",
+    "رکوردهای تکراری با تاریخ قدیمی دیده می‌شوند",
+    "Scavenging در زون فعال نیست"
+   ],
+   "en": [
+    "The name resolves to a removed device",
+    "Old duplicate records are visible",
+    "Scavenging is disabled on the zone"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Scavenging و Aging تنظیم نشده است",
+    "رکوردها به‌صورت دستی پاک نشده‌اند"
+   ],
+   "en": [
+    "Scavenging and aging are not configured",
+    "Records were never cleaned manually"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: نام به آدرس دستگاه حذف‌شده resolve می‌شود",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: ipconfig /flushdns — نتیجه مورد انتظار: پیام Successfully flushed the DNS Resolver Cache نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Scavenging و Aging تنظیم نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The name resolves to a removed device",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: ipconfig /flushdns — expected result: The 'Successfully flushed the DNS Resolver Cache' message appears.",
+    "Match the abnormal result to the likely causes: Scavenging and aging are not configured",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_flushdns",
+    "shell": "cmd",
+    "syntax": "ipconfig /flushdns",
+    "purpose": {
+     "fa": "پاک کردن کش Resolver ویندوز برای حذف رکورد قدیمی.",
+     "en": "Clears the Windows resolver cache to drop stale records."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "client",
+    "expected": {
+     "fa": "پیام Successfully flushed the DNS Resolver Cache نمایش داده می‌شود.",
+     "en": "The 'Successfully flushed the DNS Resolver Cache' message appears."
+    },
+    "error": {
+     "fa": "اگر خطا دهد سرویس DNS Client متوقف است.",
+     "en": "An error means the DNS Client service is stopped."
+    },
+    "next": {
+     "fa": "سپس دوباره نام را resolve کنید و TTL را بررسی کنید.",
+     "en": "Resolve the name again and check the TTL."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns",
+     "cache"
+    ],
+    "read_only": false
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Aging و Scavenging را روی زون فعال کنید",
+    "رکوردهای قدیمی را پاک و کش را Flush کنید"
+   ],
+   "en": [
+    "Enable aging and scavenging on the zone",
+    "Remove stale records and flush the cache"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly» را اجرا و تأیید کنید: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: نام به آدرس دستگاه حذف‌شده resolve می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly' and confirm: Name, Type, TTL and IPAddress are clearly shown.",
+    "Confirm the original symptom is gone: The name resolves to a removed device",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/dns-resolution.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با رکوردهای قدیمی DNS و Scavenging",
+     "en": "Illustrative diagram for Stale DNS records and scavenging"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "stale record",
+    "scavenging",
+    "aging",
+    "TTL"
+   ],
+   "en": [
+    "stale record",
+    "scavenging",
+    "aging",
+    "TTL"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-006",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خرابی Forwarder روی DNS Server",
+   "en": "Forwarder failure on the DNS server"
+  },
+  "summary": {
+   "fa": "نام‌های داخلی resolve می‌شوند ولی نام‌های اینترنتی شکست می‌خورند چون Forwarder کار نمی‌کند.",
+   "en": "Internal names resolve but internet names fail because the forwarder is broken."
+  },
+  "symptoms": {
+   "fa": [
+    "نام‌های داخلی سالم و خارجی خراب‌اند",
+    "سرور DNS خطای upstream یا timeout می‌دهد",
+    "nslookup با سرور داخلی برای نام خارجی شکست می‌خورد"
+   ],
+   "en": [
+    "Internal names work and external names fail",
+    "The DNS server logs an upstream error or timeout",
+    "nslookup via the internal server fails for external names"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Forwarder به آدرس نامعتبر اشاره می‌کند",
+    "فایروال خروجی UDP/53 را بسته است"
+   ],
+   "en": [
+    "The forwarder points to an invalid address",
+    "The firewall blocks outbound UDP/53"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: نام‌های داخلی سالم و خارجی خراب‌اند",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Forwarder به آدرس نامعتبر اشاره می‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Internal names work and external names fail",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The forwarder points to an invalid address",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Forwarderها را اصلاح و تست کنید",
+    "خروجی UDP/53 و TCP/53 سرور DNS را باز کنید"
+   ],
+   "en": [
+    "Fix and test the forwarders",
+    "Allow outbound UDP/53 and TCP/53 for the DNS server"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «nslookup app.corp.local 10.0.0.10» را اجرا و تأیید کنید: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: نام‌های داخلی سالم و خارجی خراب‌اند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'nslookup app.corp.local 10.0.0.10' and confirm: An authoritative answer with the expected address returns without a timeout.",
+    "Confirm the original symptom is gone: Internal names work and external names fail",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خرابی Forwarder روی DNS Server",
+     "en": "Illustrative diagram for Forwarder failure on the DNS server"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "forwarder",
+    "external resolution",
+    "upstream DNS",
+    "recursion"
+   ],
+   "en": [
+    "forwarder",
+    "external resolution",
+    "upstream DNS",
+    "recursion"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-007",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "پیکربندی اشتباه Conditional Forwarder",
+   "en": "Conditional forwarder misconfiguration"
+  },
+  "summary": {
+   "fa": "Conditional Forwarder برای دامنه شریک تنظیم نشده و نام‌های آن دامنه resolve نمی‌شوند.",
+   "en": "A conditional forwarder is missing for a partner domain, so its names do not resolve."
+  },
+  "symptoms": {
+   "fa": [
+    "فقط نام‌های دامنه شریک شکست می‌خورند",
+    "دامنه اصلی و اینترنت سالم است",
+    "کوئری به سرور دامنه شریک نمی‌رسد"
+   ],
+   "en": [
+    "Only partner-domain names fail",
+    "The primary domain and internet work",
+    "Queries never reach the partner DNS server"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Conditional Forwarder ثبت نشده است",
+    "IP سرور مقصد تغییر کرده است"
+   ],
+   "en": [
+    "The conditional forwarder is not configured",
+    "The target server IP changed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: فقط نام‌های دامنه شریک شکست می‌خورند",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — نتیجه مورد انتظار: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Conditional Forwarder ثبت نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Only partner-domain names fail",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — expected result: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Match the abnormal result to the likely causes: The conditional forwarder is not configured",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dnsclient",
+    "shell": "powershell",
+    "syntax": "Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses",
+    "purpose": {
+     "fa": "نمایش سرورهای DNS هر اینترفیس به‌صورت جدول.",
+     "en": "Shows DNS servers per interface as a table."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+     "en": "ServerAddresses lists the internal DNS first, then the secondary."
+    },
+    "error": {
+     "fa": "اگر سرور عمومی (8.8.8.8) اول باشد، نام‌های داخلی resolve نمی‌شوند.",
+     "en": "A public server (8.8.8.8) listed first breaks internal name resolution."
+    },
+    "next": {
+     "fa": "ترتیب را اصلاح کنید؛ DNS عمومی نباید روی کلاینت دامنه تنظیم شود.",
+     "en": "Fix the order; public DNS should not be set on domain clients."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Conditional Forwarder را برای دامنه شریک بسازید",
+    "آدرس سرور مقصد را با تیم شبکه تأیید کنید"
+   ],
+   "en": [
+    "Create the conditional forwarder for the partner domain",
+    "Confirm the target server address with the network team"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly» را اجرا و تأیید کنید: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: فقط نام‌های دامنه شریک شکست می‌خورند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly' and confirm: Name, Type, TTL and IPAddress are clearly shown.",
+    "Confirm the original symptom is gone: Only partner-domain names fail",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/dns-resolution.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پیکربندی اشتباه Conditional Forwarder",
+     "en": "Illustrative diagram for Conditional forwarder misconfiguration"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "conditional forwarder",
+    "partner domain",
+    "trust",
+    "DNS"
+   ],
+   "en": [
+    "conditional forwarder",
+    "partner domain",
+    "trust",
+    "DNS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-008",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "خرابی Replication زون DNS",
+   "en": "DNS zone replication failure"
+  },
+  "summary": {
+   "fa": "Replication زون DNS شکست می‌خورد و رکوردها روی یک DC دیده می‌شوند ولی روی دیگری نه.",
+   "en": "DNS zone replication fails: records exist on one DC but not on another."
+  },
+  "symptoms": {
+   "fa": [
+    "رکوردها بین DCها یکسان نیستند",
+    "repladmin خطای زون DNS نشان می‌دهد",
+    "کلاینت بسته به DC پاسخ متفاوت می‌گیرد"
+   ],
+   "en": [
+    "Records differ between DCs",
+    "repadmin reports a DNS zone error",
+    "Clients get different answers depending on the DC"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Replication دامنه یا Application Partition شکست خورده است",
+    "DC در حالت انتخاب نشده یا خاموش است"
+   ],
+   "en": [
+    "Domain or application partition replication failed",
+    "A DC is unselected or offline"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: رکوردها بین DCها یکسان نیستند",
+    "اجرا کنید: repadmin /replsummary — نتیجه مورد انتظار: همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+    "اجرا کنید: dcdiag /test:dns /v — نتیجه مورد انتظار: همه تست‌ها PASS و رکوردهای SRV کامل است.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Replication دامنه یا Application Partition شکست خورده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Records differ between DCs",
+    "Run: repadmin /replsummary — expected result: All DCs show a small largest delta and zero failures.",
+    "Run: dcdiag /test:dns /v — expected result: All tests PASS and the SRV records are complete.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Match the abnormal result to the likely causes: Domain or application partition replication failed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.repadmin",
+    "shell": "cmd",
+    "syntax": "repadmin /replsummary",
+    "purpose": {
+     "fa": "خلاصه وضعیت Replication بین Domain Controllerها.",
+     "en": "Summarises replication health between domain controllers."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+     "en": "All DCs show a small largest delta and zero failures."
+    },
+    "error": {
+     "fa": "خطای 8524 یا RPC error یعنی شبکه، DNS یا زمان بین DCها مشکل دارد.",
+     "en": "Error 8524 or RPC errors point to network, DNS or time between DCs."
+    },
+    "next": {
+     "fa": "برای جزئیات از repadmin /showrepl استفاده کنید.",
+     "en": "Use repadmin /showrepl for detail."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "ad",
+     "replication"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.dcdiag",
+    "shell": "cmd",
+    "syntax": "dcdiag /test:dns /v",
+    "purpose": {
+     "fa": "اجرای تست‌های تشخیصی DNS روی Domain Controller.",
+     "en": "Runs DNS diagnostic tests on a domain controller."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "همه تست‌ها PASS و رکوردهای SRV کامل است.",
+     "en": "All tests PASS and the SRV records are complete."
+    },
+    "error": {
+     "fa": "FAIL در RegisterInDNS یا Missing SRV یعنی رکوردهای دامنه ناقص‌اند.",
+     "en": "FAIL in RegisterInDNS or missing SRV records means incomplete domain records."
+    },
+    "next": {
+     "fa": "سرویس Netlogon و زون _msdcs را بررسی کنید.",
+     "en": "Check the Netlogon service and the _msdcs zone."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "ad",
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Replication بین DCها را با repadmin اصلاح کنید",
+    "Application Partition زون را بررسی و بازسازی کنید"
+   ],
+   "en": [
+    "Repair replication between DCs with repadmin",
+    "Check and rebuild the zone application partition"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «repadmin /replsummary» را اجرا و تأیید کنید: همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: رکوردها بین DCها یکسان نیستند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'repadmin /replsummary' and confirm: All DCs show a small largest delta and zero failures.",
+    "Confirm the original symptom is gone: Records differ between DCs",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خرابی Replication زون DNS",
+     "en": "Illustrative diagram for DNS zone replication failure"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "zone replication",
+    "application partition",
+    "AD-integrated",
+    "DC"
+   ],
+   "en": [
+    "zone replication",
+    "application partition",
+    "AD-integrated",
+    "DC"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-009",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "رد شدن Dynamic Update امن",
+   "en": "Secure dynamic update is rejected"
+  },
+  "summary": {
+   "fa": "کلاینت نمی‌تواند رکورد خود را با Dynamic Update امن ثبت کند و رکورد A ایجاد نمی‌شود.",
+   "en": "The client cannot register its record with secure dynamic update and no A record is created."
+  },
+  "symptoms": {
+   "fa": [
+    "رکورد A کلاینت در زون نیست",
+    "رویداد 5774 یا 5775 در لاگ ثبت می‌شود",
+    "ثبت دستی رکورد کار می‌کند"
+   ],
+   "en": [
+    "The client A record is missing from the zone",
+    "Event 5774 or 5775 is logged",
+    "Manual record creation works"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "مجوز Secure Only برای کلاینت وجود ندارد",
+    "کلاینت به DNS اشتباه اشاره می‌کند"
+   ],
+   "en": [
+    "The client lacks permission for secure-only updates",
+    "The client points to the wrong DNS server"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: رکورد A کلاینت در زون نیست",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — نتیجه مورد انتظار: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: مجوز Secure Only برای کلاینت وجود ندارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The client A record is missing from the zone",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — expected result: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Match the abnormal result to the likely causes: The client lacks permission for secure-only updates",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dnsclient",
+    "shell": "powershell",
+    "syntax": "Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses",
+    "purpose": {
+     "fa": "نمایش سرورهای DNS هر اینترفیس به‌صورت جدول.",
+     "en": "Shows DNS servers per interface as a table."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+     "en": "ServerAddresses lists the internal DNS first, then the secondary."
+    },
+    "error": {
+     "fa": "اگر سرور عمومی (8.8.8.8) اول باشد، نام‌های داخلی resolve نمی‌شوند.",
+     "en": "A public server (8.8.8.8) listed first breaks internal name resolution."
+    },
+    "next": {
+     "fa": "ترتیب را اصلاح کنید؛ DNS عمومی نباید روی کلاینت دامنه تنظیم شود.",
+     "en": "Fix the order; public DNS should not be set on domain clients."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "مجوز ثبت رکورد را به کلاینت یا گروه آن بدهید",
+    "DNS کلاینت را با سرور معتبر هم‌راستا کنید"
+   ],
+   "en": [
+    "Grant record registration permission to the client or its group",
+    "Point the client to the authoritative server"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /all» را اجرا و تأیید کنید: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: رکورد A کلاینت در زون نیست",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /all' and confirm: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Confirm the original symptom is gone: The client A record is missing from the zone",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/dns-resolution.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با رد شدن Dynamic Update امن",
+     "en": "Illustrative diagram for Secure dynamic update is rejected"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "dynamic update",
+    "secure only",
+    "5774",
+    "A record"
+   ],
+   "en": [
+    "dynamic update",
+    "secure only",
+    "5774",
+    "A record"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-010",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "رکورد تکراری A و PTR",
+   "en": "Duplicate A and PTR records"
+  },
+  "summary": {
+   "fa": "رکورد A و PTR تکراری باعث Round-Robin به آدرس مرده می‌شود.",
+   "en": "Duplicate A and PTR records cause round-robin to a dead address."
+  },
+  "symptoms": {
+   "fa": [
+    "هر بار آدرس متفاوتی resolve می‌شود",
+    "بعضی اتصال‌ها به سرویس شکست می‌خورند",
+    "دو رکورد A با آدرس‌های متفاوت وجود دارد"
+   ],
+   "en": [
+    "A different address resolves each time",
+    "Some connections to the service fail",
+    "Two A records with different addresses exist"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "ثبت خودکار رکورد قدیمی را پاک نکرده است",
+    "PTR اشتباه به نام دیگری اشاره می‌کند"
+   ],
+   "en": [
+    "Automatic registration left the old record",
+    "The PTR points to a different name"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هر بار آدرس متفاوتی resolve می‌شود",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: ipconfig /flushdns — نتیجه مورد انتظار: پیام Successfully flushed the DNS Resolver Cache نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: ثبت خودکار رکورد قدیمی را پاک نکرده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: A different address resolves each time",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: ipconfig /flushdns — expected result: The 'Successfully flushed the DNS Resolver Cache' message appears.",
+    "Match the abnormal result to the likely causes: Automatic registration left the old record",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_flushdns",
+    "shell": "cmd",
+    "syntax": "ipconfig /flushdns",
+    "purpose": {
+     "fa": "پاک کردن کش Resolver ویندوز برای حذف رکورد قدیمی.",
+     "en": "Clears the Windows resolver cache to drop stale records."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "client",
+    "expected": {
+     "fa": "پیام Successfully flushed the DNS Resolver Cache نمایش داده می‌شود.",
+     "en": "The 'Successfully flushed the DNS Resolver Cache' message appears."
+    },
+    "error": {
+     "fa": "اگر خطا دهد سرویس DNS Client متوقف است.",
+     "en": "An error means the DNS Client service is stopped."
+    },
+    "next": {
+     "fa": "سپس دوباره نام را resolve کنید و TTL را بررسی کنید.",
+     "en": "Resolve the name again and check the TTL."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns",
+     "cache"
+    ],
+    "read_only": false
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "رکورد A و PTR تکراری را حذف کنید",
+    "Scavenging را برای جلوگیری از تکرار فعال کنید"
+   ],
+   "en": [
+    "Remove the duplicate A and PTR records",
+    "Enable scavenging to prevent recurrence"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly» را اجرا و تأیید کنید: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هر بار آدرس متفاوتی resolve می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly' and confirm: Name, Type, TTL and IPAddress are clearly shown.",
+    "Confirm the original symptom is gone: A different address resolves each time",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با رکورد تکراری A و PTR",
+     "en": "Illustrative diagram for Duplicate A and PTR records"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "duplicate A record",
+    "PTR",
+    "round robin",
+    "stale DNS"
+   ],
+   "en": [
+    "duplicate A record",
+    "PTR",
+    "round robin",
+    "stale DNS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-011",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "هک شدن DNS یا مسمومیت کش",
+   "en": "DNS hijacking or cache poisoning"
+  },
+  "summary": {
+   "fa": "پاسخ‌های DNS برای سایت‌های شناخته‌شده به آدرس غیرمنتظره اشاره می‌کنند؛ نشانه مسمومیت کش یا هک DNS.",
+   "en": "DNS answers for well-known sites point to unexpected addresses, indicating cache poisoning or DNS hijacking."
+  },
+  "symptoms": {
+   "fa": [
+    "سایت معروف به آدرس ناشناس resolve می‌شود",
+    "گواهی TLS برای دامنه معتبر نیست",
+    "همه کلاینت‌ها پاسخ یکسان غلط می‌گیرند"
+   ],
+   "en": [
+    "A well-known site resolves to an unknown address",
+    "The TLS certificate is invalid for the domain",
+    "All clients get the same wrong answer"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کش DNS مسموم شده است",
+    "تنظیمات DNS روتر یا کلاینت تغییر کرده است"
+   ],
+   "en": [
+    "The DNS cache was poisoned",
+    "Router or client DNS settings were changed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: سایت معروف به آدرس ناشناس resolve می‌شود",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: ipconfig /displaydns — نتیجه مورد انتظار: رکورد مورد نظر با Record Name و TTL باقی‌مانده دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کش DNS مسموم شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: A well-known site resolves to an unknown address",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: ipconfig /displaydns — expected result: The record appears with Record Name and remaining TTL.",
+    "Match the abnormal result to the likely causes: The DNS cache was poisoned",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_displaydns",
+    "shell": "cmd",
+    "syntax": "ipconfig /displaydns",
+    "purpose": {
+     "fa": "نمایش رکوردهای کش‌شده و TTL باقی‌مانده.",
+     "en": "Shows cached records and remaining TTL."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "رکورد مورد نظر با Record Name و TTL باقی‌مانده دیده می‌شود.",
+     "en": "The record appears with Record Name and remaining TTL."
+    },
+    "error": {
+     "fa": "اگر رکورد قدیمی با TTL بالا کش شده باشد، مهاجرت DNS انجام نشده است.",
+     "en": "A stale record with a high TTL means the DNS migration is incomplete."
+    },
+    "next": {
+     "fa": "کش را پاک کنید و مقدار TTL رکورد را در زون کاهش دهید.",
+     "en": "Flush the cache and lower the record TTL in the zone."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns",
+     "cache"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کش DNS سرور و کلاینت را پاک کنید",
+    "تنظیمات DNS و Forwarder را بازبینی و رمزهای مدیریتی را تغییر دهید"
+   ],
+   "en": [
+    "Flush the DNS cache on server and client",
+    "Review DNS and forwarder settings and rotate admin credentials"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «nslookup app.corp.local 10.0.0.10» را اجرا و تأیید کنید: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: سایت معروف به آدرس ناشناس resolve می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'nslookup app.corp.local 10.0.0.10' and confirm: An authoritative answer with the expected address returns without a timeout.",
+    "Confirm the original symptom is gone: A well-known site resolves to an unknown address",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/dns-resolution.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با هک شدن DNS یا مسمومیت کش",
+     "en": "Illustrative diagram for DNS hijacking or cache poisoning"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DNS hijack",
+    "cache poisoning",
+    "spoofing",
+    "TLS error"
+   ],
+   "en": [
+    "DNS hijack",
+    "cache poisoning",
+    "spoofing",
+    "TLS error"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-012",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "خطای اعتبارسنجی DNSSEC",
+   "en": "DNSSEC validation failure"
+  },
+  "summary": {
+   "fa": "اعتبارسنجی DNSSEC شکست می‌خورد و زون‌های امضاشده SERVFAIL برمی‌گردانند.",
+   "en": "DNSSEC validation fails and signed zones return SERVFAIL."
+  },
+  "symptoms": {
+   "fa": [
+    "زون امضاشده SERVFAIL می‌دهد",
+    "زون امضانشده سالم است",
+    "رویداد validation failure در لاگ DNS ثبت می‌شود"
+   ],
+   "en": [
+    "The signed zone returns SERVFAIL",
+    "Unsigned zones work",
+    "A validation failure event is logged"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کلید یا امضای زون منقضی شده است",
+    "Trust Anchor روی Resolver به‌روز نیست"
+   ],
+   "en": [
+    "The zone key or signature expired",
+    "The resolver trust anchor is out of date"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: زون امضاشده SERVFAIL می‌دهد",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کلید یا امضای زون منقضی شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The signed zone returns SERVFAIL",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The zone key or signature expired",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "امضا و کلید زون را تازه کنید",
+    "Trust Anchor را روی Resolver به‌روز کنید"
+   ],
+   "en": [
+    "Refresh the zone signatures and keys",
+    "Update the trust anchor on the resolver"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly» را اجرا و تأیید کنید: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: زون امضاشده SERVFAIL می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly' and confirm: Name, Type, TTL and IPAddress are clearly shown.",
+    "Confirm the original symptom is gone: The signed zone returns SERVFAIL",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خطای اعتبارسنجی DNSSEC",
+     "en": "Illustrative diagram for DNSSEC validation failure"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DNSSEC",
+    "SERVFAIL",
+    "validation",
+    "trust anchor"
+   ],
+   "en": [
+    "DNSSEC",
+    "SERVFAIL",
+    "validation",
+    "trust anchor"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-013",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "DNS دوگانه داخلی و خارجی",
+   "en": "Split-brain DNS for internal and external names"
+  },
+  "summary": {
+   "fa": "DNS دوگانه داخلی و خارجی پاسخ اشتباه می‌دهد؛ کاربران داخلی آدرس عمومی می‌گیرند.",
+   "en": "Split-brain DNS returns the wrong answer: internal users receive the public address."
+  },
+  "symptoms": {
+   "fa": [
+    "کاربران داخلی آدرس عمومی سرویس را می‌گیرند",
+    "دسترسی داخلی به سرویس شکست می‌خورد",
+    "از بیرون سرویس سالم است"
+   ],
+   "en": [
+    "Internal users receive the public service address",
+    "Internal access to the service fails",
+    "The service works from outside"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "زون داخلی رکورد خارجی را تکرار می‌کند",
+    "Forwarder برای زون داخلی اشتباه است"
+   ],
+   "en": [
+    "The internal zone duplicates the external record",
+    "The forwarder is wrong for the internal zone"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کاربران داخلی آدرس عمومی سرویس را می‌گیرند",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: زون داخلی رکورد خارجی را تکرار می‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Internal users receive the public service address",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Match the abnormal result to the likely causes: The internal zone duplicates the external record",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "رکورد داخلی را به آدرس داخلی اصلاح کنید",
+    "زون داخلی را از Forwarder جدا کنید"
+   ],
+   "en": [
+    "Correct the internal record to the internal address",
+    "Separate the internal zone from the forwarder"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly» را اجرا و تأیید کنید: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کاربران داخلی آدرس عمومی سرویس را می‌گیرند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly' and confirm: Name, Type, TTL and IPAddress are clearly shown.",
+    "Confirm the original symptom is gone: Internal users receive the public service address",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/dns-resolution.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با DNS دوگانه داخلی و خارجی",
+     "en": "Illustrative diagram for Split-brain DNS for internal and external names"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "split-brain DNS",
+    "split DNS",
+    "internal zone",
+    "hairpin"
+   ],
+   "en": [
+    "split-brain DNS",
+    "split DNS",
+    "internal zone",
+    "hairpin"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-014",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کندی resolve نام با Timeout",
+   "en": "Slow DNS resolution with timeouts"
+  },
+  "summary": {
+   "fa": "کوئری اول چند ثانیه طول می‌کشد و کوئری‌های بعدی سریع‌اند؛ مشکل در Forwarder یا Timeout است.",
+   "en": "The first query takes seconds and later ones are fast; a forwarder or timeout is the cause."
+  },
+  "symptoms": {
+   "fa": [
+    "اولین resolve چند ثانیه طول می‌کشد",
+    "کوئری‌های بعدی از کش سریع برمی‌گردند",
+    "Timeout متناوب در لاگ دیده می‌شود"
+   ],
+   "en": [
+    "The first resolve takes several seconds",
+    "Later queries return fast from cache",
+    "Intermittent timeouts appear in the log"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Forwarder اول پاسخ نمی‌دهد و Timeout می‌خورد",
+    "تنظیمات IPv6 یا سرور دوم کلاینت معیوب است"
+   ],
+   "en": [
+    "The first forwarder does not answer and times out",
+    "IPv6 or the client's second server is faulty"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اولین resolve چند ثانیه طول می‌کشد",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: ipconfig /displaydns — نتیجه مورد انتظار: رکورد مورد نظر با Record Name و TTL باقی‌مانده دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Forwarder اول پاسخ نمی‌دهد و Timeout می‌خورد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The first resolve takes several seconds",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: ipconfig /displaydns — expected result: The record appears with Record Name and remaining TTL.",
+    "Match the abnormal result to the likely causes: The first forwarder does not answer and times out",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_displaydns",
+    "shell": "cmd",
+    "syntax": "ipconfig /displaydns",
+    "purpose": {
+     "fa": "نمایش رکوردهای کش‌شده و TTL باقی‌مانده.",
+     "en": "Shows cached records and remaining TTL."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "رکورد مورد نظر با Record Name و TTL باقی‌مانده دیده می‌شود.",
+     "en": "The record appears with Record Name and remaining TTL."
+    },
+    "error": {
+     "fa": "اگر رکورد قدیمی با TTL بالا کش شده باشد، مهاجرت DNS انجام نشده است.",
+     "en": "A stale record with a high TTL means the DNS migration is incomplete."
+    },
+    "next": {
+     "fa": "کش را پاک کنید و مقدار TTL رکورد را در زون کاهش دهید.",
+     "en": "Flush the cache and lower the record TTL in the zone."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns",
+     "cache"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "ترتیب Forwarder را اصلاح و سرور معیوب را حذف کنید",
+    "DNS سرور دوم کلاینت را بررسی کنید"
+   ],
+   "en": [
+    "Fix forwarder order and remove the faulty server",
+    "Check the client's secondary DNS server"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «nslookup app.corp.local 10.0.0.10» را اجرا و تأیید کنید: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اولین resolve چند ثانیه طول می‌کشد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'nslookup app.corp.local 10.0.0.10' and confirm: An authoritative answer with the expected address returns without a timeout.",
+    "Confirm the original symptom is gone: The first resolve takes several seconds",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کندی resolve نام با Timeout",
+     "en": "Illustrative diagram for Slow DNS resolution with timeouts"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "slow DNS",
+    "first query",
+    "forwarder timeout",
+    "cache"
+   ],
+   "en": [
+    "slow DNS",
+    "first query",
+    "forwarder timeout",
+    "cache"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "DNS-015",
+  "category_id": "DNS",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "نبود رکورد PTR برای Reverse Lookup",
+   "en": "Missing PTR record for reverse lookup"
+  },
+  "summary": {
+   "fa": "رکورد PTR برای Reverse Lookup وجود ندارد و بعضی برنامه‌ها کند یا ناموفق کار می‌کنند.",
+   "en": "The PTR record for reverse lookup is missing, so some applications are slow or fail."
+  },
+  "symptoms": {
+   "fa": [
+    "Reverse lookup ناموفق است",
+    "برنامه‌ها هنگام ثبت لاگ کند می‌شوند",
+    "nslookup آدرس IP نام برنمی‌گرداند"
+   ],
+   "en": [
+    "Reverse lookup fails",
+    "Applications slow down when logging",
+    "nslookup on the IP returns no name"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "زون Reverse ایجاد نشده است",
+    "رکورد PTR برای آدرس ثبت نشده است"
+   ],
+   "en": [
+    "The reverse zone was never created",
+    "No PTR record exists for the address"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DNS یا RSAT DNS",
+    "فهرست Forwarderها و زون‌های مجاز"
+   ],
+   "en": [
+    "Access to the DNS console or RSAT DNS",
+    "The list of forwarders and authoritative zones"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Reverse lookup ناموفق است",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — نتیجه مورد انتظار: Name، Type، TTL و IPAddress در خروجی مشخص است.",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: زون Reverse ایجاد نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Reverse lookup fails",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly — expected result: Name, Type, TTL and IPAddress are clearly shown.",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Match the abnormal result to the likely causes: The reverse zone was never created",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.resolve-dnsname",
+    "shell": "powershell",
+    "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+    "purpose": {
+     "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+     "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+     "en": "Name, Type, TTL and IPAddress are clearly shown."
+    },
+    "error": {
+     "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+     "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+    },
+    "next": {
+     "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+     "en": "Use -Type PTR for reverse and -Type MX for mail records."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "زون Reverse را برای محدوده ایجاد کنید",
+    "رکورد PTR را برای آدرس‌های ثابت ثبت کنید"
+   ],
+   "en": [
+    "Create the reverse zone for the range",
+    "Create PTR records for static addresses"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «nslookup app.corp.local 10.0.0.10» را اجرا و تأیید کنید: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Reverse lookup ناموفق است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'nslookup app.corp.local 10.0.0.10' and confirm: An authoritative answer with the expected address returns without a timeout.",
+    "Confirm the original symptom is gone: Reverse lookup fails",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "رکورد یا Forwarder تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed record or forwarder to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر رکورد، TTL فعلی را ثبت کنید",
+    "تغییرات زون را در ساعات کم‌ترافیک اعمال کنید"
+   ],
+   "en": [
+    "Record the current TTL before changing a record",
+    "Apply zone changes in low-traffic hours"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به DNSSEC یا Replication زون مربوط است، به تیم دامنه ارجاع دهید.",
+   "en": "If the fault involves DNSSEC or zone replication, escalate to the domain team."
+  },
+  "images": [
+   {
+    "file": "diagrams/dns-resolution.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نبود رکورد PTR برای Reverse Lookup",
+     "en": "Illustrative diagram for Missing PTR record for reverse lookup"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 1035 - DNS",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035"
+   },
+   {
+    "title": "Microsoft Learn - DNS",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "PTR",
+    "reverse lookup",
+    "in-addr.arpa",
+    "zone"
+   ],
+   "en": [
+    "PTR",
+    "reverse lookup",
+    "in-addr.arpa",
+    "zone"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

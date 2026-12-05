@@ -1,0 +1,3562 @@
+[
+ {
+  "id": "WIFI-001",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "سیگنال ضعیف و RSSI پایین",
+   "en": "Weak Wi-Fi signal and low RSSI"
+  },
+  "summary": {
+   "fa": "توان سیگنال پایین است و کلاینت با فاصله گرفتن از AP قطع می‌شود.",
+   "en": "Signal strength is low and the client drops as it moves away from the AP."
+  },
+  "symptoms": {
+   "fa": [
+    "Signal زیر ۴۰٪ و Rate پایین است",
+    "اتصال با فاصله گرفتن قطع می‌شود",
+    "Retry و Retransmission بالا است"
+   ],
+   "en": [
+    "Signal is below 40% and the rate is low",
+    "The link drops with distance",
+    "Retries and retransmissions are high"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فاصله یا مانع فیزیکی زیاد است",
+    "توان AP یا آنتن کم است"
+   ],
+   "en": [
+    "Distance or a physical obstruction is too great",
+    "AP power or antenna gain is low"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Signal زیر ۴۰٪ و Rate پایین است",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فاصله یا مانع فیزیکی زیاد است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Signal is below 40% and the rate is low",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: Distance or a physical obstruction is too great",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "محل AP یا آنتن را برای پوشش بهتر تغییر دهید",
+    "توان ارسال و کانال را بازبینی کنید"
+   ],
+   "en": [
+    "Reposition the AP or antenna for better coverage",
+    "Review transmit power and channel"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show interfaces» را اجرا و تأیید کنید: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Signal زیر ۴۰٪ و Rate پایین است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show interfaces' and confirm: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Confirm the original symptom is gone: Signal is below 40% and the rate is low",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/wifi-channels.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با سیگنال ضعیف و RSSI پایین",
+     "en": "Illustrative diagram for Weak Wi-Fi signal and low RSSI"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "weak signal",
+    "RSSI",
+    "coverage",
+    "AP"
+   ],
+   "en": [
+    "weak signal",
+    "RSSI",
+    "coverage",
+    "AP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-002",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "تداخل کانال در باند 2.4 گیگاهرتز",
+   "en": "2.4 GHz channel interference"
+  },
+  "summary": {
+   "fa": "کانال 2.4 گیگاهرتز شلوغ است و تداخل Throughput را در مناطق پرتراکم پایین می‌آورد.",
+   "en": "The 2.4 GHz channel is congested and interference collapses throughput in dense areas."
+  },
+  "symptoms": {
+   "fa": [
+    "Throughput در مناطق پرتراکم افت می‌کند",
+    "Signal خوب است ولی سرعت پایین",
+    "کانال با چند AP مجاور مشترک است"
+   ],
+   "en": [
+    "Throughput collapses in dense areas",
+    "Signal is good but speed is low",
+    "The channel is shared with nearby APs"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کانال‌های ۱/۶/۱۱ رعایت نشده است",
+    "عرض کانال ۴۰ مگاهرتز در 2.4 استفاده شده است"
+   ],
+   "en": [
+    "Channels 1/6/11 are not respected",
+    "40 MHz width is used on 2.4 GHz"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Throughput در مناطق پرتراکم افت می‌کند",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: netsh wlan show profiles — نتیجه مورد انتظار: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کانال‌های ۱/۶/۱۱ رعایت نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Throughput collapses in dense areas",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: netsh wlan show profiles — expected result: The corporate profile appears with the exact SSID.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Match the abnormal result to the likely causes: Channels 1/6/11 are not respected",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_wlan_profiles",
+    "shell": "cmd",
+    "syntax": "netsh wlan show profiles",
+    "purpose": {
+     "fa": "فهرست پروفایل‌های بی‌سیم ذخیره‌شده روی کلاینت.",
+     "en": "Lists the wireless profiles saved on the client."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+     "en": "The corporate profile appears with the exact SSID."
+    },
+    "error": {
+     "fa": "نبود پروفایل یعنی دستگاه هرگز به آن SSID وصل نشده یا پروفایل حذف شده است.",
+     "en": "A missing profile means the device never joined that SSID or the profile was removed."
+    },
+    "next": {
+     "fa": "اگر پروفایل قدیمی است با netsh wlan delete profile حذف و دوباره وصل شوید.",
+     "en": "If stale, delete it with netsh wlan delete profile and reconnect."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "profile"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کانال را روی ۱/۶/۱۱ و عرض ۲۰ مگاهرتز بگذارید",
+    "توان APهای مجاور را کاهش دهید"
+   ],
+   "en": [
+    "Set 1/6/11 and 20 MHz width",
+    "Reduce the power of nearby APs"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show interfaces» را اجرا و تأیید کنید: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Throughput در مناطق پرتراکم افت می‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show interfaces' and confirm: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Confirm the original symptom is gone: Throughput collapses in dense areas",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تداخل کانال در باند 2.4 گیگاهرتز",
+     "en": "Illustrative diagram for 2.4 GHz channel interference"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "2.4 GHz",
+    "co-channel",
+    "interference",
+    "channel width"
+   ],
+   "en": [
+    "2.4 GHz",
+    "co-channel",
+    "interference",
+    "channel width"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-003",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "پخش نشدن SSID",
+   "en": "SSID is not broadcast"
+  },
+  "summary": {
+   "fa": "SSID پخش نمی‌شود و شبکه در فهرست کلاینت دیده نمی‌شود.",
+   "en": "The SSID is not broadcast and the network does not appear in the client list."
+  },
+  "symptoms": {
+   "fa": [
+    "شبکه در فهرست Wi-Fi نیست",
+    "اتصال دستی با نام SSID هم شکست می‌خورد",
+    "AP آنلاین است"
+   ],
+   "en": [
+    "The network is absent from the Wi-Fi list",
+    "A manual connection by SSID also fails",
+    "The AP is online"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Broadcast SSID غیرفعال است",
+    "SSID روی رادیوی اشتباه پیکربندی شده است"
+   ],
+   "en": [
+    "SSID broadcast is disabled",
+    "The SSID is configured on the wrong radio"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: شبکه در فهرست Wi-Fi نیست",
+    "اجرا کنید: netsh wlan show profiles — نتیجه مورد انتظار: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Broadcast SSID غیرفعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The network is absent from the Wi-Fi list",
+    "Run: netsh wlan show profiles — expected result: The corporate profile appears with the exact SSID.",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Match the abnormal result to the likely causes: SSID broadcast is disabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_profiles",
+    "shell": "cmd",
+    "syntax": "netsh wlan show profiles",
+    "purpose": {
+     "fa": "فهرست پروفایل‌های بی‌سیم ذخیره‌شده روی کلاینت.",
+     "en": "Lists the wireless profiles saved on the client."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+     "en": "The corporate profile appears with the exact SSID."
+    },
+    "error": {
+     "fa": "نبود پروفایل یعنی دستگاه هرگز به آن SSID وصل نشده یا پروفایل حذف شده است.",
+     "en": "A missing profile means the device never joined that SSID or the profile was removed."
+    },
+    "next": {
+     "fa": "اگر پروفایل قدیمی است با netsh wlan delete profile حذف و دوباره وصل شوید.",
+     "en": "If stale, delete it with netsh wlan delete profile and reconnect."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "profile"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Broadcast SSID را فعال یا پروفایل دستی بسازید",
+    "SSID را روی رادیوی درست منتشر کنید"
+   ],
+   "en": [
+    "Enable SSID broadcast or create a manual profile",
+    "Publish the SSID on the correct radio"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show profiles» را اجرا و تأیید کنید: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: شبکه در فهرست Wi-Fi نیست",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show profiles' and confirm: The corporate profile appears with the exact SSID.",
+    "Confirm the original symptom is gone: The network is absent from the Wi-Fi list",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/wifi-channels.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پخش نشدن SSID",
+     "en": "Illustrative diagram for SSID is not broadcast"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "hidden SSID",
+    "broadcast",
+    "SSID",
+    "profile"
+   ],
+   "en": [
+    "hidden SSID",
+    "broadcast",
+    "SSID",
+    "profile"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-004",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "عدم Association کلاینت (خطای احراز هویت)",
+   "en": "Client cannot associate (authentication failure)"
+  },
+  "summary": {
+   "fa": "کلاینت Association نمی‌شود و درخواست احراز هویت رد می‌شود.",
+   "en": "The client does not associate and authentication requests are rejected."
+  },
+  "symptoms": {
+   "fa": [
+    "اتصال در مرحله Authenticating می‌ماند",
+    "پیام unable to connect نمایش داده می‌شود",
+    "سایر دستگاه‌ها به همان SSID وصل می‌شوند"
+   ],
+   "en": [
+    "The connection stays at Authenticating",
+    "An 'unable to connect' message appears",
+    "Other devices join the same SSID"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "روش امنیتی یا رمز اشتباه است",
+    "MAC Filter یا محدودیت کلاینت فعال است"
+   ],
+   "en": [
+    "The security method or key is wrong",
+    "MAC filtering or a client limit is active"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اتصال در مرحله Authenticating می‌ماند",
+    "اجرا کنید: netsh wlan show profiles — نتیجه مورد انتظار: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "اجرا کنید: netsh wlan show profile name=\"CorpWiFi\" key=clear — نتیجه مورد انتظار: در بخش Security settings مقدار Key Content با پسورد جدید مطابقت دارد.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: روش امنیتی یا رمز اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The connection stays at Authenticating",
+    "Run: netsh wlan show profiles — expected result: The corporate profile appears with the exact SSID.",
+    "Run: netsh wlan show profile name=\"CorpWiFi\" key=clear — expected result: Under Security settings, Key Content matches the new password.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Match the abnormal result to the likely causes: The security method or key is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_profiles",
+    "shell": "cmd",
+    "syntax": "netsh wlan show profiles",
+    "purpose": {
+     "fa": "فهرست پروفایل‌های بی‌سیم ذخیره‌شده روی کلاینت.",
+     "en": "Lists the wireless profiles saved on the client."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+     "en": "The corporate profile appears with the exact SSID."
+    },
+    "error": {
+     "fa": "نبود پروفایل یعنی دستگاه هرگز به آن SSID وصل نشده یا پروفایل حذف شده است.",
+     "en": "A missing profile means the device never joined that SSID or the profile was removed."
+    },
+    "next": {
+     "fa": "اگر پروفایل قدیمی است با netsh wlan delete profile حذف و دوباره وصل شوید.",
+     "en": "If stale, delete it with netsh wlan delete profile and reconnect."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "profile"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_wlan_key",
+    "shell": "cmd",
+    "syntax": "netsh wlan show profile name=\"CorpWiFi\" key=clear",
+    "purpose": {
+     "fa": "نمایش کلید PSK پروفایل ذخیره‌شده برای بررسی هم‌خوانی پسورد.",
+     "en": "Reveals the stored PSK of a profile to verify the password."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "client",
+    "expected": {
+     "fa": "در بخش Security settings مقدار Key Content با پسورد جدید مطابقت دارد.",
+     "en": "Under Security settings, Key Content matches the new password."
+    },
+    "error": {
+     "fa": "Key Content قدیمی است یا پروفایل با روش احراز هویت اشتباه ذخیره شده است.",
+     "en": "Key Content is stale or the profile stored the wrong authentication method."
+    },
+    "next": {
+     "fa": "پروفایل را حذف و با پسورد صحیح دوباره بسازید.",
+     "en": "Delete the profile and recreate it with the correct password."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "psk",
+     "security"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "روش امنیتی و رمز پروفایل را اصلاح کنید",
+    "MAC Filter و ظرفیت SSID را بررسی کنید"
+   ],
+   "en": [
+    "Correct the profile security method and key",
+    "Check MAC filtering and SSID capacity"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show profiles» را اجرا و تأیید کنید: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اتصال در مرحله Authenticating می‌ماند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show profiles' and confirm: The corporate profile appears with the exact SSID.",
+    "Confirm the original symptom is gone: The connection stays at Authenticating",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم Association کلاینت (خطای احراز هویت)",
+     "en": "Illustrative diagram for Client cannot associate (authentication failure)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "association",
+    "authentication",
+    "WPA2",
+    "MAC filter"
+   ],
+   "en": [
+    "association",
+    "authentication",
+    "WPA2",
+    "MAC filter"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-005",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "شکست احراز هویت 802.1X/EAP",
+   "en": "802.1X / EAP authentication fails"
+  },
+  "summary": {
+   "fa": "احراز هویت 802.1X/EAP شکست می‌خورد و کلاینت‌های دامنه به SSID سازمانی وصل نمی‌شوند.",
+   "en": "802.1X/EAP authentication fails and domain clients cannot join the corporate SSID."
+  },
+  "symptoms": {
+   "fa": [
+    "کلاینت دامنه به SSID سازمانی وصل نمی‌شود",
+    "رویداد EAP failure ثبت می‌شود",
+    "کلاینت غیردامنه وصل می‌شود"
+   ],
+   "en": [
+    "Domain clients cannot join the corporate SSID",
+    "An EAP failure event is logged",
+    "Non-domain clients connect fine"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "گواهی سرور RADIUS منقضی یا نامعتبر است",
+    "تنظیم EAP در GPO یا کلاینت اشتباه است"
+   ],
+   "en": [
+    "The RADIUS server certificate is expired or invalid",
+    "The EAP setting in GPO or the client is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کلاینت دامنه به SSID سازمانی وصل نمی‌شود",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: گواهی سرور RADIUS منقضی یا نامعتبر است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Domain clients cannot join the corporate SSID",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Match the abnormal result to the likely causes: The RADIUS server certificate is expired or invalid",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "گواهی RADIUS و زنجیره اعتماد را بررسی کنید",
+    "پروفایل EAP و GPO را بازبینی کنید"
+   ],
+   "en": [
+    "Check the RADIUS certificate and trust chain",
+    "Review the EAP profile and GPO"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress» را اجرا و تأیید کنید: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کلاینت دامنه به SSID سازمانی وصل نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress' and confirm: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Confirm the original symptom is gone: Domain clients cannot join the corporate SSID",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/wifi-channels.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست احراز هویت 802.1X/EAP",
+     "en": "Illustrative diagram for 802.1X / EAP authentication fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "802.1X",
+    "EAP",
+    "RADIUS",
+    "certificate"
+   ],
+   "en": [
+    "802.1X",
+    "EAP",
+    "RADIUS",
+    "certificate"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-006",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "پسورد اشتباه وای‌فای بعد از تغییر کلید",
+   "en": "Wrong Wi-Fi password after key rotation"
+  },
+  "summary": {
+   "fa": "پس از تغییر PSK، پروفایل ذخیره‌شده کلاینت با رمز قدیمی تلاش می‌کند.",
+   "en": "After a PSK change the saved client profile still tries the old key."
+  },
+  "symptoms": {
+   "fa": [
+    "بعد از تغییر رمز، اتصال خودکار شکست می‌خورد",
+    "حذف و اتصال مجدد موقتاً حل می‌کند",
+    "فقط دستگاه‌های قدیمی مشکل دارند"
+   ],
+   "en": [
+    "Automatic connection fails after the key change",
+    "Removing and reconnecting fixes it temporarily",
+    "Only older devices are affected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "پروفایل ذخیره‌شده رمز قدیمی دارد",
+    "پروفایل با روش امنیتی اشتباه ساخته شده است"
+   ],
+   "en": [
+    "The saved profile holds the old key",
+    "The profile was created with the wrong security type"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: بعد از تغییر رمز، اتصال خودکار شکست می‌خورد",
+    "اجرا کنید: netsh wlan show profile name=\"CorpWiFi\" key=clear — نتیجه مورد انتظار: در بخش Security settings مقدار Key Content با پسورد جدید مطابقت دارد.",
+    "اجرا کنید: netsh wlan show profiles — نتیجه مورد انتظار: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: پروفایل ذخیره‌شده رمز قدیمی دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Automatic connection fails after the key change",
+    "Run: netsh wlan show profile name=\"CorpWiFi\" key=clear — expected result: Under Security settings, Key Content matches the new password.",
+    "Run: netsh wlan show profiles — expected result: The corporate profile appears with the exact SSID.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Match the abnormal result to the likely causes: The saved profile holds the old key",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_key",
+    "shell": "cmd",
+    "syntax": "netsh wlan show profile name=\"CorpWiFi\" key=clear",
+    "purpose": {
+     "fa": "نمایش کلید PSK پروفایل ذخیره‌شده برای بررسی هم‌خوانی پسورد.",
+     "en": "Reveals the stored PSK of a profile to verify the password."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "client",
+    "expected": {
+     "fa": "در بخش Security settings مقدار Key Content با پسورد جدید مطابقت دارد.",
+     "en": "Under Security settings, Key Content matches the new password."
+    },
+    "error": {
+     "fa": "Key Content قدیمی است یا پروفایل با روش احراز هویت اشتباه ذخیره شده است.",
+     "en": "Key Content is stale or the profile stored the wrong authentication method."
+    },
+    "next": {
+     "fa": "پروفایل را حذف و با پسورد صحیح دوباره بسازید.",
+     "en": "Delete the profile and recreate it with the correct password."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "psk",
+     "security"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_wlan_profiles",
+    "shell": "cmd",
+    "syntax": "netsh wlan show profiles",
+    "purpose": {
+     "fa": "فهرست پروفایل‌های بی‌سیم ذخیره‌شده روی کلاینت.",
+     "en": "Lists the wireless profiles saved on the client."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+     "en": "The corporate profile appears with the exact SSID."
+    },
+    "error": {
+     "fa": "نبود پروفایل یعنی دستگاه هرگز به آن SSID وصل نشده یا پروفایل حذف شده است.",
+     "en": "A missing profile means the device never joined that SSID or the profile was removed."
+    },
+    "next": {
+     "fa": "اگر پروفایل قدیمی است با netsh wlan delete profile حذف و دوباره وصل شوید.",
+     "en": "If stale, delete it with netsh wlan delete profile and reconnect."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "profile"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "پروفایل قدیمی را حذف و با رمز جدید بسازید",
+    "GPO یا MDM را برای توزیع رمز جدید به‌روز کنید"
+   ],
+   "en": [
+    "Delete the old profile and recreate it with the new key",
+    "Update GPO or MDM to distribute the new key"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show profile name=\"CorpWiFi\" key=clear» را اجرا و تأیید کنید: در بخش Security settings مقدار Key Content با پسورد جدید مطابقت دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: بعد از تغییر رمز، اتصال خودکار شکست می‌خورد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show profile name=\"CorpWiFi\" key=clear' and confirm: Under Security settings, Key Content matches the new password.",
+    "Confirm the original symptom is gone: Automatic connection fails after the key change",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پسورد اشتباه وای‌فای بعد از تغییر کلید",
+     "en": "Illustrative diagram for Wrong Wi-Fi password after key rotation"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "PSK",
+    "key rotation",
+    "saved profile",
+    "WPA2"
+   ],
+   "en": [
+    "PSK",
+    "key rotation",
+    "saved profile",
+    "WPA2"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-007",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "Roaming نکردن کلاینت (Sticky Client)",
+   "en": "Sticky client does not roam"
+  },
+  "summary": {
+   "fa": "کلاینت به AP ضعیف چسبیده و Roaming نمی‌کند.",
+   "en": "The client sticks to a weak AP and does not roam."
+  },
+  "symptoms": {
+   "fa": [
+    "کلاینت روی AP دور می‌ماند",
+    "Signal پایین ولی AP قوی‌تر مجاور است",
+    "با قطع و وصل دستی، AP قوی انتخاب می‌شود"
+   ],
+   "en": [
+    "The client stays on a distant AP",
+    "Signal is low although a stronger AP is nearby",
+    "A manual reconnect picks the stronger AP"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آستانه Roaming در کلاینت بالا است",
+    "توان APها برای هم‌پوشانی مناسب تنظیم نشده است"
+   ],
+   "en": [
+    "The client roaming threshold is high",
+    "AP power is not tuned for overlap"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کلاینت روی AP دور می‌ماند",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آستانه Roaming در کلاینت بالا است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The client stays on a distant AP",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: The client roaming threshold is high",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "توان APها را برای هم‌پوشانی کافی تنظیم کنید",
+    "درایور و پروفایل Roaming کلاینت را به‌روز کنید"
+   ],
+   "en": [
+    "Tune AP power for adequate overlap",
+    "Update the client driver and roaming profile"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show interfaces» را اجرا و تأیید کنید: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کلاینت روی AP دور می‌ماند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show interfaces' and confirm: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Confirm the original symptom is gone: The client stays on a distant AP",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/wifi-channels.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Roaming نکردن کلاینت (Sticky Client)",
+     "en": "Illustrative diagram for Sticky client does not roam"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "sticky client",
+    "roaming",
+    "802.11k",
+    "802.11r"
+   ],
+   "en": [
+    "sticky client",
+    "roaming",
+    "802.11k",
+    "802.11r"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-008",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "شکست DHCP روی VLAN بی‌سیم",
+   "en": "DHCP fails on the wireless VLAN"
+  },
+  "summary": {
+   "fa": "Association موفق است ولی کلاینت روی VLAN بی‌سیم آدرس DHCP نمی‌گیرد.",
+   "en": "Association succeeds but the client gets no DHCP address on the wireless VLAN."
+  },
+  "symptoms": {
+   "fa": [
+    "اتصال Wi-Fi برقرار است ولی IP نیست",
+    "آدرس 169.254 دریافت می‌شود",
+    "شبکه سیمی همان VLAN سالم است"
+   ],
+   "en": [
+    "Wi-Fi connects but there is no IP",
+    "A 169.254 address is assigned",
+    "The wired network on that VLAN is fine"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Relay روی VLAN بی‌سیم تنظیم نشده است",
+    "ACL بین AP و DHCP ترافیک را می‌بندد"
+   ],
+   "en": [
+    "The relay is missing on the wireless VLAN",
+    "An ACL blocks traffic between the AP and DHCP"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اتصال Wi-Fi برقرار است ولی IP نیست",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: ipconfig /renew — نتیجه مورد انتظار: پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+    "اجرا کنید: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — نتیجه مورد انتظار: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Relay روی VLAN بی‌سیم تنظیم نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Wi-Fi connects but there is no IP",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: ipconfig /renew — expected result: A 'successfully renewed' message or a new address appears.",
+    "Run: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — expected result: The affected VLAN scope shows State = Active with the correct range.",
+    "Match the abnormal result to the likely causes: The relay is missing on the wireless VLAN",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_renew",
+    "shell": "cmd",
+    "syntax": "ipconfig /renew",
+    "purpose": {
+     "fa": "درخواست Lease جدید از DHCP برای همه یا یک آداپتور.",
+     "en": "Requests a new DHCP lease for all adapters or one adapter."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "client",
+    "expected": {
+     "fa": "پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+     "en": "A 'successfully renewed' message or a new address appears."
+    },
+    "error": {
+     "fa": "اگر Timeout رخ دهد سراغ Relay، Scope و سرویس DHCP بروید.",
+     "en": "A timeout points to the relay, the scope or the DHCP service."
+    },
+    "next": {
+     "fa": "پس از تمدید، ipconfig /all را برای تأیید DNS و گیت‌وی اجرا کنید.",
+     "en": "After renewal run ipconfig /all to confirm DNS and gateway."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dhcp",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcpscope",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State",
+    "purpose": {
+     "fa": "نمایش Scopeهای DHCP، محدوده و وضعیت فعال بودن.",
+     "en": "Lists DHCP scopes, ranges and activation state."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+     "en": "The affected VLAN scope shows State = Active with the correct range."
+    },
+    "error": {
+     "fa": "Scope = Inactive یا محدوده اشتباه یعنی کلاینت هرگز آدرس نمی‌گیرد.",
+     "en": "Scope = Inactive or a wrong range means clients never get an address."
+    },
+    "next": {
+     "fa": "برای بررسی آدرس‌های آزاد Get-DhcpServerv4ScopeStatistics را اجرا کنید.",
+     "en": "Run Get-DhcpServerv4ScopeStatistics to check free addresses."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Relay و VLAN بی‌سیم را بررسی کنید",
+    "ACL مسیر DHCP را باز کنید"
+   ],
+   "en": [
+    "Check the relay and wireless VLAN",
+    "Open the DHCP path in the ACL"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /all» را اجرا و تأیید کنید: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اتصال Wi-Fi برقرار است ولی IP نیست",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /all' and confirm: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Confirm the original symptom is gone: Wi-Fi connects but there is no IP",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست DHCP روی VLAN بی‌سیم",
+     "en": "Illustrative diagram for DHCP fails on the wireless VLAN"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "wireless VLAN",
+    "DHCP",
+    "relay",
+    "AP"
+   ],
+   "en": [
+    "wireless VLAN",
+    "DHCP",
+    "relay",
+    "AP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-009",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "نمایش داده نشدن Captive Portal",
+   "en": "Captive portal does not appear"
+  },
+  "summary": {
+   "fa": "Captive Portal نمایش داده نمی‌شود و دستگاه مهمان نمی‌تواند وارد شود.",
+   "en": "The captive portal does not appear and the guest device cannot sign in."
+  },
+  "symptoms": {
+   "fa": [
+    "دستگاه مهمان وصل است ولی صفحه ورود نمی‌آید",
+    "مرورگر صفحه خطا نشان می‌دهد",
+    "بعضی دستگاه‌ها Portal را می‌بینند"
+   ],
+   "en": [
+    "The guest device connects but no login page appears",
+    "The browser shows an error page",
+    "Some devices see the portal"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DNS یا HTTP Redirect در کنترلر اشتباه است",
+    "کلاینت از DNS خصوصی استفاده می‌کند"
+   ],
+   "en": [
+    "DNS or HTTP redirect on the controller is wrong",
+    "The client uses private DNS"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دستگاه مهمان وصل است ولی صفحه ورود نمی‌آید",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DNS یا HTTP Redirect در کنترلر اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The guest device connects but no login page appears",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Match the abnormal result to the likely causes: DNS or HTTP redirect on the controller is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Redirect و DNS Portal را در کنترلر بررسی کنید",
+    "DNS خصوصی کلاینت را موقتاً غیرفعال کنید"
+   ],
+   "en": [
+    "Check the portal redirect and DNS on the controller",
+    "Temporarily disable private DNS on the client"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «nslookup app.corp.local 10.0.0.10» را اجرا و تأیید کنید: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دستگاه مهمان وصل است ولی صفحه ورود نمی‌آید",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'nslookup app.corp.local 10.0.0.10' and confirm: An authoritative answer with the expected address returns without a timeout.",
+    "Confirm the original symptom is gone: The guest device connects but no login page appears",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/wifi-channels.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نمایش داده نشدن Captive Portal",
+     "en": "Illustrative diagram for Captive portal does not appear"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "captive portal",
+    "guest Wi-Fi",
+    "redirect",
+    "DNS"
+   ],
+   "en": [
+    "captive portal",
+    "guest Wi-Fi",
+    "redirect",
+    "DNS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-010",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "Throughput پایین در باند 5 گیگاهرتز",
+   "en": "Low throughput on 5 GHz"
+  },
+  "summary": {
+   "fa": "سیگنال 5 گیگاهرتز قوی است ولی Throughput پایین می‌ماند.",
+   "en": "5 GHz signal is strong but throughput stays low."
+  },
+  "symptoms": {
+   "fa": [
+    "Signal بالای ۷۰٪ ولی سرعت پایین است",
+    "Rate مذاکره‌شده پایین است",
+    "فقط یک کلاینت مشکل دارد"
+   ],
+   "en": [
+    "Signal is above 70% but speed is low",
+    "The negotiated rate is low",
+    "Only one client is affected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "عرض کانال یا استاندارد کلاینت قدیمی است",
+    "تداخل یا تعداد کلاینت زیاد است"
+   ],
+   "en": [
+    "Channel width or the client standard is old",
+    "Interference or client count is high"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Signal بالای ۷۰٪ ولی سرعت پایین است",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: عرض کانال یا استاندارد کلاینت قدیمی است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Signal is above 70% but speed is low",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: Channel width or the client standard is old",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "عرض کانال و استاندارد رادیو را بررسی کنید",
+    "تعداد کلاینت و Air Time را در کنترلر ببینید"
+   ],
+   "en": [
+    "Check channel width and radio standard",
+    "Check client count and air time on the controller"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show interfaces» را اجرا و تأیید کنید: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Signal بالای ۷۰٪ ولی سرعت پایین است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show interfaces' and confirm: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Confirm the original symptom is gone: Signal is above 70% but speed is low",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Throughput پایین در باند 5 گیگاهرتز",
+     "en": "Illustrative diagram for Low throughput on 5 GHz"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "5 GHz",
+    "throughput",
+    "channel width",
+    "802.11ac"
+   ],
+   "en": [
+    "5 GHz",
+    "throughput",
+    "channel width",
+    "802.11ac"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-011",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "غیرفعال شدن کانال با رویداد DFS",
+   "en": "DFS radar event disables the channel"
+  },
+  "summary": {
+   "fa": "رویداد DFS باعث تغییر کانال یا توقف ارسال AP می‌شود.",
+   "en": "A DFS event forces a channel change or stops AP transmission."
+  },
+  "symptoms": {
+   "fa": [
+    "AP ناگهان کانال عوض می‌کند",
+    "ارسال برای چند دقیقه متوقف می‌شود",
+    "رویداد radar detected ثبت می‌شود"
+   ],
+   "en": [
+    "The AP suddenly changes channel",
+    "Transmission stops for minutes",
+    "A radar-detected event is logged"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کانال DFS در نزدیکی رادار است",
+    "کانال 5 GHz با محدودیت محلی هم‌خوان نیست"
+   ],
+   "en": [
+    "The DFS channel is near radar",
+    "The 5 GHz channel conflicts with local rules"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: AP ناگهان کانال عوض می‌کند",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: netsh wlan show profiles — نتیجه مورد انتظار: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کانال DFS در نزدیکی رادار است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The AP suddenly changes channel",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: netsh wlan show profiles — expected result: The corporate profile appears with the exact SSID.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: The DFS channel is near radar",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_wlan_profiles",
+    "shell": "cmd",
+    "syntax": "netsh wlan show profiles",
+    "purpose": {
+     "fa": "فهرست پروفایل‌های بی‌سیم ذخیره‌شده روی کلاینت.",
+     "en": "Lists the wireless profiles saved on the client."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+     "en": "The corporate profile appears with the exact SSID."
+    },
+    "error": {
+     "fa": "نبود پروفایل یعنی دستگاه هرگز به آن SSID وصل نشده یا پروفایل حذف شده است.",
+     "en": "A missing profile means the device never joined that SSID or the profile was removed."
+    },
+    "next": {
+     "fa": "اگر پروفایل قدیمی است با netsh wlan delete profile حذف و دوباره وصل شوید.",
+     "en": "If stale, delete it with netsh wlan delete profile and reconnect."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "profile"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کانال را به غیر DFS منتقل کنید",
+    "کانال‌های مجاز منطقه را با کنترلر تطبیق دهید"
+   ],
+   "en": [
+    "Move to a non-DFS channel",
+    "Match allowed channels to the region"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show interfaces» را اجرا و تأیید کنید: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: AP ناگهان کانال عوض می‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show interfaces' and confirm: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Confirm the original symptom is gone: The AP suddenly changes channel",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/wifi-channels.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با غیرفعال شدن کانال با رویداد DFS",
+     "en": "Illustrative diagram for DFS radar event disables the channel"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DFS",
+    "radar",
+    "5 GHz",
+    "channel change"
+   ],
+   "en": [
+    "DFS",
+    "radar",
+    "5 GHz",
+    "channel change"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-012",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "بلاک شدن دسترسی لازم با Guest Isolation",
+   "en": "Guest isolation blocks required access"
+  },
+  "summary": {
+   "fa": "Guest Isolation دسترسی لازم مهمان به پرینتر یا Portal داخلی را بلاک می‌کند.",
+   "en": "Guest isolation blocks required guest access to an internal printer or portal."
+  },
+  "symptoms": {
+   "fa": [
+    "مهمان به پرینتر یا سرویس داخلی نمی‌رسد",
+    "اینترنت مهمان سالم است",
+    "فقط یک مقصد بلاک است"
+   ],
+   "en": [
+    "Guests cannot reach an internal printer or service",
+    "Guest internet works",
+    "Only one destination is blocked"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Client Isolation روی SSID فعال است",
+    "ACL مهمان مقصد را بلاک می‌کند"
+   ],
+   "en": [
+    "Client isolation is enabled on the SSID",
+    "The guest ACL blocks the destination"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: مهمان به پرینتر یا سرویس داخلی نمی‌رسد",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Client Isolation روی SSID فعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Guests cannot reach an internal printer or service",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: Client isolation is enabled on the SSID",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Isolation را برای مقصد لازم استثنا کنید",
+    "ACL مهمان را بازبینی کنید"
+   ],
+   "en": [
+    "Add an exception for the required destination",
+    "Review the guest ACL"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: مهمان به پرینتر یا سرویس داخلی نمی‌رسد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Guests cannot reach an internal printer or service",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بلاک شدن دسترسی لازم با Guest Isolation",
+     "en": "Illustrative diagram for Guest isolation blocks required access"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "guest isolation",
+    "client isolation",
+    "ACL",
+    "guest Wi-Fi"
+   ],
+   "en": [
+    "guest isolation",
+    "client isolation",
+    "ACL",
+    "guest Wi-Fi"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-013",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "مشکل اتصال به SSID مخفی",
+   "en": "Hidden SSID connection problems"
+  },
+  "summary": {
+   "fa": "بعضی دستگاه‌ها به SSID مخفی وصل نمی‌شوند یا اتصال ناپایدار است.",
+   "en": "Some devices will not join a hidden SSID or connect unstably."
+  },
+  "symptoms": {
+   "fa": [
+    "شبکه در فهرست دیده نمی‌شود",
+    "اتصال دستی روی بعضی دستگاه‌ها شکست می‌خورد",
+    "بعد از Sleep اتصال قطع می‌شود"
+   ],
+   "en": [
+    "The network is not listed",
+    "Manual connection fails on some devices",
+    "The link drops after sleep"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "SSID مخفی با درایور سازگار نیست",
+    "پروفایل دستی با تنظیمات اشتباه ساخته شده است"
+   ],
+   "en": [
+    "The hidden SSID is incompatible with the driver",
+    "The manual profile has wrong settings"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: شبکه در فهرست دیده نمی‌شود",
+    "اجرا کنید: netsh wlan show profiles — نتیجه مورد انتظار: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: SSID مخفی با درایور سازگار نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The network is not listed",
+    "Run: netsh wlan show profiles — expected result: The corporate profile appears with the exact SSID.",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Match the abnormal result to the likely causes: The hidden SSID is incompatible with the driver",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_profiles",
+    "shell": "cmd",
+    "syntax": "netsh wlan show profiles",
+    "purpose": {
+     "fa": "فهرست پروفایل‌های بی‌سیم ذخیره‌شده روی کلاینت.",
+     "en": "Lists the wireless profiles saved on the client."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+     "en": "The corporate profile appears with the exact SSID."
+    },
+    "error": {
+     "fa": "نبود پروفایل یعنی دستگاه هرگز به آن SSID وصل نشده یا پروفایل حذف شده است.",
+     "en": "A missing profile means the device never joined that SSID or the profile was removed."
+    },
+    "next": {
+     "fa": "اگر پروفایل قدیمی است با netsh wlan delete profile حذف و دوباره وصل شوید.",
+     "en": "If stale, delete it with netsh wlan delete profile and reconnect."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "profile"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Broadcast SSID را فعال کنید",
+    "پروفایل دستی را با امنیت صحیح بسازید"
+   ],
+   "en": [
+    "Enable SSID broadcast",
+    "Create the manual profile with correct security"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show profiles» را اجرا و تأیید کنید: پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: شبکه در فهرست دیده نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show profiles' and confirm: The corporate profile appears with the exact SSID.",
+    "Confirm the original symptom is gone: The network is not listed",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/wifi-channels.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با مشکل اتصال به SSID مخفی",
+     "en": "Illustrative diagram for Hidden SSID connection problems"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "hidden SSID",
+    "manual profile",
+    "driver",
+    "broadcast"
+   ],
+   "en": [
+    "hidden SSID",
+    "manual profile",
+    "driver",
+    "broadcast"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-014",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "افت کلاینت Wi-Fi 6 به 802.11n",
+   "en": "Wi-Fi 6 client falls back to 802.11n"
+  },
+  "summary": {
+   "fa": "کلاینت Wi-Fi 6 به نرخ 802.11n سقوط می‌کند و سرعت انتظار را نمی‌گیرد.",
+   "en": "A Wi-Fi 6 client falls back to 802.11n and misses the expected speed."
+  },
+  "symptoms": {
+   "fa": [
+    "لپ‌تاپ جدید نرخ قدیمی مذاکره می‌کند",
+    "Signal خوب است ولی Rate پایین",
+    "دستگاه‌های دیگر سریع‌ترند"
+   ],
+   "en": [
+    "The new laptop negotiates a legacy rate",
+    "Signal is good but the rate is low",
+    "Other devices are faster"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور یا سیاست توان کلاینت قدیمی است",
+    "AP روی حالت سازگاری یا عرض کانال محدود است"
+   ],
+   "en": [
+    "The client driver or power policy is old",
+    "The AP is in compatibility mode or narrow width"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: لپ‌تاپ جدید نرخ قدیمی مذاکره می‌کند",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور یا سیاست توان کلاینت قدیمی است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The new laptop negotiates a legacy rate",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Match the abnormal result to the likely causes: The client driver or power policy is old",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "درایور Wi-Fi و سیاست توان را به‌روز کنید",
+    "حالت رادیو و عرض کانال AP را بررسی کنید"
+   ],
+   "en": [
+    "Update the Wi-Fi driver and power policy",
+    "Check the AP radio mode and channel width"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show interfaces» را اجرا و تأیید کنید: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: لپ‌تاپ جدید نرخ قدیمی مذاکره می‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show interfaces' and confirm: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Confirm the original symptom is gone: The new laptop negotiates a legacy rate",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با افت کلاینت Wi-Fi 6 به 802.11n",
+     "en": "Illustrative diagram for Wi-Fi 6 client falls back to 802.11n"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Wi-Fi 6",
+    "802.11ax",
+    "fallback",
+    "rate"
+   ],
+   "en": [
+    "Wi-Fi 6",
+    "802.11ax",
+    "fallback",
+    "rate"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "WIFI-015",
+  "category_id": "WIFI",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "مشکل توان یا بودجه PoE اکسس‌پوینت",
+   "en": "Access point power / PoE budget issue"
+  },
+  "summary": {
+   "fa": "بودجه PoE یا توان AP کافی نیست و AP هنگام ارسال چند رادیو ری‌استارت می‌شود.",
+   "en": "The PoE budget or AP power is insufficient and the AP reboots when several radios transmit."
+  },
+  "symptoms": {
+   "fa": [
+    "AP هنگام بار بالا ری‌استارت می‌شود",
+    "AP با آداپتور جداگانه پایدار است",
+    "بودجه PoE سوئیچ نزدیک حد است"
+   ],
+   "en": [
+    "The AP reboots under load",
+    "The AP is stable with a separate adapter",
+    "The switch PoE budget is near its limit"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "توان مصرفی AP از بودجه پورت بیشتر است",
+    "کابل یا Injector افت توان دارد"
+   ],
+   "en": [
+    "AP draw exceeds the port budget",
+    "The cable or injector drops power"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنترلر بی‌سیم و پلن RF",
+    "نام SSID و روش احراز هویت"
+   ],
+   "en": [
+    "Access to the wireless controller and RF plan",
+    "The SSID name and authentication method"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: AP هنگام بار بالا ری‌استارت می‌شود",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: توان مصرفی AP از بودجه پورت بیشتر است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The AP reboots under load",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: AP draw exceeds the port budget",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "AP را به پورت با بودجه کافی منتقل کنید",
+    "Injector یا آداپتور مناسب اضافه کنید"
+   ],
+   "en": [
+    "Move the AP to a port with sufficient budget",
+    "Add a suitable injector or adapter"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show interfaces» را اجرا و تأیید کنید: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: AP هنگام بار بالا ری‌استارت می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show interfaces' and confirm: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Confirm the original symptom is gone: The AP reboots under load",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تنظیم رادیو یا SSID تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed radio or SSID setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر کانال و توان را در ساعات کم‌ترافیک انجام دهید",
+    "قبل از تغییر، نقشه پوشش فعلی را ثبت کنید"
+   ],
+   "en": [
+    "Change channel and power in low-traffic hours",
+    "Record the current coverage map before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی RF یا Roaming در سطح سایت مربوط است، به تیم بی‌سیم ارجاع دهید.",
+   "en": "If the issue concerns site-level RF design or roaming, escalate to the wireless team."
+  },
+  "images": [
+   {
+    "file": "diagrams/wifi-channels.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با مشکل توان یا بودجه PoE اکسس‌پوینت",
+     "en": "Illustrative diagram for Access point power / PoE budget issue"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Wireless networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/wlan/wlan-top"
+   },
+   {
+    "title": "Microsoft Learn - Netsh WLAN commands",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "PoE budget",
+    "AP reboot",
+    "802.3at",
+    "power"
+   ],
+   "en": [
+    "PoE budget",
+    "AP reboot",
+    "802.3at",
+    "power"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

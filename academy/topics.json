@@ -1,0 +1,1757 @@
+[
+ {
+  "id": "NET-001",
+  "category_id": "NET",
+  "title": {
+   "fa": "قطع بودن لینک شبکه (کابل جدا شده)",
+   "en": "Network link is down (cable unplugged)"
+  },
+  "hint": "No link LED, Windows reports a disconnected adapter."
+ },
+ {
+  "id": "NET-002",
+  "category_id": "NET",
+  "title": {
+   "fa": "پریدن لینک و خطای CRC روی پورت سوئیچ",
+   "en": "Link flaps and CRC errors on a switch port"
+  },
+  "hint": "Interface resets repeatedly with input errors and CRC counters."
+ },
+ {
+  "id": "NET-003",
+  "category_id": "NET",
+  "title": {
+   "fa": "تداخل آدرس IP تکراری",
+   "en": "Duplicate IP address conflict"
+  },
+  "hint": "Windows shows an IP conflict warning and connectivity drops."
+ },
+ {
+  "id": "NET-004",
+  "category_id": "NET",
+  "title": {
+   "fa": "تداخل یا جعل MAC Address",
+   "en": "MAC address conflict or spoofing"
+  },
+  "hint": "Switch MAC table flaps between two ports."
+ },
+ {
+  "id": "NET-005",
+  "category_id": "NET",
+  "title": {
+   "fa": "خاموش بودن پورت سوئیچ به‌صورت مدیریتی",
+   "en": "Switch port is administratively down"
+  },
+  "hint": "Port shows down/down and carries no traffic."
+ },
+ {
+  "id": "NET-006",
+  "category_id": "NET",
+  "title": {
+   "fa": "عدم تطابق VLAN روی پورت Access",
+   "en": "VLAN mismatch on an access port"
+  },
+  "hint": "Client gets no DHCP address after a port move."
+ },
+ {
+  "id": "NET-007",
+  "category_id": "NET",
+  "title": {
+   "fa": "طوفان Broadcast یا لوپ سوئیچینگ",
+   "en": "Broadcast storm or switching loop"
+  },
+  "hint": "Network slows to a halt, CPU on switches rises."
+ },
+ {
+  "id": "NET-008",
+  "category_id": "NET",
+  "title": {
+   "fa": "بلاک شدن Spanning Tree و تغییر توپولوژی",
+   "en": "Spanning Tree blocking and topology changes"
+  },
+  "hint": "Unexpected blocked ports and frequent TCN messages."
+ },
+ {
+  "id": "NET-009",
+  "category_id": "NET",
+  "title": {
+   "fa": "تشکیل نشدن EtherChannel / LACP",
+   "en": "EtherChannel / LACP bundle does not form"
+  },
+  "hint": "Port-channel stays down and member ports are suspended."
+ },
+ {
+  "id": "NET-010",
+  "category_id": "NET",
+  "title": {
+   "fa": "عدم تطابق سرعت و Duplex",
+   "en": "Speed and duplex mismatch"
+  },
+  "hint": "Late collisions, low throughput, half-duplex reported."
+ },
+ {
+  "id": "NET-011",
+  "category_id": "NET",
+  "title": {
+   "fa": "روشن نشدن دستگاه PoE",
+   "en": "PoE device does not power on"
+  },
+  "hint": "IP phone or AP has no power on the switch port."
+ },
+ {
+  "id": "NET-012",
+  "category_id": "NET",
+  "title": {
+   "fa": "اشباع لینک بالادست روی سوئیچ مدیریت‌نشده",
+   "en": "Uplink saturation on an unmanaged switch"
+  },
+  "hint": "Whole segment is slow at busy hours."
+ },
+ {
+  "id": "NET-013",
+  "category_id": "NET",
+  "title": {
+   "fa": "عدم تطابق Jumbo Frame",
+   "en": "Jumbo frame mismatch"
+  },
+  "hint": "Large packets drop while small pings succeed."
+ },
+ {
+  "id": "NET-014",
+  "category_id": "NET",
+  "title": {
+   "fa": "خرابی کارت شبکه بعد از آپدیت درایور",
+   "en": "Network adapter fails after a driver update"
+  },
+  "hint": "Adapter disappears or shows code 10/31 after update."
+ },
+ {
+  "id": "NET-015",
+  "category_id": "NET",
+  "title": {
+   "fa": "نبودن کارت شبکه در Device Manager",
+   "en": "Network adapter missing from Device Manager"
+  },
+  "hint": "No network adapter listed, unknown device present."
+ },
+ {
+  "id": "NET-016",
+  "category_id": "NET",
+  "title": {
+   "fa": "کار نکردن Wake-on-LAN",
+   "en": "Wake-on-LAN does not wake the PC"
+  },
+  "hint": "Magic packet sent but the host stays off."
+ },
+ {
+  "id": "NET-017",
+  "category_id": "NET",
+  "title": {
+   "fa": "مشکل Teaming کارت شبکه سرور",
+   "en": "Server NIC teaming / LBFO problems"
+  },
+  "hint": "Team is down or traffic uses only one member."
+ },
+ {
+  "id": "NET-018",
+  "category_id": "NET",
+  "title": {
+   "fa": "رد شدن کابل یا پچ‌پنل در تست",
+   "en": "Cable or patch panel fails certification"
+  },
+  "hint": "Cable tester reports NEXT/return-loss failures."
+ },
+ {
+  "id": "NET-019",
+  "category_id": "NET",
+  "title": {
+   "fa": "شمارنده خطای بالا روی اینترفیس",
+   "en": "High error counters on an interface"
+  },
+  "hint": "CRC, runts and giants increase continuously."
+ },
+ {
+  "id": "NET-020",
+  "category_id": "NET",
+  "title": {
+   "fa": "قطعی متناوب اتصال به یک هاست خاص",
+   "en": "Intermittent connectivity to a single host"
+  },
+  "hint": "Only one server is unreachable, others are fine."
+ },
+ {
+  "id": "IP-001",
+  "category_id": "IP",
+  "title": {
+   "fa": "گرفتن آدرس APIPA 169.254 توسط کلاینت",
+   "en": "Client gets an APIPA 169.254 address"
+  },
+  "hint": "Adapter shows 169.254.x.x with no gateway."
+ },
+ {
+  "id": "IP-002",
+  "category_id": "IP",
+  "title": {
+   "fa": "نگرفتن Lease از DHCP",
+   "en": "DHCP client does not receive a lease"
+  },
+  "hint": "ipconfig /renew times out."
+ },
+ {
+  "id": "IP-003",
+  "category_id": "IP",
+  "title": {
+   "fa": "پر شدن Scope در DHCP",
+   "en": "DHCP scope is exhausted"
+  },
+  "hint": "New clients fail while existing leases still work."
+ },
+ {
+  "id": "IP-004",
+  "category_id": "IP",
+  "title": {
+   "fa": "وجود DHCP Server جعلی در شبکه",
+   "en": "Rogue DHCP server on the network"
+  },
+  "hint": "Clients receive a wrong gateway or DNS."
+ },
+ {
+  "id": "IP-005",
+  "category_id": "IP",
+  "title": {
+   "fa": "نبود DHCP Relay روی VLAN",
+   "en": "DHCP relay (helper) missing on a VLAN"
+  },
+  "hint": "One VLAN gets no addresses, others are fine."
+ },
+ {
+  "id": "IP-006",
+  "category_id": "IP",
+  "title": {
+   "fa": "آدرس استاتیک داخل محدوده DHCP",
+   "en": "Static address inside the DHCP range"
+  },
+  "hint": "Periodic IP conflicts from a manually set address."
+ },
+ {
+  "id": "IP-007",
+  "category_id": "IP",
+  "title": {
+   "fa": "اشتباه بودن Subnet Mask",
+   "en": "Wrong subnet mask breaks communication"
+  },
+  "hint": "Hosts on the same wire cannot reach each other."
+ },
+ {
+  "id": "IP-008",
+  "category_id": "IP",
+  "title": {
+   "fa": "اشتباه بودن Default Gateway",
+   "en": "Wrong default gateway"
+  },
+  "hint": "Local pings work, remote networks fail."
+ },
+ {
+  "id": "IP-009",
+  "category_id": "IP",
+  "title": {
+   "fa": "چند Default Gateway و متریک",
+   "en": "Multiple default gateways / metrics"
+  },
+  "hint": "Traffic leaves through the wrong interface."
+ },
+ {
+  "id": "IP-010",
+  "category_id": "IP",
+  "title": {
+   "fa": "اعمال نشدن Reservation در DHCP",
+   "en": "DHCP reservation is not applied"
+  },
+  "hint": "Device keeps getting a different address."
+ },
+ {
+  "id": "IP-011",
+  "category_id": "IP",
+  "title": {
+   "fa": "تمدید نشدن Lease",
+   "en": "DHCP lease does not renew"
+  },
+  "hint": "Address drops after half of the lease time."
+ },
+ {
+  "id": "IP-012",
+  "category_id": "IP",
+  "title": {
+   "fa": "داشتن تنها آدرس Link-Local در IPv6",
+   "en": "IPv6 only gets a link-local address"
+  },
+  "hint": "No global IPv6 address and no IPv6 routing."
+ },
+ {
+  "id": "IP-013",
+  "category_id": "IP",
+  "title": {
+   "fa": "تداخل در IPv6 Duplicate Address Detection",
+   "en": "IPv6 duplicate address detection conflict"
+  },
+  "hint": "Duplicate address detected in the event log."
+ },
+ {
+  "id": "IP-014",
+  "category_id": "IP",
+  "title": {
+   "fa": "خطای محاسبه VLSM و ساب‌نت",
+   "en": "VLSM / subnet calculation error"
+  },
+  "hint": "Overlapping subnets or wrong host ranges."
+ },
+ {
+  "id": "IP-015",
+  "category_id": "IP",
+  "title": {
+   "fa": "پر شدن Pool وای‌فای مهمان",
+   "en": "Guest Wi-Fi pool exhausted"
+  },
+  "hint": "Guests cannot connect at peak hours."
+ },
+ {
+  "id": "DNS-001",
+  "category_id": "DNS",
+  "title": {
+   "fa": "خطای NXDOMAIN در resolve نام",
+   "en": "Name resolution returns NXDOMAIN"
+  },
+  "hint": "nslookup says non-existent domain for a valid host."
+ },
+ {
+  "id": "DNS-002",
+  "category_id": "DNS",
+  "title": {
+   "fa": "دسترس‌ناپذیری DNS Server",
+   "en": "DNS server is unreachable"
+  },
+  "hint": "Queries time out on UDP/TCP 53."
+ },
+ {
+  "id": "DNS-003",
+  "category_id": "DNS",
+  "title": {
+   "fa": "استفاده کلاینت از DNS اشتباه",
+   "en": "Client uses the wrong DNS servers"
+  },
+  "hint": "Internal names fail while Internet names work."
+ },
+ {
+  "id": "DNS-004",
+  "category_id": "DNS",
+  "title": {
+   "fa": "اشتباه بودن DNS Suffix Search List",
+   "en": "DNS suffix search list is wrong"
+  },
+  "hint": "Short names fail but FQDN works."
+ },
+ {
+  "id": "DNS-005",
+  "category_id": "DNS",
+  "title": {
+   "fa": "رکوردهای قدیمی DNS و Scavenging",
+   "en": "Stale DNS records and scavenging"
+  },
+  "hint": "Old hosts resolve to decommissioned IPs."
+ },
+ {
+  "id": "DNS-006",
+  "category_id": "DNS",
+  "title": {
+   "fa": "خرابی Forwarder روی DNS Server",
+   "en": "Forwarder failure on the DNS server"
+  },
+  "hint": "Internal names work, external names fail."
+ },
+ {
+  "id": "DNS-007",
+  "category_id": "DNS",
+  "title": {
+   "fa": "پیکربندی اشتباه Conditional Forwarder",
+   "en": "Conditional forwarder misconfiguration"
+  },
+  "hint": "Partner-domain names do not resolve."
+ },
+ {
+  "id": "DNS-008",
+  "category_id": "DNS",
+  "title": {
+   "fa": "خرابی Replication زون DNS",
+   "en": "DNS zone replication failure"
+  },
+  "hint": "Records exist on one DC but not another."
+ },
+ {
+  "id": "DNS-009",
+  "category_id": "DNS",
+  "title": {
+   "fa": "رد شدن Dynamic Update امن",
+   "en": "Secure dynamic update is rejected"
+  },
+  "hint": "Clients cannot register their A record."
+ },
+ {
+  "id": "DNS-010",
+  "category_id": "DNS",
+  "title": {
+   "fa": "رکورد تکراری A و PTR",
+   "en": "Duplicate A and PTR records"
+  },
+  "hint": "Round-robin to a dead address."
+ },
+ {
+  "id": "DNS-011",
+  "category_id": "DNS",
+  "title": {
+   "fa": "هک شدن DNS یا مسمومیت کش",
+   "en": "DNS hijacking or cache poisoning"
+  },
+  "hint": "Unexpected addresses returned for well-known sites."
+ },
+ {
+  "id": "DNS-012",
+  "category_id": "DNS",
+  "title": {
+   "fa": "خطای اعتبارسنجی DNSSEC",
+   "en": "DNSSEC validation failure"
+  },
+  "hint": "SERVFAIL for signed zones."
+ },
+ {
+  "id": "DNS-013",
+  "category_id": "DNS",
+  "title": {
+   "fa": "DNS دوگانه داخلی و خارجی",
+   "en": "Split-brain DNS for internal and external names"
+  },
+  "hint": "Internal users get the public IP or vice versa."
+ },
+ {
+  "id": "DNS-014",
+  "category_id": "DNS",
+  "title": {
+   "fa": "کندی resolve نام با Timeout",
+   "en": "Slow DNS resolution with timeouts"
+  },
+  "hint": "First query takes seconds, later ones are fast."
+ },
+ {
+  "id": "DNS-015",
+  "category_id": "DNS",
+  "title": {
+   "fa": "نبود رکورد PTR برای Reverse Lookup",
+   "en": "Missing PTR record for reverse lookup"
+  },
+  "hint": "Reverse lookups fail and some apps log slowly."
+ },
+ {
+  "id": "ROUTE-001",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "نبود مسیر به شبکه مقصد",
+   "en": "No route to the destination network"
+  },
+  "hint": "Destination unreachable from one segment."
+ },
+ {
+  "id": "ROUTE-002",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "مسیریابی نامتقارن",
+   "en": "Asymmetric routing"
+  },
+  "hint": "Connections open but data stalls or firewalls drop."
+ },
+ {
+  "id": "ROUTE-003",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "لوپ مسیریابی و TTL Exceeded",
+   "en": "Routing loop and TTL exceeded"
+  },
+  "hint": "tracert repeats the same hops."
+ },
+ {
+  "id": "ROUTE-004",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "از دست رفتن Default Route",
+   "en": "Default route lost after a change"
+  },
+  "hint": "Internet works locally but not from remote sites."
+ },
+ {
+  "id": "ROUTE-005",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "دسترس‌ناپذیری Next Hop مسیر استاتیک",
+   "en": "Static route next hop unreachable"
+  },
+  "hint": "Route exists but is not installed or not used."
+ },
+ {
+  "id": "ROUTE-006",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "تشکیل نشدن همسایگی OSPF",
+   "en": "OSPF neighbor does not form"
+  },
+  "hint": "Neighbor stuck in INIT or EXSTART."
+ },
+ {
+  "id": "ROUTE-007",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "عدم تطابق Area یا Stub در OSPF",
+   "en": "OSPF area or stub mismatch"
+  },
+  "hint": "Adjacency forms then drops; LSAs missing."
+ },
+ {
+  "id": "ROUTE-008",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "گیر کردن EIGRP در حالت Active",
+   "en": "EIGRP stuck in active"
+  },
+  "hint": "Route never converges, SIA messages appear."
+ },
+ {
+  "id": "ROUTE-009",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "گیر کردن Session BGP در Idle/Active",
+   "en": "BGP session stuck in Idle or Active"
+  },
+  "hint": "No prefixes exchanged with the peer."
+ },
+ {
+  "id": "ROUTE-010",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "اعلام نشدن Prefix توسط BGP",
+   "en": "BGP does not advertise a prefix"
+  },
+  "hint": "Peer sees fewer routes than expected."
+ },
+ {
+  "id": "ROUTE-011",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "Split Brain در HSRP / VRRP",
+   "en": "HSRP / VRRP split brain"
+  },
+  "hint": "Two gateways answer for the same virtual IP."
+ },
+ {
+  "id": "ROUTE-012",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "Down بودن اینترفیس VLAN (SVI)",
+   "en": "VLAN interface (SVI) is down"
+  },
+  "hint": "Inter-VLAN traffic fails while physical ports are up."
+ },
+ {
+  "id": "ROUTE-013",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "MTU و Fragmentation در مسیر Routed",
+   "en": "MTU and fragmentation on a routed path"
+  },
+  "hint": "Ping works, large transfers hang."
+ },
+ {
+  "id": "ROUTE-014",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "اعمال نشدن Policy-Based Routing",
+   "en": "Policy-based routing is not applied"
+  },
+  "hint": "Traffic uses the default path instead of the policy."
+ },
+ {
+  "id": "ROUTE-015",
+  "category_id": "ROUTE",
+  "title": {
+   "fa": "لوپ Redistribution بین پروتکل‌ها",
+   "en": "Redistribution loop between protocols"
+  },
+  "hint": "Routes oscillate and CPU rises."
+ },
+ {
+  "id": "WAN-001",
+  "category_id": "WAN",
+  "title": {
+   "fa": "قطع شدن لینک ISP (LOS)",
+   "en": "ISP circuit is down (LOS)"
+  },
+  "hint": "Optical loss LED and no carrier."
+ },
+ {
+  "id": "WAN-002",
+  "category_id": "WAN",
+  "title": {
+   "fa": "شکست احراز هویت PPPoE",
+   "en": "PPPoE authentication fails"
+  },
+  "hint": "Dialer stays up/down with auth errors."
+ },
+ {
+  "id": "WAN-003",
+  "category_id": "WAN",
+  "title": {
+   "fa": "Latency و Jitter بالا روی WAN",
+   "en": "High latency and jitter on the WAN"
+  },
+  "hint": "Voice and video break up across sites."
+ },
+ {
+  "id": "WAN-004",
+  "category_id": "WAN",
+  "title": {
+   "fa": "Packet Loss روی لینک ISP",
+   "en": "Packet loss on the ISP circuit"
+  },
+  "hint": "Loss grows with packet size or at peak hours."
+ },
+ {
+  "id": "WAN-005",
+  "category_id": "WAN",
+  "title": {
+   "fa": "مشکل MTU/MSS روی PPPoE یا VPN",
+   "en": "MTU / MSS problems on PPPoE or VPN"
+  },
+  "hint": "Pages load partially and large packets vanish."
+ },
+ {
+  "id": "WAN-006",
+  "category_id": "WAN",
+  "title": {
+   "fa": "سوئیچ نشدن Dual WAN Failover",
+   "en": "Dual WAN failover does not switch"
+  },
+  "hint": "Primary link dies but traffic does not move."
+ },
+ {
+  "id": "WAN-007",
+  "category_id": "WAN",
+  "title": {
+   "fa": "تغییر IP عمومی و قدیمی شدن DDNS",
+   "en": "Public IP changed and DDNS is stale"
+  },
+  "hint": "Remote access fails after an ISP change."
+ },
+ {
+  "id": "WAN-008",
+  "category_id": "WAN",
+  "title": {
+   "fa": "بلاک شدن دسترسی ورودی با CGNAT",
+   "en": "CGNAT blocks inbound access"
+  },
+  "hint": "WAN IP is in 100.64.0.0/10."
+ },
+ {
+  "id": "WAN-009",
+  "category_id": "WAN",
+  "title": {
+   "fa": "اشباع لینک WAN",
+   "en": "WAN link is saturated"
+  },
+  "hint": "Upload or download pegged at line rate."
+ },
+ {
+  "id": "WAN-010",
+  "category_id": "WAN",
+  "title": {
+   "fa": "عدم تطابق Duplex با CPE مخابرات",
+   "en": "Duplex mismatch with the ISP CPE"
+  },
+  "hint": "Collisions and slow throughput on the handoff."
+ },
+ {
+  "id": "WAN-011",
+  "category_id": "WAN",
+  "title": {
+   "fa": "دریافت نشدن Default Route از BGP",
+   "en": "BGP default route is not received"
+  },
+  "hint": "No 0.0.0.0/0 in the routing table."
+ },
+ {
+  "id": "WAN-012",
+  "category_id": "WAN",
+  "title": {
+   "fa": "افت کیفیت VoIP روی WAN",
+   "en": "VoIP / SIP quality degrades over WAN"
+  },
+  "hint": "One-way audio and dropped calls."
+ },
+ {
+  "id": "WAN-013",
+  "category_id": "WAN",
+  "title": {
+   "fa": "Throughput پایین TCP",
+   "en": "Low TCP throughput (window scaling)"
+  },
+  "hint": "Speed is low only on high-latency links."
+ },
+ {
+  "id": "WAN-014",
+  "category_id": "WAN",
+  "title": {
+   "fa": "کندی DNS فقط روی لینک WAN",
+   "en": "DNS is slow only over the WAN link"
+  },
+  "hint": "Resolution is fast locally, slow at branch."
+ },
+ {
+  "id": "WAN-015",
+  "category_id": "WAN",
+  "title": {
+   "fa": "خطای ماژول SFP فیبر",
+   "en": "Fiber SFP module reports errors"
+  },
+  "hint": "Interface flaps with optical power alarms."
+ },
+ {
+  "id": "WIFI-001",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "سیگنال ضعیف و RSSI پایین",
+   "en": "Weak Wi-Fi signal and low RSSI"
+  },
+  "hint": "Clients drop when moving away from the AP."
+ },
+ {
+  "id": "WIFI-002",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "تداخل کانال در باند 2.4 گیگاهرتز",
+   "en": "2.4 GHz channel interference"
+  },
+  "hint": "Throughput collapses in dense areas."
+ },
+ {
+  "id": "WIFI-003",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "پخش نشدن SSID",
+   "en": "SSID is not broadcast"
+  },
+  "hint": "Network is not visible in the client list."
+ },
+ {
+  "id": "WIFI-004",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "عدم Association کلاینت (خطای احراز هویت)",
+   "en": "Client cannot associate (authentication failure)"
+  },
+  "hint": "Association rejected or repeatedly retried."
+ },
+ {
+  "id": "WIFI-005",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "شکست احراز هویت 802.1X/EAP",
+   "en": "802.1X / EAP authentication fails"
+  },
+  "hint": "Domain clients cannot join the corporate SSID."
+ },
+ {
+  "id": "WIFI-006",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "پسورد اشتباه وای‌فای بعد از تغییر کلید",
+   "en": "Wrong Wi-Fi password after key rotation"
+  },
+  "hint": "Saved profile fails after a PSK change."
+ },
+ {
+  "id": "WIFI-007",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "Roaming نکردن کلاینت (Sticky Client)",
+   "en": "Sticky client does not roam"
+  },
+  "hint": "Client stays on a weak AP."
+ },
+ {
+  "id": "WIFI-008",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "شکست DHCP روی VLAN بی‌سیم",
+   "en": "DHCP fails on the wireless VLAN"
+  },
+  "hint": "Association succeeds but no address is assigned."
+ },
+ {
+  "id": "WIFI-009",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "نمایش داده نشدن Captive Portal",
+   "en": "Captive portal does not appear"
+  },
+  "hint": "Guest device connects but cannot browse or log in."
+ },
+ {
+  "id": "WIFI-010",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "Throughput پایین در باند 5 گیگاهرتز",
+   "en": "Low throughput on 5 GHz"
+  },
+  "hint": "Strong signal but low speed."
+ },
+ {
+  "id": "WIFI-011",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "غیرفعال شدن کانال با رویداد DFS",
+   "en": "DFS radar event disables the channel"
+  },
+  "hint": "AP suddenly changes channel or stops transmitting."
+ },
+ {
+  "id": "WIFI-012",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "بلاک شدن دسترسی لازم با Guest Isolation",
+   "en": "Guest isolation blocks required access"
+  },
+  "hint": "Guests cannot reach an internal printer or portal."
+ },
+ {
+  "id": "WIFI-013",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "مشکل اتصال به SSID مخفی",
+   "en": "Hidden SSID connection problems"
+  },
+  "hint": "Some devices will not join a hidden network."
+ },
+ {
+  "id": "WIFI-014",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "افت کلاینت Wi-Fi 6 به 802.11n",
+   "en": "Wi-Fi 6 client falls back to 802.11n"
+  },
+  "hint": "New laptop negotiates a legacy rate."
+ },
+ {
+  "id": "WIFI-015",
+  "category_id": "WIFI",
+  "title": {
+   "fa": "مشکل توان یا بودجه PoE اکسس‌پوینت",
+   "en": "Access point power / PoE budget issue"
+  },
+  "hint": "AP reboots when several radios transmit."
+ },
+ {
+  "id": "FW-001",
+  "category_id": "FW",
+  "title": {
+   "fa": "بلاک شدن ترافیک با Policy",
+   "en": "Traffic is blocked by policy (implicit deny)"
+  },
+  "hint": "Connection times out with deny logs."
+ },
+ {
+  "id": "FW-002",
+  "category_id": "FW",
+  "title": {
+   "fa": "کار نکردن NAT",
+   "en": "NAT is not translating"
+  },
+  "hint": "Private addresses appear on the Internet side."
+ },
+ {
+  "id": "FW-003",
+  "category_id": "FW",
+  "title": {
+   "fa": "کار نکردن Port Forwarding",
+   "en": "Port forwarding does not work"
+  },
+  "hint": "External clients cannot reach an internal service."
+ },
+ {
+  "id": "FW-004",
+  "category_id": "FW",
+  "title": {
+   "fa": "شکست Hairpin NAT برای کلاینت داخلی",
+   "en": "Hairpin NAT fails for internal clients"
+  },
+  "hint": "Public URL works outside but not inside."
+ },
+ {
+  "id": "FW-005",
+  "category_id": "FW",
+  "title": {
+   "fa": "پر شدن Session Table فایروال",
+   "en": "Firewall session table is full"
+  },
+  "hint": "New connections drop while old ones work."
+ },
+ {
+  "id": "FW-006",
+  "category_id": "FW",
+  "title": {
+   "fa": "بلاک شدن ترافیک سالم با IPS/AV",
+   "en": "IPS or antivirus blocks legitimate traffic"
+  },
+  "hint": "A business app breaks after a signature update."
+ },
+ {
+  "id": "FW-007",
+  "category_id": "FW",
+  "title": {
+   "fa": "بلاک شدن کاربران مجاز با Geo-Blocking",
+   "en": "Geo-blocking blocks legitimate users"
+  },
+  "hint": "Remote staff cannot reach the VPN portal."
+ },
+ {
+  "id": "FW-008",
+  "category_id": "FW",
+  "title": {
+   "fa": "خرابی برنامه با SSL Inspection",
+   "en": "SSL inspection breaks an application"
+  },
+  "hint": "Certificate errors and pinned apps fail."
+ },
+ {
+  "id": "FW-009",
+  "category_id": "FW",
+  "title": {
+   "fa": "شکست Failover در HA فایروال",
+   "en": "Firewall HA failover fails"
+  },
+  "hint": "Secondary does not take over."
+ },
+ {
+  "id": "FW-010",
+  "category_id": "FW",
+  "title": {
+   "fa": "پنهان شدن Policy با Rule Shadowing",
+   "en": "Rule shadowing hides a policy"
+  },
+  "hint": "A permit rule never matches."
+ },
+ {
+  "id": "FW-011",
+  "category_id": "FW",
+  "title": {
+   "fa": "Timeout زودهنگام Sessionهای Idle",
+   "en": "Idle sessions time out too early"
+  },
+  "hint": "Long-lived sessions drop after minutes."
+ },
+ {
+  "id": "FW-012",
+  "category_id": "FW",
+  "title": {
+   "fa": "Drop شدن پکت‌های Fragmented",
+   "en": "Fragmented packets are dropped"
+  },
+  "hint": "Large UDP or ESP traffic fails."
+ },
+ {
+  "id": "FW-013",
+  "category_id": "FW",
+  "title": {
+   "fa": "فعال شدن محافظت DoS روی ترافیک عادی",
+   "en": "DoS protection triggers on normal traffic"
+  },
+  "hint": "Legitimate bursts are blocked."
+ },
+ {
+  "id": "FW-014",
+  "category_id": "FW",
+  "title": {
+   "fa": "قفل شدن دسترسی مدیر",
+   "en": "Administrator access is locked out"
+  },
+  "hint": "Admin UI rejects logins after failed attempts."
+ },
+ {
+  "id": "FW-015",
+  "category_id": "FW",
+  "title": {
+   "fa": "پر شدن دیسک لاگ فایروال",
+   "en": "Log disk is full on the firewall"
+  },
+  "hint": "Logging stops and the device warns."
+ },
+ {
+  "id": "VPN-001",
+  "category_id": "VPN",
+  "title": {
+   "fa": "شکست فاز ۱ IPsec",
+   "en": "IPsec phase 1 fails"
+  },
+  "hint": "Tunnel stuck at phase 1 with no proposal match."
+ },
+ {
+  "id": "VPN-002",
+  "category_id": "VPN",
+  "title": {
+   "fa": "عدم تطابق فاز ۲ و Traffic Selector",
+   "en": "IPsec phase 2 / traffic selector mismatch"
+  },
+  "hint": "Phase 1 is up, phase 2 never completes."
+ },
+ {
+  "id": "VPN-003",
+  "category_id": "VPN",
+  "title": {
+   "fa": "عدم تطابق Pre-Shared Key",
+   "en": "Pre-shared key mismatch"
+  },
+  "hint": "Authentication fails on both peers."
+ },
+ {
+  "id": "VPN-004",
+  "category_id": "VPN",
+  "title": {
+   "fa": "عدم تطابق نسخه IKE",
+   "en": "IKE version mismatch"
+  },
+  "hint": "Peer expects IKEv1 while the local side uses IKEv2."
+ },
+ {
+  "id": "VPN-005",
+  "category_id": "VPN",
+  "title": {
+   "fa": "مشکل NAT-T و عبور ESP",
+   "en": "NAT-T / ESP passthrough problem"
+  },
+  "hint": "Tunnel works on one ISP but not another."
+ },
+ {
+  "id": "VPN-006",
+  "category_id": "VPN",
+  "title": {
+   "fa": "اتصال VPN بدون عبور ترافیک",
+   "en": "VPN connects but no traffic flows"
+  },
+  "hint": "Client gets an address but nothing loads."
+ },
+ {
+  "id": "VPN-007",
+  "category_id": "VPN",
+  "title": {
+   "fa": "شکست ورود به پورتال SSL VPN",
+   "en": "SSL VPN portal login fails"
+  },
+  "hint": "Portal returns an authentication or certificate error."
+ },
+ {
+  "id": "VPN-008",
+  "category_id": "VPN",
+  "title": {
+   "fa": "resolve نشدن نام داخلی روی VPN",
+   "en": "Internal names do not resolve over VPN"
+  },
+  "hint": "IPs work, hostnames do not."
+ },
+ {
+  "id": "VPN-009",
+  "category_id": "VPN",
+  "title": {
+   "fa": "قطع مکرر VPN (DPD)",
+   "en": "VPN disconnects frequently (DPD)"
+  },
+  "hint": "Tunnel drops every few minutes."
+ },
+ {
+  "id": "VPN-010",
+  "category_id": "VPN",
+  "title": {
+   "fa": "Throughput پایین VPN",
+   "en": "Low VPN throughput (MTU)"
+  },
+  "hint": "Speed is a fraction of the link rate."
+ },
+ {
+  "id": "VPN-011",
+  "category_id": "VPN",
+  "title": {
+   "fa": "شکست RDP روی VPN",
+   "en": "RDP over VPN fails"
+  },
+  "hint": "RDP times out although ping succeeds."
+ },
+ {
+  "id": "VPN-012",
+  "category_id": "VPN",
+  "title": {
+   "fa": "تداخل ساب‌نت در Site-to-Site",
+   "en": "Site-to-site subnet overlap"
+  },
+  "hint": "Remote and local networks use the same range."
+ },
+ {
+  "id": "VPN-013",
+  "category_id": "VPN",
+  "title": {
+   "fa": "شکست Handshake در WireGuard",
+   "en": "WireGuard handshake fails"
+  },
+  "hint": "No handshake and no traffic counters."
+ },
+ {
+  "id": "VPN-014",
+  "category_id": "VPN",
+  "title": {
+   "fa": "خطای 789 یا 691 کلاینت L2TP",
+   "en": "L2TP client error 789 or 691"
+  },
+  "hint": "Windows VPN client fails to connect."
+ },
+ {
+  "id": "VPN-015",
+  "category_id": "VPN",
+  "title": {
+   "fa": "منقضی شدن گواهی کلاینت VPN",
+   "en": "VPN client certificate expired"
+  },
+  "hint": "Certificate-based VPN rejects all clients."
+ },
+ {
+  "id": "SRV-001",
+  "category_id": "SRV",
+  "title": {
+   "fa": "پاسخ سرور به Ping ولی بسته بودن پورت",
+   "en": "Server responds to ping but the port is closed"
+  },
+  "hint": "Ping succeeds, application connection is refused."
+ },
+ {
+  "id": "SRV-002",
+  "category_id": "SRV",
+  "title": {
+   "fa": "استارت نشدن سرویس (وابستگی)",
+   "en": "Windows service fails to start (dependency)"
+  },
+  "hint": "Service stops with error 1068 or 1053."
+ },
+ {
+  "id": "SRV-003",
+  "category_id": "SRV",
+  "title": {
+   "fa": "منقضی شدن پسورد اکانت سرویس",
+   "en": "Service account password expired"
+  },
+  "hint": "Services fail after a password policy change."
+ },
+ {
+  "id": "SRV-004",
+  "category_id": "SRV",
+  "title": {
+   "fa": "CPU بالای مداوم روی سرور",
+   "en": "Sustained high CPU on a server"
+  },
+  "hint": "CPU stays above 90% with no obvious process."
+ },
+ {
+  "id": "SRV-005",
+  "category_id": "SRV",
+  "title": {
+   "fa": "نشتی حافظه و کمبود RAM",
+   "en": "Memory leak and low available memory"
+  },
+  "hint": "Available memory falls until the server swaps."
+ },
+ {
+  "id": "SRV-006",
+  "category_id": "SRV",
+  "title": {
+   "fa": "پر شدن درایو سیستم",
+   "en": "System volume is full"
+  },
+  "hint": "C: has no free space and updates fail."
+ },
+ {
+  "id": "SRV-007",
+  "category_id": "SRV",
+  "title": {
+   "fa": "خرابی سرویس Event Log",
+   "en": "Event Log service is corrupted"
+  },
+  "hint": "Event Viewer fails to open or logs are missing."
+ },
+ {
+  "id": "SRV-008",
+  "category_id": "SRV",
+  "title": {
+   "fa": "شکست Replication اکتیو دایرکتوری",
+   "en": "Active Directory replication fails"
+  },
+  "hint": "dcdiag reports replication errors between DCs."
+ },
+ {
+  "id": "SRV-009",
+  "category_id": "SRV",
+  "title": {
+   "fa": "Share نشدن SYSVOL و NETLOGON",
+   "en": "SYSVOL and NETLOGON are not shared"
+  },
+  "hint": "Group Policy does not apply to clients."
+ },
+ {
+  "id": "SRV-010",
+  "category_id": "SRV",
+  "title": {
+   "fa": "پاسخ ندادن DC به LDAP",
+   "en": "Domain controller does not answer LDAP"
+  },
+  "hint": "LDAP binds time out on port 389/636."
+ },
+ {
+  "id": "SRV-011",
+  "category_id": "SRV",
+  "title": {
+   "fa": "اختلاف زمان و شکست Kerberos",
+   "en": "Time skew breaks Kerberos"
+  },
+  "hint": "Authentication fails with clock skew errors."
+ },
+ {
+  "id": "SRV-012",
+  "category_id": "SRV",
+  "title": {
+   "fa": "پیکربندی اشتباه DNS روی DC",
+   "en": "DNS is misconfigured on a domain controller"
+  },
+  "hint": "DCs point to an external DNS server."
+ },
+ {
+  "id": "SRV-013",
+  "category_id": "SRV",
+  "title": {
+   "fa": "توقف سرویس DHCP Server",
+   "en": "DHCP Server service stopped"
+  },
+  "hint": "Scope is configured but no leases are issued."
+ },
+ {
+  "id": "SRV-014",
+  "category_id": "SRV",
+  "title": {
+   "fa": "رد شدن دسترسی به Share",
+   "en": "File share access denied"
+  },
+  "hint": "Access denied despite correct NTFS rights."
+ },
+ {
+  "id": "SRV-015",
+  "category_id": "SRV",
+  "title": {
+   "fa": "عدم تطابق SMB Signing یا نسخه",
+   "en": "SMB signing or version mismatch"
+  },
+  "hint": "Old NAS or scanner cannot connect to the share."
+ },
+ {
+  "id": "SRV-016",
+  "category_id": "SRV",
+  "title": {
+   "fa": "استارت نشدن ماشین مجازی Hyper-V",
+   "en": "Hyper-V virtual machine will not start"
+  },
+  "hint": "VM stuck at starting or fails with a storage error."
+ },
+ {
+  "id": "SRV-017",
+  "category_id": "SRV",
+  "title": {
+   "fa": "قطع شدن iSCSI یا SAN",
+   "en": "iSCSI or SAN storage disconnects"
+  },
+  "hint": "Volumes go offline and disks show retries."
+ },
+ {
+  "id": "SRV-018",
+  "category_id": "SRV",
+  "title": {
+   "fa": "شکست Backup با خطای VSS",
+   "en": "Backup job fails with VSS errors"
+  },
+  "hint": "Snapshot creation fails during backup."
+ },
+ {
+  "id": "SRV-019",
+  "category_id": "SRV",
+  "title": {
+   "fa": "رسیدن به محدودیت اتصال RDP",
+   "en": "RDP connection limit reached"
+  },
+  "hint": "New RDP sessions are refused."
+ },
+ {
+  "id": "SRV-020",
+  "category_id": "SRV",
+  "title": {
+   "fa": "شکست Windows Update روی سرور",
+   "en": "Windows Update fails on a server"
+  },
+  "hint": "Updates fail with 0x800f081f or 0x8024402c."
+ },
+ {
+  "id": "WIN-001",
+  "category_id": "WIN",
+  "title": {
+   "fa": "تحلیل صفحه آبی (BSOD)",
+   "en": "Blue screen (BSOD) analysis"
+  },
+  "hint": "Server or PC reboots with a bugcheck code."
+ },
+ {
+  "id": "WIN-002",
+  "category_id": "WIN",
+  "title": {
+   "fa": "لوپ بوت و Startup Repair",
+   "en": "Boot loop and startup repair"
+  },
+  "hint": "Windows restarts before the desktop appears."
+ },
+ {
+  "id": "WIN-003",
+  "category_id": "WIN",
+  "title": {
+   "fa": "کندی Logon با GPO یا Roaming Profile",
+   "en": "Slow logon due to GPO or roaming profile"
+  },
+  "hint": "Logon takes minutes on the domain."
+ },
+ {
+  "id": "WIN-004",
+  "category_id": "WIN",
+  "title": {
+   "fa": "کرش مکرر Explorer.exe",
+   "en": "Explorer.exe keeps crashing"
+  },
+  "hint": "Taskbar and desktop restart randomly."
+ },
+ {
+  "id": "WIN-005",
+  "category_id": "WIN",
+  "title": {
+   "fa": "گیر کردن Windows Update",
+   "en": "Windows Update is stuck"
+  },
+  "hint": "Updates stay at 0% or fail repeatedly."
+ },
+ {
+  "id": "WIN-006",
+  "category_id": "WIN",
+  "title": {
+   "fa": "کرش برنامه (Event ID 1000)",
+   "en": "Application crash (Event ID 1000)"
+  },
+  "hint": "An app closes with a faulting module in the log."
+ },
+ {
+  "id": "WIN-007",
+  "category_id": "WIN",
+  "title": {
+   "fa": "نبود DLL یا Runtime",
+   "en": "Missing DLL or runtime library"
+  },
+  "hint": "App fails with a missing DLL or 0xc000007b."
+ },
+ {
+  "id": "WIN-008",
+  "category_id": "WIN",
+  "title": {
+   "fa": "خرابی پروفایل کاربر",
+   "en": "Corrupted user profile"
+  },
+  "hint": "Windows loads a temporary profile."
+ },
+ {
+  "id": "WIN-009",
+  "category_id": "WIN",
+  "title": {
+   "fa": "درخواست Recovery بیت‌لاکر در بوت",
+   "en": "BitLocker recovery prompt at boot"
+  },
+  "hint": "BitLocker asks for the recovery key after a firmware change."
+ },
+ {
+  "id": "WIN-010",
+  "category_id": "WIN",
+  "title": {
+   "fa": "بازگرداندن درایور معیوب",
+   "en": "Roll back a faulty driver update"
+  },
+  "hint": "Device fails right after a driver update."
+ },
+ {
+  "id": "WIN-011",
+  "category_id": "WIN",
+  "title": {
+   "fa": "دستگاه ناشناس در Device Manager",
+   "en": "Unknown device in Device Manager"
+  },
+  "hint": "Yellow triangle with no driver installed."
+ },
+ {
+  "id": "WIN-012",
+  "category_id": "WIN",
+  "title": {
+   "fa": "نبود System Restore Point",
+   "en": "System restore point is missing"
+  },
+  "hint": "No restore points are available for rollback."
+ },
+ {
+  "id": "WIN-013",
+  "category_id": "WIN",
+  "title": {
+   "fa": "مصرف بالای دیسک توسط System",
+   "en": "High disk usage by the System process"
+  },
+  "hint": "Disk queue stays at 100% with System."
+ },
+ {
+  "id": "WIN-014",
+  "category_id": "WIN",
+  "title": {
+   "fa": "خرابی Component Store (WinSxS)",
+   "en": "Component store (WinSxS) corruption"
+  },
+  "hint": "DISM reports component store corruption."
+ },
+ {
+  "id": "WIN-015",
+  "category_id": "WIN",
+  "title": {
+   "fa": "اشتباه بودن ساعت سیستم",
+   "en": "System clock is wrong"
+  },
+  "hint": "Time drifts and breaks authentication."
+ },
+ {
+  "id": "WIN-016",
+  "category_id": "WIN",
+  "title": {
+   "fa": "آیکون شبکه بدون اینترنت ولی اینترنت وصل است",
+   "en": "Network icon says no internet but internet works"
+  },
+  "hint": "NCSI probe fails while browsing works."
+ },
+ {
+  "id": "WIN-017",
+  "category_id": "WIN",
+  "title": {
+   "fa": "بلاک شدن برنامه قدیمی با UAC",
+   "en": "UAC blocks a legacy application"
+  },
+  "hint": "Old app needs elevation or fails silently."
+ },
+ {
+  "id": "WIN-018",
+  "category_id": "WIN",
+  "title": {
+   "fa": "بلاک شدن Remote Assistance با فایروال",
+   "en": "Remote Assistance is blocked by firewall"
+  },
+  "hint": "Invitation cannot connect."
+ },
+ {
+  "id": "WIN-019",
+  "category_id": "WIN",
+  "title": {
+   "fa": "خطای فعال‌سازی یا لایسنس ویندوز",
+   "en": "Windows activation or license error"
+  },
+  "hint": "Activation fails with 0xC004F074."
+ },
+ {
+  "id": "WIN-020",
+  "category_id": "WIN",
+  "title": {
+   "fa": "عدم امکان نصب یا اجرای برنامه توسط کاربر",
+   "en": "User cannot install or run an application"
+  },
+  "hint": "Installer blocked by policy or permissions."
+ },
+ {
+  "id": "PRINT-001",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "گیر کردن صف چاپ",
+   "en": "Print queue is stuck"
+  },
+  "hint": "Jobs stay in the queue and nothing prints."
+ },
+ {
+  "id": "PRINT-002",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "نمایش آفلاین پرینتر",
+   "en": "Printer shows offline"
+  },
+  "hint": "Printer pings but Windows marks it offline."
+ },
+ {
+  "id": "PRINT-003",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "کرش مکرر سرویس Spooler",
+   "en": "Print Spooler service keeps crashing"
+  },
+  "hint": "Spooler stops with event 7034 or 7031."
+ },
+ {
+  "id": "PRINT-004",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "درایور اشتباه (PCL و PostScript)",
+   "en": "Wrong driver (PCL vs PostScript)"
+  },
+  "hint": "Garbage output or blank pages."
+ },
+ {
+  "id": "PRINT-005",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "خطای 0x0000011b پرینتر اشتراکی",
+   "en": "Shared printer error 0x0000011b"
+  },
+  "hint": "Connecting to a shared printer fails after updates."
+ },
+ {
+  "id": "PRINT-006",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "ناپایداری پورت WSD",
+   "en": "WSD port is unstable"
+  },
+  "hint": "Printer disappears and reappears."
+ },
+ {
+  "id": "PRINT-007",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "ناپدید شدن کارهای چاپ",
+   "en": "Print jobs disappear from the queue"
+  },
+  "hint": "Jobs vanish without printing."
+ },
+ {
+  "id": "PRINT-008",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "تحمیل پرینتر پیش‌فرض با GPO",
+   "en": "Default printer is forced by GPO"
+  },
+  "hint": "Users cannot keep their default printer."
+ },
+ {
+  "id": "PRINT-009",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "تنظیمات اشتباه Duplex یا اندازه کاغذ",
+   "en": "Duplex or paper size settings are wrong"
+  },
+  "hint": "Output is single-sided or on the wrong paper."
+ },
+ {
+  "id": "PRINT-010",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "شکست Scan to Folder",
+   "en": "Scan-to-folder fails"
+  },
+  "hint": "Scanner cannot write to the share."
+ },
+ {
+  "id": "PRINT-011",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "مجوزهای صف Print Server",
+   "en": "Print server queue permissions"
+  },
+  "hint": "Some users cannot print to a queue."
+ },
+ {
+  "id": "PRINT-012",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "Timeout کار چاپ حجیم",
+   "en": "Large print job times out"
+  },
+  "hint": "Big PDF jobs fail while small jobs work."
+ },
+ {
+  "id": "PRINT-013",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "غیرفعال بودن چاپ رنگی",
+   "en": "Color printing is disabled"
+  },
+  "hint": "Only monochrome output is allowed."
+ },
+ {
+  "id": "PRINT-014",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "تغییر IP پرینتر و قدیمی شدن Port",
+   "en": "Printer IP changed and the port is stale"
+  },
+  "hint": "Queue points to an address that no longer answers."
+ },
+ {
+  "id": "PRINT-015",
+  "category_id": "PRINT",
+  "title": {
+   "fa": "پرینترهای تکراری بعد از نصب درایور",
+   "en": "Duplicate printers after driver install"
+  },
+  "hint": "Several copies of the same printer appear."
+ },
+ {
+  "id": "PERF-001",
+  "category_id": "PERF",
+  "title": {
+   "fa": "Latency بالا تا Gateway",
+   "en": "High latency to the gateway"
+  },
+  "hint": "Ping to the local gateway is slow."
+ },
+ {
+  "id": "PERF-002",
+  "category_id": "PERF",
+  "title": {
+   "fa": "عیب‌یابی Packet Loss",
+   "en": "Packet loss diagnosis"
+  },
+  "hint": "Loss appears only on part of the path."
+ },
+ {
+  "id": "PERF-003",
+  "category_id": "PERF",
+  "title": {
+   "fa": "اشباع پهنای باند توسط یک هاست",
+   "en": "One host saturates the bandwidth"
+  },
+  "hint": "A single PC consumes most of the uplink."
+ },
+ {
+  "id": "PERF-004",
+  "category_id": "PERF",
+  "title": {
+   "fa": "طوفان Broadcast یا Multicast",
+   "en": "Broadcast or multicast storm"
+  },
+  "hint": "Broadcast rate is abnormally high."
+ },
+ {
+  "id": "PERF-005",
+  "category_id": "PERF",
+  "title": {
+   "fa": "خطاها و شمارنده CRC اینترفیس",
+   "en": "Interface errors and CRC counters"
+  },
+  "hint": "CRC and input errors increase over time."
+ },
+ {
+  "id": "PERF-006",
+  "category_id": "PERF",
+  "title": {
+   "fa": "اعمال نشدن QoS برای VoIP",
+   "en": "QoS is not applied for VoIP"
+  },
+  "hint": "Voice quality drops when the link is busy."
+ },
+ {
+  "id": "PERF-007",
+  "category_id": "PERF",
+  "title": {
+   "fa": "نقص داده در مانیتورینگ SNMP",
+   "en": "SNMP monitoring gaps"
+  },
+  "hint": "Graphs show gaps or unknown devices."
+ },
+ {
+  "id": "PERF-008",
+  "category_id": "PERF",
+  "title": {
+   "fa": "نبود داده NetFlow یا sFlow",
+   "en": "NetFlow or sFlow data is missing"
+  },
+  "hint": "Traffic reports are empty."
+ },
+ {
+  "id": "PERF-009",
+  "category_id": "PERF",
+  "title": {
+   "fa": "Bufferbloat و Jitter بالا",
+   "en": "Bufferbloat and high jitter"
+  },
+  "hint": "Latency spikes under load."
+ },
+ {
+  "id": "PERF-010",
+  "category_id": "PERF",
+  "title": {
+   "fa": "Retransmission بالای TCP",
+   "en": "High TCP retransmissions"
+  },
+  "hint": "Throughput drops with many retransmits."
+ },
+ {
+  "id": "PERF-011",
+  "category_id": "PERF",
+  "title": {
+   "fa": "کندی کپی فایل در LAN",
+   "en": "Slow file copy over the LAN"
+  },
+  "hint": "Copy speed is far below link speed."
+ },
+ {
+  "id": "PERF-012",
+  "category_id": "PERF",
+  "title": {
+   "fa": "کندی وای‌فای نسبت به کابل",
+   "en": "Wi-Fi is slower than wired"
+  },
+  "hint": "Wireless clients get a fraction of the wired speed."
+ },
+ {
+  "id": "PERF-013",
+  "category_id": "PERF",
+  "title": {
+   "fa": "نوسان و آلارم‌های تکراری مانیتورینگ",
+   "en": "Monitoring alerts flap"
+  },
+  "hint": "Alerts open and close repeatedly."
+ },
+ {
+  "id": "PERF-014",
+  "category_id": "PERF",
+  "title": {
+   "fa": "دریافت نشدن پیام‌های Syslog",
+   "en": "Syslog messages are not received"
+  },
+  "hint": "The collector shows no events from a device."
+ },
+ {
+  "id": "PERF-015",
+  "category_id": "PERF",
+  "title": {
+   "fa": "انحراف Baseline و برنامه‌ریزی ظرفیت",
+   "en": "Baseline drift and capacity planning"
+  },
+  "hint": "Utilisation grows without any single incident."
+ }
+]

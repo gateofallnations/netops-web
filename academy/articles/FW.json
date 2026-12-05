@@ -1,0 +1,3582 @@
+[
+ {
+  "id": "FW-001",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "بلاک شدن ترافیک با Policy",
+   "en": "Traffic is blocked by policy (implicit deny)"
+  },
+  "summary": {
+   "fa": "ترافیک توسط قانون Deny یا Implicit Deny بلاک می‌شود و اتصال Timeout می‌دهد.",
+   "en": "Traffic is blocked by a deny rule or the implicit deny, so connections time out."
+  },
+  "symptoms": {
+   "fa": [
+    "اتصال Timeout می‌شود و هیچ پاسخ TCP نمی‌آید",
+    "لاگ فایروال Deny برای همان مقصد ثبت می‌کند",
+    "همان سرویس از سگمنت دیگر کار می‌کند"
+   ],
+   "en": [
+    "The connection times out with no TCP reply",
+    "The firewall logs a deny for that destination",
+    "The same service works from another segment"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "قانون Allow وجود ندارد یا بعد از Deny است",
+    "Zone یا Interface در قانون اشتباه است"
+   ],
+   "en": [
+    "No allow rule exists or it sits after a deny",
+    "The zone or interface in the rule is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اتصال Timeout می‌شود و هیچ پاسخ TCP نمی‌آید",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: قانون Allow وجود ندارد یا بعد از Deny است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The connection times out with no TCP reply",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: No allow rule exists or it sits after a deny",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "قانون Allow را با Zone و سرویس صحیح اضافه کنید",
+    "ترتیب قوانین و Shadowing را بازبینی کنید"
+   ],
+   "en": [
+    "Add an allow rule with the correct zone and service",
+    "Review rule order and shadowing"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اتصال Timeout می‌شود و هیچ پاسخ TCP نمی‌آید",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The connection times out with no TCP reply",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بلاک شدن ترافیک با Policy",
+     "en": "Illustrative diagram for Traffic is blocked by policy (implicit deny)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "implicit deny",
+    "policy",
+    "zone",
+    "timeout"
+   ],
+   "en": [
+    "implicit deny",
+    "policy",
+    "zone",
+    "timeout"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-002",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کار نکردن NAT",
+   "en": "NAT is not translating"
+  },
+  "summary": {
+   "fa": "NAT آدرس خصوصی را ترجمه نمی‌کند و آدرس داخلی در سمت اینترنت دیده می‌شود.",
+   "en": "NAT does not translate the private address and the internal address appears on the internet side."
+  },
+  "symptoms": {
+   "fa": [
+    "سرویس‌های خارجی آدرس داخلی را می‌بینند",
+    "اتصال خروجی بدون NAT شکست می‌خورد",
+    "لاگ NAT هیچ ترجمه‌ای نشان نمی‌دهد"
+   ],
+   "en": [
+    "External services see the internal address",
+    "Outbound connections fail without NAT",
+    "The NAT log shows no translation"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "قانون NAT برای Zone خروجی تعریف نشده است",
+    "آدرس یا Interface ترجمه اشتباه است"
+   ],
+   "en": [
+    "No NAT rule exists for the outbound zone",
+    "The translated address or interface is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: سرویس‌های خارجی آدرس داخلی را می‌بینند",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: قانون NAT برای Zone خروجی تعریف نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: External services see the internal address",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: No NAT rule exists for the outbound zone",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "قانون SNAT را برای Zone خروجی اضافه کنید",
+    "آدرس ترجمه و Interface را تأیید کنید"
+   ],
+   "en": [
+    "Add an SNAT rule for the outbound zone",
+    "Verify the translated address and interface"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «curl.exe -I --max-time 10 https://app.corp.local» را اجرا و تأیید کنید: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: سرویس‌های خارجی آدرس داخلی را می‌بینند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'curl.exe -I --max-time 10 https://app.corp.local' and confirm: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Confirm the original symptom is gone: External services see the internal address",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کار نکردن NAT",
+     "en": "Illustrative diagram for NAT is not translating"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "NAT",
+    "SNAT",
+    "translation",
+    "outbound"
+   ],
+   "en": [
+    "NAT",
+    "SNAT",
+    "translation",
+    "outbound"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-003",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کار نکردن Port Forwarding",
+   "en": "Port forwarding does not work"
+  },
+  "summary": {
+   "fa": "Port Forwarding تنظیم شده ولی کلاینت خارجی به سرویس داخلی نمی‌رسد.",
+   "en": "Port forwarding is configured but external clients cannot reach the internal service."
+  },
+  "symptoms": {
+   "fa": [
+    "دسترسی از اینترنت شکست می‌خورد",
+    "دسترسی از داخل شبکه کار می‌کند",
+    "قانون VIP یا DNAT وجود دارد"
+   ],
+   "en": [
+    "Access from the internet fails",
+    "Access from inside works",
+    "A VIP or DNAT rule exists"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آدرس یا پورت داخلی اشتباه است",
+    "قانون Allow بعد از NAT وجود ندارد"
+   ],
+   "en": [
+    "The internal address or port is wrong",
+    "No allow rule follows the NAT"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دسترسی از اینترنت شکست می‌خورد",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آدرس یا پورت داخلی اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Access from the internet fails",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The internal address or port is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "VIP و پورت داخلی را با سرویس تطبیق دهید",
+    "قانون Allow مقصد ترجمه‌شده را اضافه کنید"
+   ],
+   "en": [
+    "Match the VIP and internal port to the service",
+    "Add an allow rule for the translated destination"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دسترسی از اینترنت شکست می‌خورد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Access from the internet fails",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کار نکردن Port Forwarding",
+     "en": "Illustrative diagram for Port forwarding does not work"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "port forwarding",
+    "VIP",
+    "DNAT",
+    "inbound"
+   ],
+   "en": [
+    "port forwarding",
+    "VIP",
+    "DNAT",
+    "inbound"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-004",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "شکست Hairpin NAT برای کلاینت داخلی",
+   "en": "Hairpin NAT fails for internal clients"
+  },
+  "summary": {
+   "fa": "Hairpin NAT کار نمی‌کند و کاربران داخلی از طریق آدرس عمومی به سرویس نمی‌رسند.",
+   "en": "Hairpin NAT fails and internal users cannot reach the service through its public address."
+  },
+  "symptoms": {
+   "fa": [
+    "آدرس عمومی از داخل باز نمی‌شود",
+    "از بیرون سرویس سالم است",
+    "DNS داخلی آدرس عمومی می‌دهد"
+   ],
+   "en": [
+    "The public address fails from inside",
+    "The service works from outside",
+    "Internal DNS returns the public address"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "NAT Loopback روی فایروال فعال نیست",
+    "قانون داخلی برای مقصد ترجمه‌شده وجود ندارد"
+   ],
+   "en": [
+    "NAT loopback is not enabled",
+    "No internal rule exists for the translated destination"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آدرس عمومی از داخل باز نمی‌شود",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: NAT Loopback روی فایروال فعال نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The public address fails from inside",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Match the abnormal result to the likely causes: NAT loopback is not enabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "NAT Loopback را فعال کنید",
+    "رکورد داخلی را به آدرس داخلی تغییر دهید"
+   ],
+   "en": [
+    "Enable NAT loopback",
+    "Point the internal record to the internal address"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «curl.exe -I --max-time 10 https://app.corp.local» را اجرا و تأیید کنید: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آدرس عمومی از داخل باز نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'curl.exe -I --max-time 10 https://app.corp.local' and confirm: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Confirm the original symptom is gone: The public address fails from inside",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست Hairpin NAT برای کلاینت داخلی",
+     "en": "Illustrative diagram for Hairpin NAT fails for internal clients"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "hairpin NAT",
+    "loopback",
+    "split DNS",
+    "public IP"
+   ],
+   "en": [
+    "hairpin NAT",
+    "loopback",
+    "split DNS",
+    "public IP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-005",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "پر شدن Session Table فایروال",
+   "en": "Firewall session table is full"
+  },
+  "summary": {
+   "fa": "جدول Session فایروال پر شده و اتصال‌های جدید Drop می‌شوند.",
+   "en": "The firewall session table is full and new connections are dropped."
+  },
+  "symptoms": {
+   "fa": [
+    "اتصال‌های جدید Drop می‌شوند",
+    "اتصال‌های قدیمی همچنان کار می‌کنند",
+    "میزان Session نزدیک سقف است"
+   ],
+   "en": [
+    "New connections are dropped",
+    "Existing connections still work",
+    "Session usage is near the limit"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "اسکن یا حمله Session را پر کرده است",
+    "Timeoutهای طولانی Sessionها را نگه می‌دارند"
+   ],
+   "en": [
+    "A scan or attack filled the table",
+    "Long timeouts keep sessions alive"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اتصال‌های جدید Drop می‌شوند",
+    "اجرا کنید: netstat -ano | findstr :443 — نتیجه مورد انتظار: خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: اسکن یا حمله Session را پر کرده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: New connections are dropped",
+    "Run: netstat -ano | findstr :443 — expected result: LISTENING/ESTABLISHED lines appear with the PID at the end.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Match the abnormal result to the likely causes: A scan or attack filled the table",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netstat_ano",
+    "shell": "cmd",
+    "syntax": "netstat -ano | findstr :443",
+    "purpose": {
+     "fa": "یافتن فرآیند صاحب یک پورت باز یا اتصال.",
+     "en": "Finds the process owning an open port or connection."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+     "en": "LISTENING/ESTABLISHED lines appear with the PID at the end."
+    },
+    "error": {
+     "fa": "پورت LISTENING بدون فرآیند شناخته‌شده نشانه سرویس ناشناس یا بدافزار است.",
+     "en": "A listening port with an unknown process indicates an unknown service or malware."
+    },
+    "next": {
+     "fa": "PID را با tasklist /svc یا Get-Process -Id تطبیق دهید.",
+     "en": "Match the PID with tasklist /svc or Get-Process -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "منبع Sessionهای زیاد را شناسایی و بلاک کنید",
+    "Timeout و ظرفیت Session را بازبینی کنید"
+   ],
+   "en": [
+    "Identify and block the source of excess sessions",
+    "Review session timeouts and capacity"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netstat -ano | findstr :443» را اجرا و تأیید کنید: خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اتصال‌های جدید Drop می‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netstat -ano | findstr :443' and confirm: LISTENING/ESTABLISHED lines appear with the PID at the end.",
+    "Confirm the original symptom is gone: New connections are dropped",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پر شدن Session Table فایروال",
+     "en": "Illustrative diagram for Firewall session table is full"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "session table",
+    "conntrack",
+    "DoS",
+    "timeout"
+   ],
+   "en": [
+    "session table",
+    "conntrack",
+    "DoS",
+    "timeout"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-006",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "بلاک شدن ترافیک سالم با IPS/AV",
+   "en": "IPS or antivirus blocks legitimate traffic"
+  },
+  "summary": {
+   "fa": "IPS یا Antivirus ترافیک سالم را بلاک می‌کند و یک برنامه بعد از آپدیت Signature از کار می‌افتد.",
+   "en": "IPS or antivirus blocks legitimate traffic and an application breaks after a signature update."
+  },
+  "symptoms": {
+   "fa": [
+    "برنامه بعد از آپدیت Signature خراب می‌شود",
+    "لاگ IPS همان ترافیک را Block کرده است",
+    "با خاموش کردن پروفایل، مشکل رفع می‌شود"
+   ],
+   "en": [
+    "The app breaks after a signature update",
+    "The IPS log shows the same traffic blocked",
+    "Disabling the profile resolves it"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Signature مثبت کاذب است",
+    "پروفایل IPS برای برنامه حساس است"
+   ],
+   "en": [
+    "The signature is a false positive",
+    "The IPS profile is too strict for the app"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: برنامه بعد از آپدیت Signature خراب می‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Signature مثبت کاذب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The app breaks after a signature update",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Match the abnormal result to the likely causes: The signature is a false positive",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "رویداد IPS را با ترافیک برنامه تطبیق دهید",
+    "استثنا یا پروفایل سفارشی برای برنامه بسازید"
+   ],
+   "en": [
+    "Correlate the IPS event with the application traffic",
+    "Create an exception or custom profile"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: برنامه بعد از آپدیت Signature خراب می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The app breaks after a signature update",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بلاک شدن ترافیک سالم با IPS/AV",
+     "en": "Illustrative diagram for IPS or antivirus blocks legitimate traffic"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "IPS",
+    "false positive",
+    "signature",
+    "exception"
+   ],
+   "en": [
+    "IPS",
+    "false positive",
+    "signature",
+    "exception"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-007",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "بلاک شدن کاربران مجاز با Geo-Blocking",
+   "en": "Geo-blocking blocks legitimate users"
+  },
+  "summary": {
+   "fa": "Geo-Blocking کاربران مجاز خارج از کشور را بلاک می‌کند.",
+   "en": "Geo-blocking blocks legitimate users outside the country."
+  },
+  "symptoms": {
+   "fa": [
+    "کاربران خارج از کشور به VPN وصل نمی‌شوند",
+    "کاربران داخلی سالم‌اند",
+    "لاگ Geo-Block نشان می‌دهد"
+   ],
+   "en": [
+    "Users abroad cannot reach the VPN",
+    "Domestic users are fine",
+    "The log shows a geo block"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کشور کاربر در لیست Block است",
+    "IP اشتباه Geolocation شده است"
+   ],
+   "en": [
+    "The user's country is on the block list",
+    "The IP is geolocated incorrectly"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کاربران خارج از کشور به VPN وصل نمی‌شوند",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کشور کاربر در لیست Block است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Users abroad cannot reach the VPN",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Match the abnormal result to the likely causes: The user's country is on the block list",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کشور لازم را از لیست Block خارج کنید",
+    "برای کاربران سیار مسیر استثنا تعریف کنید"
+   ],
+   "en": [
+    "Remove the required country from the block list",
+    "Define an exception for mobile users"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کاربران خارج از کشور به VPN وصل نمی‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Users abroad cannot reach the VPN",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بلاک شدن کاربران مجاز با Geo-Blocking",
+     "en": "Illustrative diagram for Geo-blocking blocks legitimate users"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "geo-blocking",
+    "VPN portal",
+    "country",
+    "exception"
+   ],
+   "en": [
+    "geo-blocking",
+    "VPN portal",
+    "country",
+    "exception"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-008",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "خرابی برنامه با SSL Inspection",
+   "en": "SSL inspection breaks an application"
+  },
+  "summary": {
+   "fa": "SSL Inspection باعث خطای گواهی و شکست برنامه‌های Pinned می‌شود.",
+   "en": "SSL inspection causes certificate errors and breaks pinned applications."
+  },
+  "symptoms": {
+   "fa": [
+    "برنامه خطای گواهی می‌دهد",
+    "مرورگر گواهی ناشناس نشان می‌دهد",
+    "با غیرفعال کردن Inspection مشکل رفع می‌شود"
+   ],
+   "en": [
+    "The application reports a certificate error",
+    "The browser shows an unknown certificate",
+    "Disabling inspection resolves it"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "گواهی CA فایروال روی کلاینت نصب نیست",
+    "برنامه Certificate Pinning دارد"
+   ],
+   "en": [
+    "The firewall CA is not installed on the client",
+    "The application uses certificate pinning"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: برنامه خطای گواهی می‌دهد",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: گواهی CA فایروال روی کلاینت نصب نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The application reports a certificate error",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Match the abnormal result to the likely causes: The firewall CA is not installed on the client",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "certlm.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "CA فایروال را در Trusted Root توزیع کنید",
+    "برای برنامه Pinned استثنا تعریف کنید"
+   ],
+   "en": [
+    "Distribute the firewall CA to trusted root",
+    "Create an exception for the pinned app"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «curl.exe -I --max-time 10 https://app.corp.local» را اجرا و تأیید کنید: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: برنامه خطای گواهی می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'curl.exe -I --max-time 10 https://app.corp.local' and confirm: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Confirm the original symptom is gone: The application reports a certificate error",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خرابی برنامه با SSL Inspection",
+     "en": "Illustrative diagram for SSL inspection breaks an application"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "SSL inspection",
+    "TLS",
+    "certificate pinning",
+    "CA"
+   ],
+   "en": [
+    "SSL inspection",
+    "TLS",
+    "certificate pinning",
+    "CA"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-009",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "شکست Failover در HA فایروال",
+   "en": "Firewall HA failover fails"
+  },
+  "summary": {
+   "fa": "Failover فایروال HA انجام نمی‌شود و دستگاه پشتیبان Active نمی‌شود.",
+   "en": "Firewall HA failover does not happen and the standby never becomes active."
+  },
+  "symptoms": {
+   "fa": [
+    "دستگاه اصلی از کار می‌افتد ولی سرویس قطع می‌شود",
+    "دستگاه دوم Standby می‌ماند",
+    "Heartbeat یا Sync خطا نشان می‌دهد"
+   ],
+   "en": [
+    "The primary fails and the service drops",
+    "The secondary stays standby",
+    "Heartbeat or sync reports errors"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "لینک Heartbeat قطع است",
+    "پیکربندی دو دستگاه هم‌خوان نیست"
+   ],
+   "en": [
+    "The heartbeat link is down",
+    "The two configurations differ"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دستگاه اصلی از کار می‌افتد ولی سرویس قطع می‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: لینک Heartbeat قطع است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The primary fails and the service drops",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Match the abnormal result to the likely causes: The heartbeat link is down",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Heartbeat و Priority را بررسی کنید",
+    "پیکربندی و Session Sync را هم‌راستا کنید"
+   ],
+   "en": [
+    "Check heartbeat and priority",
+    "Align configuration and session sync"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دستگاه اصلی از کار می‌افتد ولی سرویس قطع می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The primary fails and the service drops",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست Failover در HA فایروال",
+     "en": "Illustrative diagram for Firewall HA failover fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "HA",
+    "failover",
+    "heartbeat",
+    "priority"
+   ],
+   "en": [
+    "HA",
+    "failover",
+    "heartbeat",
+    "priority"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-010",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "پنهان شدن Policy با Rule Shadowing",
+   "en": "Rule shadowing hides a policy"
+  },
+  "summary": {
+   "fa": "یک قانون Permit هرگز Match نمی‌شود چون قانون وسیع‌تری قبل از آن قرار دارد.",
+   "en": "A permit rule never matches because a broader rule sits above it."
+  },
+  "symptoms": {
+   "fa": [
+    "قانون Allow شمارش Match صفر دارد",
+    "ترافیک با قانون دیگری پردازش می‌شود",
+    "تغییر ترتیب قوانین مشکل را حل می‌کند"
+   ],
+   "en": [
+    "The allow rule shows zero matches",
+    "Traffic is handled by another rule",
+    "Reordering the rules fixes it"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "قانون Deny وسیع‌تر بالاتر است",
+    "Zone یا Service قانون را پوشش می‌دهد"
+   ],
+   "en": [
+    "A broader deny rule is above it",
+    "The zone or service is already covered"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: قانون Allow شمارش Match صفر دارد",
+    "اجرا کنید: Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile — نتیجه مورد انتظار: قوانین Block فقط روی پورت‌ها و برنامه‌های غیرلازم اعمال شده‌اند.",
+    "اجرا کنید: netsh advfirewall firewall show rule name=all dir=in — نتیجه مورد انتظار: قانون Allow برای پورت سرویس با Enabled = Yes دیده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: قانون Deny وسیع‌تر بالاتر است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The allow rule shows zero matches",
+    "Run: Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile — expected result: Block rules apply only to unneeded ports and programs.",
+    "Run: netsh advfirewall firewall show rule name=all dir=in — expected result: An Allow rule for the service port shows Enabled = Yes.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: A broader deny rule is above it",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netfirewallrule",
+    "shell": "powershell",
+    "syntax": "Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile",
+    "purpose": {
+     "fa": "فهرست قوانین Block فعال که ممکن است ترافیک لازم را ببندند.",
+     "en": "Lists active Block rules that may close required traffic."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "قوانین Block فقط روی پورت‌ها و برنامه‌های غیرلازم اعمال شده‌اند.",
+     "en": "Block rules apply only to unneeded ports and programs."
+    },
+    "error": {
+     "fa": "وجود Block روی پورت سرویس سازمان علت قطعی است.",
+     "en": "A Block rule on a corporate service port explains the outage."
+    },
+    "next": {
+     "fa": "قانون را با Disable-NetFirewallRule موقتاً غیرفعال و تست کنید.",
+     "en": "Temporarily disable it with Disable-NetFirewallRule and test."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "firewall"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_fw_rules",
+    "shell": "cmd",
+    "syntax": "netsh advfirewall firewall show rule name=all dir=in",
+    "purpose": {
+     "fa": "فهرست قوانین ورودی و شماره پورت هر قانون.",
+     "en": "Lists inbound rules and their ports."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "قانون Allow برای پورت سرویس با Enabled = Yes دیده می‌شود.",
+     "en": "An Allow rule for the service port shows Enabled = Yes."
+    },
+    "error": {
+     "fa": "قانون Block بالاتر از Allow همان پورت را می‌بندد.",
+     "en": "A Block rule above the Allow rule closes the same port."
+    },
+    "next": {
+     "fa": "برای دیدن قوانین مؤثر از Get-NetFirewallRule با فیلتر Action استفاده کنید.",
+     "en": "Use Get-NetFirewallRule filtered by Action for effective rules."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "firewall"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "wf.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "ترتیب قوانین را با قانون خاص‌تر اصلاح کنید",
+    "قانون تکراری یا وسیع را حذف کنید"
+   ],
+   "en": [
+    "Reorder so the specific rule comes first",
+    "Remove the duplicate or broad rule"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile» را اجرا و تأیید کنید: قوانین Block فقط روی پورت‌ها و برنامه‌های غیرلازم اعمال شده‌اند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: قانون Allow شمارش Match صفر دارد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile' and confirm: Block rules apply only to unneeded ports and programs.",
+    "Confirm the original symptom is gone: The allow rule shows zero matches",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پنهان شدن Policy با Rule Shadowing",
+     "en": "Illustrative diagram for Rule shadowing hides a policy"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "rule shadowing",
+    "rule order",
+    "permit",
+    "deny"
+   ],
+   "en": [
+    "rule shadowing",
+    "rule order",
+    "permit",
+    "deny"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-011",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "Timeout زودهنگام Sessionهای Idle",
+   "en": "Idle sessions time out too early"
+  },
+  "summary": {
+   "fa": "Sessionهای Idle زودتر از انتظار Timeout می‌شوند و اتصال‌های طولانی قطع می‌شوند.",
+   "en": "Idle sessions time out earlier than expected and long-lived connections drop."
+  },
+  "symptoms": {
+   "fa": [
+    "اتصال بعد از چند دقیقه بی‌کاری قطع می‌شود",
+    "برنامه‌های طولانی مانند Backup قطع می‌شوند",
+    "تنظیم Timeout با انتظار برنامه هم‌خوان نیست"
+   ],
+   "en": [
+    "The connection drops after minutes of idleness",
+    "Long-running apps such as backups drop",
+    "The timeout does not match the app expectation"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Timeout فایروال کوتاه‌تر از Keepalive برنامه است",
+    "Session Sync Timeout را بازنویسی می‌کند"
+   ],
+   "en": [
+    "The firewall timeout is shorter than the app keepalive",
+    "Session sync overrides the timeout"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اتصال بعد از چند دقیقه بی‌کاری قطع می‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: netstat -ano | findstr :443 — نتیجه مورد انتظار: خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Timeout فایروال کوتاه‌تر از Keepalive برنامه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The connection drops after minutes of idleness",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: netstat -ano | findstr :443 — expected result: LISTENING/ESTABLISHED lines appear with the PID at the end.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Match the abnormal result to the likely causes: The firewall timeout is shorter than the app keepalive",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_ano",
+    "shell": "cmd",
+    "syntax": "netstat -ano | findstr :443",
+    "purpose": {
+     "fa": "یافتن فرآیند صاحب یک پورت باز یا اتصال.",
+     "en": "Finds the process owning an open port or connection."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+     "en": "LISTENING/ESTABLISHED lines appear with the PID at the end."
+    },
+    "error": {
+     "fa": "پورت LISTENING بدون فرآیند شناخته‌شده نشانه سرویس ناشناس یا بدافزار است.",
+     "en": "A listening port with an unknown process indicates an unknown service or malware."
+    },
+    "next": {
+     "fa": "PID را با tasklist /svc یا Get-Process -Id تطبیق دهید.",
+     "en": "Match the PID with tasklist /svc or Get-Process -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Timeout سرویس را با نیاز برنامه تنظیم کنید",
+    "Keepalive برنامه را فعال کنید"
+   ],
+   "en": [
+    "Set the service timeout to the app requirement",
+    "Enable application keepalive"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اتصال بعد از چند دقیقه بی‌کاری قطع می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The connection drops after minutes of idleness",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Timeout زودهنگام Sessionهای Idle",
+     "en": "Illustrative diagram for Idle sessions time out too early"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "idle timeout",
+    "keepalive",
+    "session",
+    "long-lived"
+   ],
+   "en": [
+    "idle timeout",
+    "keepalive",
+    "session",
+    "long-lived"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-012",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "Drop شدن پکت‌های Fragmented",
+   "en": "Fragmented packets are dropped"
+  },
+  "summary": {
+   "fa": "بسته‌های Fragmented یا ESP Drop می‌شوند و فقط ترافیک بزرگ UDP شکست می‌خورد.",
+   "en": "Fragmented or ESP packets are dropped and only large UDP traffic fails."
+  },
+  "symptoms": {
+   "fa": [
+    "ترافیک UDP بزرگ شکست می‌خورد",
+    "Ping کوچک موفق و بزرگ ناموفق است",
+    "VPN یا VoIP فقط در بعضی مسیرها کار می‌کند"
+   ],
+   "en": [
+    "Large UDP traffic fails",
+    "Small pings work and large ones fail",
+    "VPN or VoIP works on some paths only"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Fragment Reassembly روی فایروال غیرفعال است",
+    "ESP یا پروتکل 50 بلاک شده است"
+   ],
+   "en": [
+    "Fragment reassembly is disabled",
+    "ESP or protocol 50 is blocked"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: ترافیک UDP بزرگ شکست می‌خورد",
+    "اجرا کنید: ping -f -l 1472 <host> — نتیجه مورد انتظار: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Fragment Reassembly روی فایروال غیرفعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Large UDP traffic fails",
+    "Run: ping -f -l 1472 <host> — expected result: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: Fragment reassembly is disabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping_mtu",
+    "shell": "cmd",
+    "syntax": "ping -f -l 1472 <host>",
+    "purpose": {
+     "fa": "تست MTU با بیت DF؛ ۱۴۷۲ + ۲۸ = ۱۵۰۰ بایت.",
+     "en": "MTU probe with the DF bit; 1472 + 28 = 1500 bytes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+     "en": "A successful reply means the path carries 1500-byte packets unfragmented."
+    },
+    "error": {
+     "fa": "خطای Packet needs to be fragmented یعنی MTU مسیر کوچک‌تر است (PPPoE/VPN).",
+     "en": "'Packet needs to be fragmented' means the path MTU is smaller (PPPoE/VPN)."
+    },
+    "next": {
+     "fa": "اندازه را پله‌ای کم کنید تا MTU واقعی مسیر پیدا شود.",
+     "en": "Reduce the size stepwise until the real path MTU is found."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "mtu",
+     "wan",
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Fragment Reassembly را فعال کنید",
+    "ESP و NAT-T را در مسیر allow کنید"
+   ],
+   "en": [
+    "Enable fragment reassembly",
+    "Allow ESP and NAT-T on the path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -f -l 1472 <host>» را اجرا و تأیید کنید: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: ترافیک UDP بزرگ شکست می‌خورد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -f -l 1472 <host>' and confirm: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Confirm the original symptom is gone: Large UDP traffic fails",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Drop شدن پکت‌های Fragmented",
+     "en": "Illustrative diagram for Fragmented packets are dropped"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "fragmentation",
+    "ESP",
+    "protocol 50",
+    "MTU"
+   ],
+   "en": [
+    "fragmentation",
+    "ESP",
+    "protocol 50",
+    "MTU"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-013",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "فعال شدن محافظت DoS روی ترافیک عادی",
+   "en": "DoS protection triggers on normal traffic"
+  },
+  "summary": {
+   "fa": "محافظت DoS روی ترافیک عادی فعال می‌شود و کاربران سالم بلاک می‌شوند.",
+   "en": "DoS protection triggers on normal traffic and blocks legitimate users."
+  },
+  "symptoms": {
+   "fa": [
+    "کاربران سالم به‌طور ناگهانی بلاک می‌شوند",
+    "آستانه DoS در ساعات اوج فعال می‌شود",
+    "لاگ DoS منبع داخلی نشان می‌دهد"
+   ],
+   "en": [
+    "Legitimate users are suddenly blocked",
+    "The DoS threshold triggers at peak hours",
+    "The DoS log shows an internal source"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آستانه برای ترافیک عادی پایین است",
+    "یک برنامه داخلی ترافیک Burst تولید می‌کند"
+   ],
+   "en": [
+    "The threshold is too low for normal traffic",
+    "An internal app generates bursts"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کاربران سالم به‌طور ناگهانی بلاک می‌شوند",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آستانه برای ترافیک عادی پایین است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Legitimate users are suddenly blocked",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The threshold is too low for normal traffic",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "آستانه DoS را با Baseline تنظیم کنید",
+    "منبع Burst را شناسایی و محدود کنید"
+   ],
+   "en": [
+    "Tune the DoS threshold to the baseline",
+    "Identify and limit the burst source"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کاربران سالم به‌طور ناگهانی بلاک می‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: Legitimate users are suddenly blocked",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با فعال شدن محافظت DoS روی ترافیک عادی",
+     "en": "Illustrative diagram for DoS protection triggers on normal traffic"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DoS",
+    "threshold",
+    "false positive",
+    "burst"
+   ],
+   "en": [
+    "DoS",
+    "threshold",
+    "false positive",
+    "burst"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-014",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "قفل شدن دسترسی مدیر",
+   "en": "Administrator access is locked out"
+  },
+  "summary": {
+   "fa": "دسترسی مدیر به رابط مدیریت فایروال قفل شده و ورود رد می‌شود.",
+   "en": "Administrator access to the firewall management interface is locked out."
+  },
+  "symptoms": {
+   "fa": [
+    "ورود به رابط مدیریت رد می‌شود",
+    "حساب ادمین بعد از تلاش‌های ناموفق قفل است",
+    "سرویس‌های عبوری همچنان کار می‌کنند"
+   ],
+   "en": [
+    "Logins to the management UI are rejected",
+    "The admin account is locked after failed attempts",
+    "Forwarded services still work"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سیاست قفل حساب فعال شده است",
+    "آدرس مدیریت یا ACL تغییر کرده است"
+   ],
+   "en": [
+    "Account lockout policy is enabled",
+    "The management address or ACL changed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: ورود به رابط مدیریت رد می‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سیاست قفل حساب فعال شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Logins to the management UI are rejected",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Match the abnormal result to the likely causes: Account lockout policy is enabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "از کنسول محلی یا Serial وارد شوید",
+    "قفل حساب و ACL مدیریت را اصلاح کنید"
+   ],
+   "en": [
+    "Log in from the local console or serial",
+    "Fix account lockout and the management ACL"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: ورود به رابط مدیریت رد می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Logins to the management UI are rejected",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با قفل شدن دسترسی مدیر",
+     "en": "Illustrative diagram for Administrator access is locked out"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "admin lockout",
+    "management ACL",
+    "console",
+    "lockout"
+   ],
+   "en": [
+    "admin lockout",
+    "management ACL",
+    "console",
+    "lockout"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "FW-015",
+  "category_id": "FW",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "پر شدن دیسک لاگ فایروال",
+   "en": "Log disk is full on the firewall"
+  },
+  "summary": {
+   "fa": "دیسک لاگ فایروال پر شده و ثبت رویدادها متوقف می‌شود.",
+   "en": "The firewall log disk is full and event logging stops."
+  },
+  "symptoms": {
+   "fa": [
+    "هشدار Disk Full روی فایروال دیده می‌شود",
+    "لاگ‌های جدید ثبت نمی‌شوند",
+    "سیاست نگهداری لاگ تنظیم نشده است"
+   ],
+   "en": [
+    "A disk-full warning appears on the firewall",
+    "New logs are not recorded",
+    "Log retention is not configured"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "حجم لاگ با ظرفیت دیسک هم‌خوان نیست",
+    "ارسال به Syslog قطع شده است"
+   ],
+   "en": [
+    "Log volume exceeds disk capacity",
+    "Syslog forwarding is down"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به لاگ و کنسول فایروال",
+    "مستندات Zone، NAT و Policy"
+   ],
+   "en": [
+    "Access to the firewall log and console",
+    "Documentation of zones, NAT and policies"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هشدار Disk Full روی فایروال دیده می‌شود",
+    "اجرا کنید: systeminfo — نتیجه مورد انتظار: OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "اجرا کنید: Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size — نتیجه مورد انتظار: OperationalStatus = Online و HealthStatus = Healthy.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: حجم لاگ با ظرفیت دیسک هم‌خوان نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: A disk-full warning appears on the firewall",
+    "Run: systeminfo — expected result: OS name/version, total memory and boot time look normal.",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Run: Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size — expected result: OperationalStatus = Online and HealthStatus = Healthy.",
+    "Match the abnormal result to the likely causes: Log volume exceeds disk capacity",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.systeminfo",
+    "shell": "cmd",
+    "syntax": "systeminfo",
+    "purpose": {
+     "fa": "نمایش نسخه ویندوز، RAM، آخرین بوت و Hotfixهای نصب‌شده.",
+     "en": "Shows OS version, RAM, last boot and installed hotfixes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+     "en": "OS name/version, total memory and boot time look normal."
+    },
+    "error": {
+     "fa": "Uptime بسیار طولانی یا نبود Hotfix امنیتی نیاز به Patch دارد.",
+     "en": "Very long uptime or missing security hotfixes require patching."
+    },
+    "next": {
+     "fa": "برای فهرست دقیق‌تر از Get-HotFix استفاده کنید.",
+     "en": "Use Get-HotFix for a precise list."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "inventory"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-disk",
+    "shell": "powershell",
+    "syntax": "Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size",
+    "purpose": {
+     "fa": "نمایش دیسک‌های فیزیکی و وضعیت سلامت آن‌ها.",
+     "en": "Shows physical disks and their health."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OperationalStatus = Online و HealthStatus = Healthy.",
+     "en": "OperationalStatus = Online and HealthStatus = Healthy."
+    },
+    "error": {
+     "fa": "Offline یا Warning یعنی مشکل SAN، کابل یا دیسک.",
+     "en": "Offline or Warning means a SAN, cabling or disk problem."
+    },
+    "next": {
+     "fa": "برای جزئیات SMART از Get-PhysicalDisk | Get-StorageReliabilityCounter استفاده کنید.",
+     "en": "Use Get-PhysicalDisk | Get-StorageReliabilityCounter for SMART data."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "لاگ‌های قدیمی را پاک یا به Syslog منتقل کنید",
+    "سیاست نگهداری و هشدار فضا را تنظیم کنید"
+   ],
+   "en": [
+    "Purge old logs or forward them to syslog",
+    "Set retention and space alerts"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «systeminfo» را اجرا و تأیید کنید: OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هشدار Disk Full روی فایروال دیده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'systeminfo' and confirm: OS name/version, total memory and boot time look normal.",
+    "Confirm the original symptom is gone: A disk-full warning appears on the firewall",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "قانون یا NAT تغییریافته را حذف یا به نسخه قبل برگردانید"
+   ],
+   "en": [
+    "Remove or revert any changed rule or NAT entry"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قانون جدید را ابتدا در حالت Log و بدون Allow اعمال کنید",
+    "تغییر Policy را با چهار چشم تأیید کنید"
+   ],
+   "en": [
+    "Test a new rule in log-only mode before allowing",
+    "Peer-review policy changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی امنیتی یا HA مربوط است، به تیم امنیت شبکه ارجاع دهید.",
+   "en": "If the issue concerns security design or HA, escalate to the network security team."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پر شدن دیسک لاگ فایروال",
+     "en": "Illustrative diagram for Log disk is full on the firewall"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Firewall",
+    "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+   },
+   {
+    "title": "RFC 4301 - IPsec architecture",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "log disk",
+    "syslog",
+    "retention",
+    "disk full"
+   ],
+   "en": [
+    "log disk",
+    "syslog",
+    "retention",
+    "disk full"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

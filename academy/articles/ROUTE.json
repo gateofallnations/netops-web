@@ -1,0 +1,3569 @@
+[
+ {
+  "id": "ROUTE-001",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "نبود مسیر به شبکه مقصد",
+   "en": "No route to the destination network"
+  },
+  "summary": {
+   "fa": "برای شبکه مقصد هیچ مسیری در جدول نیست و بسته با Destination unreachable برمی‌گردد.",
+   "en": "No route exists for the destination network and packets return Destination unreachable."
+  },
+  "symptoms": {
+   "fa": [
+    "پینگ به مقصد Destination unreachable می‌دهد",
+    "مسیر مقصد در جدول وجود ندارد",
+    "سگمنت‌های دیگر همان مقصد را می‌بینند"
+   ],
+   "en": [
+    "Pinging the destination returns Destination unreachable",
+    "The destination is absent from the routing table",
+    "Other segments can reach the same destination"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "مسیر استاتیک یا داینامیک حذف شده است",
+    "اینترفیس مسیر خروجی Down است"
+   ],
+   "en": [
+    "A static or dynamic route was removed",
+    "The outgoing interface is down"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پینگ به مقصد Destination unreachable می‌دهد",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex — نتیجه مورد انتظار: مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: مسیر استاتیک یا داینامیک حذف شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Pinging the destination returns Destination unreachable",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex — expected result: The destination route with the lowest RouteMetric is selected.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: A static or dynamic route was removed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netroute",
+    "shell": "powershell",
+    "syntax": "Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex",
+    "purpose": {
+     "fa": "نمایش مسیرها به ترتیب متریک برای تشخیص مسیر غالب.",
+     "en": "Lists routes ordered by metric to identify the preferred path."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+     "en": "The destination route with the lowest RouteMetric is selected."
+    },
+    "error": {
+     "fa": "متریک برابر روی دو اینترفیس باعث انتخاب تصادفی و نوسان می‌شود.",
+     "en": "Equal metrics on two interfaces cause random selection and flapping."
+    },
+    "next": {
+     "fa": "برای تست مسیر دقیق از Find-NetRoute -RemoteIPAddress استفاده کنید.",
+     "en": "Use Find-NetRoute -RemoteIPAddress to test the exact path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "مسیر صحیح را استاتیک یا از طریق پروتکل اضافه کنید",
+    "اینترفیس خروجی و Next Hop را بررسی کنید"
+   ],
+   "en": [
+    "Add the correct static or dynamic route",
+    "Verify the outgoing interface and next hop"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پینگ به مقصد Destination unreachable می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: Pinging the destination returns Destination unreachable",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/ospf-neighbors.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نبود مسیر به شبکه مقصد",
+     "en": "Illustrative diagram for No route to the destination network"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "no route",
+    "unreachable",
+    "static route",
+    "next hop"
+   ],
+   "en": [
+    "no route",
+    "unreachable",
+    "static route",
+    "next hop"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-002",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "مسیریابی نامتقارن",
+   "en": "Asymmetric routing"
+  },
+  "summary": {
+   "fa": "مسیر رفت و برگشت متفاوت است و همین موضوع باعث Drop در فایروال یا قطع Session می‌شود.",
+   "en": "Forward and return paths differ, causing firewall drops or stalled sessions."
+  },
+  "symptoms": {
+   "fa": [
+    "اتصال باز می‌شود ولی داده منتقل نمی‌شود",
+    "فایروال Sessionهای ناقص ثبت می‌کند",
+    "فقط از یک سمت مقصد قابل دسترسی است"
+   ],
+   "en": [
+    "The connection opens but no data flows",
+    "The firewall logs incomplete sessions",
+    "The destination is reachable from one side only"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "دو مسیر با متریک متفاوت برای رفت و برگشت",
+    "مسیر استاتیک یک‌طرفه اضافه شده است"
+   ],
+   "en": [
+    "Different metrics are used in each direction",
+    "A one-way static route was added"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اتصال باز می‌شود ولی داده منتقل نمی‌شود",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: دو مسیر با متریک متفاوت برای رفت و برگشت",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The connection opens but no data flows",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: Different metrics are used in each direction",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "مسیر برگشت را در دستگاه مقابل بررسی و اصلاح کنید",
+    "متریک‌ها را طوری تنظیم کنید که مسیر متقارن شود"
+   ],
+   "en": [
+    "Check and correct the return path on the far device",
+    "Tune metrics so the path is symmetric"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «tracert -d -h 15 8.8.8.8» را اجرا و تأیید کنید: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اتصال باز می‌شود ولی داده منتقل نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'tracert -d -h 15 8.8.8.8' and confirm: Hops appear in order with reasonably increasing latency to the destination.",
+    "Confirm the original symptom is gone: The connection opens but no data flows",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با مسیریابی نامتقارن",
+     "en": "Illustrative diagram for Asymmetric routing"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "asymmetric routing",
+    "return path",
+    "stateful firewall",
+    "metric"
+   ],
+   "en": [
+    "asymmetric routing",
+    "return path",
+    "stateful firewall",
+    "metric"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-003",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "لوپ مسیریابی و TTL Exceeded",
+   "en": "Routing loop and TTL exceeded"
+  },
+  "summary": {
+   "fa": "بسته بین دو روتر می‌چرخد و TTL منقضی می‌شود؛ tracert یک Hop را تکرار می‌کند.",
+   "en": "Packets loop between two routers until TTL expires; tracert repeats the same hop."
+  },
+  "symptoms": {
+   "fa": [
+    "tracert یک آدرس را چند بار تکرار می‌کند",
+    "پینگ TTL expired می‌دهد",
+    "مقصد از هیچ سمتی در دسترس نیست"
+   ],
+   "en": [
+    "tracert repeats the same address",
+    "Pings report TTL expired",
+    "The destination is unreachable from every side"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "مسیر استاتیک اشتباه دو طرفه است",
+    "Redistribution مسیر را برمی‌گرداند"
+   ],
+   "en": [
+    "A pair of static routes points at each other",
+    "Redistribution feeds the route back"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: tracert یک آدرس را چند بار تکرار می‌کند",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: مسیر استاتیک اشتباه دو طرفه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: tracert repeats the same address",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Match the abnormal result to the likely causes: A pair of static routes points at each other",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "مسیر متناقض را روی روترها پیدا و حذف کنید",
+    "Redistribution و Route Filter را بازبینی کنید"
+   ],
+   "en": [
+    "Find and remove the conflicting route",
+    "Review redistribution and route filters"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «tracert -d -h 15 8.8.8.8» را اجرا و تأیید کنید: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: tracert یک آدرس را چند بار تکرار می‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'tracert -d -h 15 8.8.8.8' and confirm: Hops appear in order with reasonably increasing latency to the destination.",
+    "Confirm the original symptom is gone: tracert repeats the same address",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/ospf-neighbors.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با لوپ مسیریابی و TTL Exceeded",
+     "en": "Illustrative diagram for Routing loop and TTL exceeded"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "routing loop",
+    "TTL expired",
+    "tracert",
+    "redistribution"
+   ],
+   "en": [
+    "routing loop",
+    "TTL expired",
+    "tracert",
+    "redistribution"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-004",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "از دست رفتن Default Route",
+   "en": "Default route lost after a change"
+  },
+  "summary": {
+   "fa": "مسیر پیش‌فرض بعد از تغییر پیکربندی حذف شده و فقط شبکه محلی در دسترس است.",
+   "en": "The default route disappeared after a configuration change and only local networks are reachable."
+  },
+  "symptoms": {
+   "fa": [
+    "اینترنت از سایت قطع است",
+    "جدول مسیریابی مسیر 0.0.0.0/0 ندارد",
+    "سایت‌های دیگر سالم هستند"
+   ],
+   "en": [
+    "Internet access from the site is down",
+    "The table has no 0.0.0.0/0 route",
+    "Other sites are healthy"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "مسیر پیش‌فرض استاتیک حذف شده است",
+    "پروتکل داینامیک مسیر را اعلام نمی‌کند"
+   ],
+   "en": [
+    "The static default route was removed",
+    "The dynamic protocol no longer advertises it"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اینترنت از سایت قطع است",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex — نتیجه مورد انتظار: مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: مسیر پیش‌فرض استاتیک حذف شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Internet access from the site is down",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex — expected result: The destination route with the lowest RouteMetric is selected.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: The static default route was removed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netroute",
+    "shell": "powershell",
+    "syntax": "Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex",
+    "purpose": {
+     "fa": "نمایش مسیرها به ترتیب متریک برای تشخیص مسیر غالب.",
+     "en": "Lists routes ordered by metric to identify the preferred path."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+     "en": "The destination route with the lowest RouteMetric is selected."
+    },
+    "error": {
+     "fa": "متریک برابر روی دو اینترفیس باعث انتخاب تصادفی و نوسان می‌شود.",
+     "en": "Equal metrics on two interfaces cause random selection and flapping."
+    },
+    "next": {
+     "fa": "برای تست مسیر دقیق از Find-NetRoute -RemoteIPAddress استفاده کنید.",
+     "en": "Use Find-NetRoute -RemoteIPAddress to test the exact path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "مسیر پیش‌فرض را با Next Hop صحیح برگردانید",
+    "اعلام مسیر در پروتکل را بررسی کنید"
+   ],
+   "en": [
+    "Restore the default route with the correct next hop",
+    "Check route advertisement in the protocol"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اینترنت از سایت قطع است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: Internet access from the site is down",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با از دست رفتن Default Route",
+     "en": "Illustrative diagram for Default route lost after a change"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "default route",
+    "0.0.0.0/0",
+    "internet down",
+    "gateway"
+   ],
+   "en": [
+    "default route",
+    "0.0.0.0/0",
+    "internet down",
+    "gateway"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-005",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "دسترس‌ناپذیری Next Hop مسیر استاتیک",
+   "en": "Static route next hop unreachable"
+  },
+  "summary": {
+   "fa": "مسیر استاتیک ثبت شده ولی Next Hop در دسترس نیست و مسیر فعال نمی‌شود.",
+   "en": "A static route exists but its next hop is unreachable, so the route stays inactive."
+  },
+  "symptoms": {
+   "fa": [
+    "مسیر در جدول با علامت invalid است",
+    "پینگ به Next Hop ناموفق است",
+    "مسیر جایگزین وجود ندارد"
+   ],
+   "en": [
+    "The route is marked invalid in the table",
+    "Pinging the next hop fails",
+    "No backup route exists"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آدرس Next Hop اشتباه است",
+    "اینترفیس یا VLAN مربوطه Down است"
+   ],
+   "en": [
+    "The next hop address is wrong",
+    "The related interface or VLAN is down"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: مسیر در جدول با علامت invalid است",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آدرس Next Hop اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The route is marked invalid in the table",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The next hop address is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "آدرس Next Hop و اینترفیس را تأیید کنید",
+    "مسیر پشتیبان یا مسیر داینامیک اضافه کنید"
+   ],
+   "en": [
+    "Verify the next-hop address and interface",
+    "Add a backup or dynamic route"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: مسیر در جدول با علامت invalid است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: The route is marked invalid in the table",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/ospf-neighbors.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با دسترس‌ناپذیری Next Hop مسیر استاتیک",
+     "en": "Illustrative diagram for Static route next hop unreachable"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "static route",
+    "next hop unreachable",
+    "invalid route",
+    "floating static"
+   ],
+   "en": [
+    "static route",
+    "next hop unreachable",
+    "invalid route",
+    "floating static"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-006",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "تشکیل نشدن همسایگی OSPF",
+   "en": "OSPF neighbor does not form"
+  },
+  "summary": {
+   "fa": "همسایگی OSPF شکل نمی‌گیرد و همسایه در INIT یا EXSTART گیر می‌کند.",
+   "en": "The OSPF adjacency does not form and the neighbour stays in INIT or EXSTART."
+  },
+  "symptoms": {
+   "fa": [
+    "همسایه در حالت INIT می‌ماند",
+    "همسایه در EXSTART گیر می‌کند",
+    "هیچ مسیر OSPF نصب نمی‌شود"
+   ],
+   "en": [
+    "The neighbour stays in INIT",
+    "The neighbour sticks in EXSTART",
+    "No OSPF routes are installed"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Hello یا Area ID دو طرف یکسان نیست",
+    "MTU دو طرف متفاوت است"
+   ],
+   "en": [
+    "Hello or area IDs differ",
+    "MTU differs between peers"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: همسایه در حالت INIT می‌ماند",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Hello یا Area ID دو طرف یکسان نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The neighbour stays in INIT",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Match the abnormal result to the likely causes: Hello or area IDs differ",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "پارامترهای Hello، Area و Authentication را یکسان کنید",
+    "MTU دو اینترفیس را هم‌راستا کنید"
+   ],
+   "en": [
+    "Equalise hello, area and authentication settings",
+    "Align the MTU on both interfaces"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -n 20 <host>» را اجرا و تأیید کنید: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: همسایه در حالت INIT می‌ماند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -n 20 <host>' and confirm: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Confirm the original symptom is gone: The neighbour stays in INIT",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تشکیل نشدن همسایگی OSPF",
+     "en": "Illustrative diagram for OSPF neighbor does not form"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "OSPF",
+    "neighbor",
+    "INIT",
+    "EXSTART",
+    "MTU"
+   ],
+   "en": [
+    "OSPF",
+    "neighbor",
+    "INIT",
+    "EXSTART",
+    "MTU"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-007",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "عدم تطابق Area یا Stub در OSPF",
+   "en": "OSPF area or stub mismatch"
+  },
+  "summary": {
+   "fa": "Area یا نوع Stub در دو طرف یکسان نیست و LSAها مبادله نمی‌شوند.",
+   "en": "The area or stub type differs between peers and LSAs are not exchanged."
+  },
+  "symptoms": {
+   "fa": [
+    "Adjacency تشکیل می‌شود ولی مسیر نمی‌آید",
+    "LSA مورد انتظار در دیتابیس نیست",
+    "خلاصه مسیرها بین Areaها منتشر نمی‌شود"
+   ],
+   "en": [
+    "The adjacency forms but no routes appear",
+    "The expected LSA is missing from the database",
+    "Summaries are not advertised between areas"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Area ID یا نوع Area متفاوت است",
+    "ABR خلاصه‌سازی را انجام نمی‌دهد"
+   ],
+   "en": [
+    "The area ID or area type differs",
+    "The ABR does not summarise"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Adjacency تشکیل می‌شود ولی مسیر نمی‌آید",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Area ID یا نوع Area متفاوت است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The adjacency forms but no routes appear",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The area ID or area type differs",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Area ID و نوع Stub/NSSA را یکسان کنید",
+    "خلاصه‌سازی ABR را بازبینی کنید"
+   ],
+   "en": [
+    "Match the area ID and stub/NSSA type",
+    "Review ABR summarisation"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Adjacency تشکیل می‌شود ولی مسیر نمی‌آید",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: The adjacency forms but no routes appear",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/ospf-neighbors.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق Area یا Stub در OSPF",
+     "en": "Illustrative diagram for OSPF area or stub mismatch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "OSPF area",
+    "stub",
+    "NSSA",
+    "LSA",
+    "ABR"
+   ],
+   "en": [
+    "OSPF area",
+    "stub",
+    "NSSA",
+    "LSA",
+    "ABR"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-008",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "گیر کردن EIGRP در حالت Active",
+   "en": "EIGRP stuck in active"
+  },
+  "summary": {
+   "fa": "EIGRP در حالت Active گیر می‌کند و مسیر هرگز Converge نمی‌شود.",
+   "en": "EIGRP sticks in active state and the route never converges."
+  },
+  "symptoms": {
+   "fa": [
+    "پیام Stuck in Active ثبت می‌شود",
+    "مسیر در حالت Active می‌ماند",
+    "CPU روتر بالا می‌رود"
+   ],
+   "en": [
+    "A stuck-in-active message is logged",
+    "The route stays active",
+    "Router CPU rises"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Query به همسایه پاسخ نمی‌دهد",
+    "Filter یا Distribute-list مسیر را حذف کرده است"
+   ],
+   "en": [
+    "A neighbour does not answer the query",
+    "A filter or distribute list removed the route"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پیام Stuck in Active ثبت می‌شود",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Query به همسایه پاسخ نمی‌دهد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: A stuck-in-active message is logged",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: A neighbour does not answer the query",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "همسایه پاسخ‌نداده را پیدا و ارتباط را اصلاح کنید",
+    "Distribute-list و Filter را بازبینی کنید"
+   ],
+   "en": [
+    "Find the silent neighbour and fix the link",
+    "Review distribute lists and filters"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پیام Stuck in Active ثبت می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: A stuck-in-active message is logged",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با گیر کردن EIGRP در حالت Active",
+     "en": "Illustrative diagram for EIGRP stuck in active"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "EIGRP",
+    "stuck in active",
+    "SIA",
+    "query"
+   ],
+   "en": [
+    "EIGRP",
+    "stuck in active",
+    "SIA",
+    "query"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-009",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "گیر کردن Session BGP در Idle/Active",
+   "en": "BGP session stuck in Idle or Active"
+  },
+  "summary": {
+   "fa": "نشست BGP در Idle یا Active گیر می‌کند و هیچ Prefixای مبادله نمی‌شود.",
+   "en": "The BGP session sticks in Idle or Active and no prefixes are exchanged."
+  },
+  "symptoms": {
+   "fa": [
+    "Session در حالت Idle یا Active است",
+    "هیچ Prefixای دریافت نمی‌شود",
+    "Log پیام hold timer یا TCP 179 نشان می‌دهد"
+   ],
+   "en": [
+    "The session is Idle or Active",
+    "No prefixes are received",
+    "The log shows a hold timer or TCP 179 message"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "TCP/179 در مسیر بسته است",
+    "AS Number یا Authentication اشتباه است"
+   ],
+   "en": [
+    "TCP/179 is blocked",
+    "The AS number or authentication is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Session در حالت Idle یا Active است",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: TCP/179 در مسیر بسته است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The session is Idle or Active",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: TCP/179 is blocked",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "TCP/179 و آدرس Peer را تأیید کنید",
+    "AS Number و رمز BGP را هم‌راستا کنید"
+   ],
+   "en": [
+    "Verify TCP/179 and the peer address",
+    "Align the AS number and BGP password"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Session در حالت Idle یا Active است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The session is Idle or Active",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/ospf-neighbors.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با گیر کردن Session BGP در Idle/Active",
+     "en": "Illustrative diagram for BGP session stuck in Idle or Active"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "BGP",
+    "Idle",
+    "Active",
+    "TCP 179",
+    "peer"
+   ],
+   "en": [
+    "BGP",
+    "Idle",
+    "Active",
+    "TCP 179",
+    "peer"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-010",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "اعلام نشدن Prefix توسط BGP",
+   "en": "BGP does not advertise a prefix"
+  },
+  "summary": {
+   "fa": "نشست BGP بالاست ولی Prefix مورد انتظار به Peer اعلام نمی‌شود.",
+   "en": "The BGP session is up but the expected prefix is not advertised to the peer."
+  },
+  "symptoms": {
+   "fa": [
+    "Peer تعداد کمتری Route می‌بیند",
+    "Prefix در جدول محلی وجود دارد",
+    "Prefix در خروجی BGP اعلام نشده است"
+   ],
+   "en": [
+    "The peer sees fewer routes",
+    "The prefix exists in the local table",
+    "The prefix is not in the BGP advertisement"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Network Statement یا Redistribute تنظیم نشده است",
+    "Route-map یا Prefix-list مسیر را فیلتر می‌کند"
+   ],
+   "en": [
+    "The network statement or redistribution is missing",
+    "A route map or prefix list filters it"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Peer تعداد کمتری Route می‌بیند",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Network Statement یا Redistribute تنظیم نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The peer sees fewer routes",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The network statement or redistribution is missing",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Network Statement را برای Prefix اضافه کنید",
+    "Route-map و Prefix-list خروجی را بررسی کنید"
+   ],
+   "en": [
+    "Add the network statement for the prefix",
+    "Check the outbound route map and prefix list"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Peer تعداد کمتری Route می‌بیند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: The peer sees fewer routes",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اعلام نشدن Prefix توسط BGP",
+     "en": "Illustrative diagram for BGP does not advertise a prefix"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "BGP advertise",
+    "network statement",
+    "prefix-list",
+    "route-map"
+   ],
+   "en": [
+    "BGP advertise",
+    "network statement",
+    "prefix-list",
+    "route-map"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-011",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "Split Brain در HSRP / VRRP",
+   "en": "HSRP / VRRP split brain"
+  },
+  "summary": {
+   "fa": "دو گیت‌وی برای یک IP مجازی فعال‌اند و Split Brain رخ می‌دهد.",
+   "en": "Two gateways are active for the same virtual IP, causing split brain."
+  },
+  "symptoms": {
+   "fa": [
+    "دو دستگاه به ARP یک IP پاسخ می‌دهند",
+    "ارتباط متناوب قطع می‌شود",
+    "هر دو دستگاه Active گزارش می‌شوند"
+   ],
+   "en": [
+    "Two devices answer ARP for one IP",
+    "Connectivity drops intermittently",
+    "Both devices report Active"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "ارتباط Hello بین دو دستگاه قطع است",
+    "Priority یا Preempt اشتباه تنظیم شده است"
+   ],
+   "en": [
+    "The hello link between devices is down",
+    "Priority or preempt is misconfigured"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دو دستگاه به ARP یک IP پاسخ می‌دهند",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: ارتباط Hello بین دو دستگاه قطع است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Two devices answer ARP for one IP",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Match the abnormal result to the likely causes: The hello link between devices is down",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "لینک Hello و VLAN را بررسی کنید",
+    "Priority و Preempt را در دو طرف یکسان کنید"
+   ],
+   "en": [
+    "Check the hello link and VLAN",
+    "Align priority and preempt on both sides"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «arp -a» را اجرا و تأیید کنید: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دو دستگاه به ARP یک IP پاسخ می‌دهند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'arp -a' and confirm: Each IP maps to one unique MAC belonging to that device.",
+    "Confirm the original symptom is gone: Two devices answer ARP for one IP",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/ospf-neighbors.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Split Brain در HSRP / VRRP",
+     "en": "Illustrative diagram for HSRP / VRRP split brain"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "HSRP",
+    "VRRP",
+    "split brain",
+    "virtual IP",
+    "preempt"
+   ],
+   "en": [
+    "HSRP",
+    "VRRP",
+    "split brain",
+    "virtual IP",
+    "preempt"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-012",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "Down بودن اینترفیس VLAN (SVI)",
+   "en": "VLAN interface (SVI) is down"
+  },
+  "summary": {
+   "fa": "اینترفیس VLAN (SVI) Down است و ترافیک بین VLANها عبور نمی‌کند.",
+   "en": "The VLAN interface (SVI) is down and inter-VLAN traffic does not pass."
+  },
+  "symptoms": {
+   "fa": [
+    "پورت‌های فیزیکی Up هستند ولی SVI Down است",
+    "ترافیک بین VLANها قطع است",
+    "ARP گیت‌وی VLAN resolve نمی‌شود"
+   ],
+   "en": [
+    "Physical ports are up but the SVI is down",
+    "Inter-VLAN traffic is down",
+    "The VLAN gateway ARP does not resolve"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "VLAN در سوئیچ تعریف نشده است",
+    "Trunk آن VLAN را allow نمی‌کند"
+   ],
+   "en": [
+    "The VLAN is not defined on the switch",
+    "The trunk does not allow that VLAN"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پورت‌های فیزیکی Up هستند ولی SVI Down است",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Get-NetIPConfiguration -Detailed — نتیجه مورد انتظار: IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: VLAN در سوئیچ تعریف نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Physical ports are up but the SVI is down",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Get-NetIPConfiguration -Detailed — expected result: IPv4Address, IPv4DefaultGateway and DNSServer all have values.",
+    "Match the abnormal result to the likely causes: The VLAN is not defined on the switch",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netipconfig",
+    "shell": "powershell",
+    "syntax": "Get-NetIPConfiguration -Detailed",
+    "purpose": {
+     "fa": "نمایش هم‌زمان آداپتور، IPv4/IPv6، گیت‌وی و DNS در یک خروجی.",
+     "en": "Shows adapter, IPv4/IPv6, gateway and DNS in a single view."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+     "en": "IPv4Address, IPv4DefaultGateway and DNSServer all have values."
+    },
+    "error": {
+     "fa": "نبود گیت‌وی یا DNS یعنی DHCP ناقص یا پیکربندی دستی اشتباه است.",
+     "en": "A missing gateway or DNS means incomplete DHCP or a wrong static config."
+    },
+    "next": {
+     "fa": "برای دیدن جزئیات Lease از -Detailed استفاده کنید.",
+     "en": "Use -Detailed to inspect lease details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp",
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "VLAN را تعریف و روی Trunk allow کنید",
+    "SVI را با no shutdown فعال کنید"
+   ],
+   "en": [
+    "Define the VLAN and allow it on the trunk",
+    "Bring the SVI up with no shutdown"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «arp -a» را اجرا و تأیید کنید: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پورت‌های فیزیکی Up هستند ولی SVI Down است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'arp -a' and confirm: Each IP maps to one unique MAC belonging to that device.",
+    "Confirm the original symptom is gone: Physical ports are up but the SVI is down",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Down بودن اینترفیس VLAN (SVI)",
+     "en": "Illustrative diagram for VLAN interface (SVI) is down"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "SVI",
+    "inter-VLAN",
+    "VLAN interface",
+    "trunk allow"
+   ],
+   "en": [
+    "SVI",
+    "inter-VLAN",
+    "VLAN interface",
+    "trunk allow"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-013",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "MTU و Fragmentation در مسیر Routed",
+   "en": "MTU and fragmentation on a routed path"
+  },
+  "summary": {
+   "fa": "MTU مسیر کوچک‌تر از بسته‌های ارسالی است و Fragment یا Drop رخ می‌دهد.",
+   "en": "The path MTU is smaller than the packets sent, so they fragment or drop."
+  },
+  "symptoms": {
+   "fa": [
+    "Ping کوچک موفق و انتقال بزرگ ناموفق است",
+    "بعضی سایت‌ها ناقص باز می‌شوند",
+    "خطای Packet too big یا Fragmentation رخ می‌دهد"
+   ],
+   "en": [
+    "Small pings work and large transfers fail",
+    "Some sites load partially",
+    "A packet-too-big or fragmentation error appears"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "PPPoE یا VPN MTU را کاهش داده است",
+    "MSS Clamping تنظیم نشده است"
+   ],
+   "en": [
+    "PPPoE or VPN reduced the MTU",
+    "MSS clamping is not configured"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Ping کوچک موفق و انتقال بزرگ ناموفق است",
+    "اجرا کنید: ping -f -l 1472 <host> — نتیجه مورد انتظار: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: PPPoE یا VPN MTU را کاهش داده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Small pings work and large transfers fail",
+    "Run: ping -f -l 1472 <host> — expected result: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: PPPoE or VPN reduced the MTU",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping_mtu",
+    "shell": "cmd",
+    "syntax": "ping -f -l 1472 <host>",
+    "purpose": {
+     "fa": "تست MTU با بیت DF؛ ۱۴۷۲ + ۲۸ = ۱۵۰۰ بایت.",
+     "en": "MTU probe with the DF bit; 1472 + 28 = 1500 bytes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+     "en": "A successful reply means the path carries 1500-byte packets unfragmented."
+    },
+    "error": {
+     "fa": "خطای Packet needs to be fragmented یعنی MTU مسیر کوچک‌تر است (PPPoE/VPN).",
+     "en": "'Packet needs to be fragmented' means the path MTU is smaller (PPPoE/VPN)."
+    },
+    "next": {
+     "fa": "اندازه را پله‌ای کم کنید تا MTU واقعی مسیر پیدا شود.",
+     "en": "Reduce the size stepwise until the real path MTU is found."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "mtu",
+     "wan",
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "MTU اینترفیس را با مسیر هم‌راستا کنید",
+    "MSS Clamping را روی روتر فعال کنید"
+   ],
+   "en": [
+    "Align the interface MTU with the path",
+    "Enable MSS clamping on the router"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -f -l 1472 <host>» را اجرا و تأیید کنید: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Ping کوچک موفق و انتقال بزرگ ناموفق است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -f -l 1472 <host>' and confirm: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Confirm the original symptom is gone: Small pings work and large transfers fail",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/ospf-neighbors.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با MTU و Fragmentation در مسیر Routed",
+     "en": "Illustrative diagram for MTU and fragmentation on a routed path"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "MTU",
+    "MSS",
+    "fragmentation",
+    "PPPoE"
+   ],
+   "en": [
+    "MTU",
+    "MSS",
+    "fragmentation",
+    "PPPoE"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-014",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "اعمال نشدن Policy-Based Routing",
+   "en": "Policy-based routing is not applied"
+  },
+  "summary": {
+   "fa": "Policy-Based Routing اعمال نمی‌شود و ترافیک از مسیر پیش‌فرض می‌رود.",
+   "en": "Policy-based routing is not applied and traffic follows the default path."
+  },
+  "symptoms": {
+   "fa": [
+    "ترافیک از مسیر پیش‌فرض می‌رود نه مسیر Policy",
+    "فقط یک نوع ترافیک مسیر اشتباه دارد",
+    "Route-map شمارش نمی‌شود"
+   ],
+   "en": [
+    "Traffic uses the default path instead of the policy",
+    "Only one traffic type takes the wrong path",
+    "The route map shows no matches"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Interface یا ACL در Route-map اشتباه است",
+    "PBR روی اینترفیس ورودی اعمال نشده است"
+   ],
+   "en": [
+    "The interface or ACL in the route map is wrong",
+    "PBR is not applied on the ingress interface"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: ترافیک از مسیر پیش‌فرض می‌رود نه مسیر Policy",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex — نتیجه مورد انتظار: مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Interface یا ACL در Route-map اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Traffic uses the default path instead of the policy",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex — expected result: The destination route with the lowest RouteMetric is selected.",
+    "Match the abnormal result to the likely causes: The interface or ACL in the route map is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netroute",
+    "shell": "powershell",
+    "syntax": "Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex",
+    "purpose": {
+     "fa": "نمایش مسیرها به ترتیب متریک برای تشخیص مسیر غالب.",
+     "en": "Lists routes ordered by metric to identify the preferred path."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+     "en": "The destination route with the lowest RouteMetric is selected."
+    },
+    "error": {
+     "fa": "متریک برابر روی دو اینترفیس باعث انتخاب تصادفی و نوسان می‌شود.",
+     "en": "Equal metrics on two interfaces cause random selection and flapping."
+    },
+    "next": {
+     "fa": "برای تست مسیر دقیق از Find-NetRoute -RemoteIPAddress استفاده کنید.",
+     "en": "Use Find-NetRoute -RemoteIPAddress to test the exact path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Route-map و ACL را بازبینی و شمارش Match را بررسی کنید",
+    "PBR را روی اینترفیس ورودی صحیح اعمال کنید"
+   ],
+   "en": [
+    "Review the route map and ACL match counters",
+    "Apply PBR on the correct ingress interface"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «tracert -d -h 15 8.8.8.8» را اجرا و تأیید کنید: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: ترافیک از مسیر پیش‌فرض می‌رود نه مسیر Policy",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'tracert -d -h 15 8.8.8.8' and confirm: Hops appear in order with reasonably increasing latency to the destination.",
+    "Confirm the original symptom is gone: Traffic uses the default path instead of the policy",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اعمال نشدن Policy-Based Routing",
+     "en": "Illustrative diagram for Policy-based routing is not applied"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "PBR",
+    "route-map",
+    "policy routing",
+    "next-hop"
+   ],
+   "en": [
+    "PBR",
+    "route-map",
+    "policy routing",
+    "next-hop"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "ROUTE-015",
+  "category_id": "ROUTE",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "لوپ Redistribution بین پروتکل‌ها",
+   "en": "Redistribution loop between protocols"
+  },
+  "summary": {
+   "fa": "Redistribution بین دو پروتکل باعث بازگشت مسیر و نوسان جدول می‌شود.",
+   "en": "Redistribution between two protocols feeds routes back and destabilises the table."
+  },
+  "symptoms": {
+   "fa": [
+    "مسیرها بین دو پروتکل نوسان می‌کنند",
+    "CPU روتر بالا می‌رود",
+    "Metric مسیر مدام تغییر می‌کند"
+   ],
+   "en": [
+    "Routes oscillate between two protocols",
+    "Router CPU rises",
+    "The route metric keeps changing"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Route-map جلوگیری از بازگشت وجود ندارد",
+    "Seed Metric اشتباه انتخاب شده است"
+   ],
+   "en": [
+    "No route map prevents feedback",
+    "The seed metric is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی خواندن به جدول مسیریابی و پیکربندی روتر",
+    "نقشه توپولوژی و پلن آدرس‌دهی"
+   ],
+   "en": [
+    "Read access to the routing table and router configuration",
+    "The topology map and addressing plan"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: مسیرها بین دو پروتکل نوسان می‌کنند",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Route-map جلوگیری از بازگشت وجود ندارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Routes oscillate between two protocols",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: No route map prevents feedback",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Route-map با Tag برای جلوگیری از بازگشت اضافه کنید",
+    "Seed Metric را در هر جهت تنظیم کنید"
+   ],
+   "en": [
+    "Add a tagged route map to prevent feedback",
+    "Set the seed metric per direction"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: مسیرها بین دو پروتکل نوسان می‌کنند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: Routes oscillate between two protocols",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "مسیر یا پارامتر پروتکل تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed route or protocol parameter"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر مسیر را در یک پنجره نگهداری انجام دهید",
+    "قبل از تغییر، خروجی جدول مسیر را ذخیره کنید"
+   ],
+   "en": [
+    "Make routing changes in a maintenance window",
+    "Save the routing table before the change"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی مسیریابی یا همسایگی پروتکل مربوط است، به تیم شبکه ارجاع دهید.",
+   "en": "If the issue concerns routing design or protocol adjacency, escalate to the network team."
+  },
+  "images": [
+   {
+    "file": "diagrams/ospf-neighbors.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با لوپ Redistribution بین پروتکل‌ها",
+     "en": "Illustrative diagram for Redistribution loop between protocols"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2328 - OSPFv2",
+    "url": "https://www.rfc-editor.org/rfc/rfc2328"
+   },
+   {
+    "title": "RFC 4271 - BGP-4",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "redistribution",
+    "route feedback",
+    "seed metric",
+    "route tag"
+   ],
+   "en": [
+    "redistribution",
+    "route feedback",
+    "seed metric",
+    "route tag"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

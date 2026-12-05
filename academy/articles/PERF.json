@@ -1,0 +1,3578 @@
+[
+ {
+  "id": "PERF-001",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "Latency بالا تا Gateway",
+   "en": "High latency to the gateway"
+  },
+  "summary": {
+   "fa": "Latency تا گیت‌وی محلی بالا است و مشکل در سگمنت محلی یا بار آن است.",
+   "en": "Latency to the local gateway is high, so the problem is the local segment or its load."
+  },
+  "symptoms": {
+   "fa": [
+    "پینگ گیت‌وی بالای ۱۰ میلی‌ثانیه است",
+    "Latency در ساعات شلوغی بالا می‌رود",
+    "مقصدهای دور کندتر از حد انتظارند"
+   ],
+   "en": [
+    "Pinging the gateway is above 10 ms",
+    "Latency rises at busy hours",
+    "Remote destinations are slower than expected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "لینک محلی اشباع یا Half-Duplex است",
+    "سوئیچ یا کابل خطای فیزیکی دارد"
+   ],
+   "en": [
+    "The local link is saturated or half duplex",
+    "The switch or cable has a physical fault"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پینگ گیت‌وی بالای ۱۰ میلی‌ثانیه است",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: لینک محلی اشباع یا Half-Duplex است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Pinging the gateway is above 10 ms",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Match the abnormal result to the likely causes: The local link is saturated or half duplex",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Latency گیت‌وی را در زمان‌های مختلف نمونه‌گیری کنید",
+    "شمارنده خطا و سرعت لینک را بررسی کنید"
+   ],
+   "en": [
+    "Sample gateway latency at different times",
+    "Check error counters and link speed"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -n 20 <host>» را اجرا و تأیید کنید: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پینگ گیت‌وی بالای ۱۰ میلی‌ثانیه است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -n 20 <host>' and confirm: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Confirm the original symptom is gone: Pinging the gateway is above 10 ms",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Latency بالا تا Gateway",
+     "en": "Illustrative diagram for High latency to the gateway"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "gateway latency",
+    "local segment",
+    "bufferbloat",
+    "link"
+   ],
+   "en": [
+    "gateway latency",
+    "local segment",
+    "bufferbloat",
+    "link"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-002",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "عیب‌یابی Packet Loss",
+   "en": "Packet loss diagnosis"
+  },
+  "summary": {
+   "fa": "Packet Loss فقط روی بخشی از مسیر دیده می‌شود و باید Hop مقصر پیدا شود.",
+   "en": "Packet loss appears on part of the path and the guilty hop must be found."
+  },
+  "symptoms": {
+   "fa": [
+    "Loss در بخشی از مسیر ثابت است",
+    "TCP Retransmission بالا است",
+    "بعضی سرویس‌ها کند یا قطع می‌شوند"
+   ],
+   "en": [
+    "Loss is consistent on part of the path",
+    "TCP retransmissions are high",
+    "Some services slow down or drop"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "یک لینک یا اینترفیس اشباع است",
+    "QoS یا Policing بسته‌ها را Drop می‌کند"
+   ],
+   "en": [
+    "A link or interface is saturated",
+    "QoS or policing drops packets"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Loss در بخشی از مسیر ثابت است",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: یک لینک یا اینترفیس اشباع است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Loss is consistent on part of the path",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: A link or interface is saturated",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Loss را با pathping به Hop نسبت دهید",
+    "تست را از دو سمت مسیر تکرار کنید"
+   ],
+   "en": [
+    "Attribute loss to a hop with pathping",
+    "Repeat the test from both ends"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «pathping -n -q 50 10.20.30.40» را اجرا و تأیید کنید: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Loss در بخشی از مسیر ثابت است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'pathping -n -q 50 10.20.30.40' and confirm: Loss is zero on early hops and jumps at one specific hop.",
+    "Confirm the original symptom is gone: Loss is consistent on part of the path",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عیب‌یابی Packet Loss",
+     "en": "Illustrative diagram for Packet loss diagnosis"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "packet loss",
+    "pathping",
+    "hop",
+    "QoS"
+   ],
+   "en": [
+    "packet loss",
+    "pathping",
+    "hop",
+    "QoS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-003",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "اشباع پهنای باند توسط یک هاست",
+   "en": "One host saturates the bandwidth"
+  },
+  "summary": {
+   "fa": "یک هاست بخش عمده پهنای باند را مصرف می‌کند و بقیه کند می‌شوند.",
+   "en": "One host consumes most of the bandwidth and the rest slow down."
+  },
+  "symptoms": {
+   "fa": [
+    "یک IP بیشترین ترافیک را دارد",
+    "Uplink نزدیک ظرفیت است",
+    "کندی برای همه کاربران دیده می‌شود"
+   ],
+   "en": [
+    "One IP carries most of the traffic",
+    "The uplink is near capacity",
+    "All users see the slowdown"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Backup یا دانلود بزرگ در حال اجراست",
+    "بدافزار یا اسکن شبکه در حال فعالیت است"
+   ],
+   "en": [
+    "A backup or large download is running",
+    "Malware or a network scan is active"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: یک IP بیشترین ترافیک را دارد",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — نتیجه مورد انتظار: فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Backup یا دانلود بزرگ در حال اجراست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: One IP carries most of the traffic",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — expected result: The top 15 processes are listed by memory use.",
+    "Match the abnormal result to the likely causes: A backup or large download is running",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-cim-process",
+    "shell": "powershell",
+    "syntax": "Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize",
+    "purpose": {
+     "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس حافظه کاری.",
+     "en": "Finds the top processes by working set."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+     "en": "The top 15 processes are listed by memory use."
+    },
+    "error": {
+     "fa": "یک فرآیند ناشناس با رشد مداوم حافظه نشانه نشتی یا بدافزار است.",
+     "en": "An unknown process with steadily growing memory indicates a leak or malware."
+    },
+    "next": {
+     "fa": "مسیر فایل اجرایی را با Select-Object ExecutablePath بررسی کنید.",
+     "en": "Check ExecutablePath with Select-Object ExecutablePath."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "cpu",
+     "memory",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "resmon.exe"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "هاست و فرآیند پرمصرف را شناسایی کنید",
+    "ترافیک را محدود یا زمان‌بندی کنید"
+   ],
+   "en": [
+    "Identify the host and heavy process",
+    "Throttle the traffic or reschedule it"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: یک IP بیشترین ترافیک را دارد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: One IP carries most of the traffic",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اشباع پهنای باند توسط یک هاست",
+     "en": "Illustrative diagram for One host saturates the bandwidth"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "bandwidth hog",
+    "top talker",
+    "uplink",
+    "backup"
+   ],
+   "en": [
+    "bandwidth hog",
+    "top talker",
+    "uplink",
+    "backup"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-004",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "طوفان Broadcast یا Multicast",
+   "en": "Broadcast or multicast storm"
+  },
+  "summary": {
+   "fa": "نرخ Broadcast یا Multicast به‌طور غیرعادی بالا است و CPU سوئیچ مصرف می‌شود.",
+   "en": "The broadcast or multicast rate is abnormally high and switch CPU is consumed."
+  },
+  "symptoms": {
+   "fa": [
+    "نرخ Broadcast بالاتر از حد معمول است",
+    "CPU سوئیچ بالا است",
+    "کل سگمنت کند شده است"
+   ],
+   "en": [
+    "The broadcast rate is above normal",
+    "Switch CPU is high",
+    "The whole segment is slow"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "لوپ یا Storm در شبکه وجود دارد",
+    "پروتکل یا برنامه Broadcast سنگین اجرا می‌کند"
+   ],
+   "en": [
+    "A loop or storm exists",
+    "A protocol or app generates heavy broadcasts"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: نرخ Broadcast بالاتر از حد معمول است",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: لوپ یا Storm در شبکه وجود دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The broadcast rate is above normal",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: A loop or storm exists",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "منبع Broadcast را با شمارش پورت شناسایی کنید",
+    "Storm Control و IGMP Snooping را فعال کنید"
+   ],
+   "en": [
+    "Identify the source by port counters",
+    "Enable storm control and IGMP snooping"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: نرخ Broadcast بالاتر از حد معمول است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: The broadcast rate is above normal",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با طوفان Broadcast یا Multicast",
+     "en": "Illustrative diagram for Broadcast or multicast storm"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "broadcast storm",
+    "multicast",
+    "IGMP snooping",
+    "storm control"
+   ],
+   "en": [
+    "broadcast storm",
+    "multicast",
+    "IGMP snooping",
+    "storm control"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-005",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خطاها و شمارنده CRC اینترفیس",
+   "en": "Interface errors and CRC counters"
+  },
+  "summary": {
+   "fa": "شمارنده خطا و CRC اینترفیس با گذشت زمان رشد می‌کند.",
+   "en": "Interface error and CRC counters grow over time."
+  },
+  "symptoms": {
+   "fa": [
+    "CRC و Input Errors رشد می‌کنند",
+    "Throughput نوسان دارد",
+    "خطا فقط روی یک اینترفیس است"
+   ],
+   "en": [
+    "CRC and input errors grow",
+    "Throughput fluctuates",
+    "Errors appear on one interface"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کابل، پچ‌پنل یا SFP معیوب است",
+    "Duplex یا سرعت ناسازگار است"
+   ],
+   "en": [
+    "The cable, patch panel or SFP is faulty",
+    "Duplex or speed is mismatched"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: CRC و Input Errors رشد می‌کنند",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کابل، پچ‌پنل یا SFP معیوب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: CRC and input errors grow",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Match the abnormal result to the likely causes: The cable, patch panel or SFP is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "شمارنده را در دو بازه مقایسه کنید",
+    "کابل و SFP را تعویض و Duplex را یکسان کنید"
+   ],
+   "en": [
+    "Compare counters across two intervals",
+    "Replace cable and SFP and equalise duplex"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: CRC و Input Errors رشد می‌کنند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: CRC and input errors grow",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خطاها و شمارنده CRC اینترفیس",
+     "en": "Illustrative diagram for Interface errors and CRC counters"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "CRC",
+    "interface errors",
+    "duplex",
+    "SFP"
+   ],
+   "en": [
+    "CRC",
+    "interface errors",
+    "duplex",
+    "SFP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-006",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "اعمال نشدن QoS برای VoIP",
+   "en": "QoS is not applied for VoIP"
+  },
+  "summary": {
+   "fa": "QoS برای VoIP اعمال نمی‌شود و کیفیت تماس در بار بالا افت می‌کند.",
+   "en": "QoS is not applied to VoIP and call quality drops under load."
+  },
+  "symptoms": {
+   "fa": [
+    "تماس در ساعات شلوغی خراب می‌شود",
+    "Jitter و Loss برای RTP بالا است",
+    "ترافیک VoIP علامت‌گذاری نشده است"
+   ],
+   "en": [
+    "Calls degrade at busy hours",
+    "Jitter and loss are high for RTP",
+    "VoIP traffic is not marked"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DSCP روی کلاینت یا سوئیچ تنظیم نشده است",
+    "صف اولویت روی لینک WAN وجود ندارد"
+   ],
+   "en": [
+    "DSCP is not set on the client or switch",
+    "No priority queue exists on the WAN"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: تماس در ساعات شلوغی خراب می‌شود",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "اجرا کنید: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — نتیجه مورد انتظار: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DSCP روی کلاینت یا سوئیچ تنظیم نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Calls degrade at busy hours",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Run: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — expected result: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Match the abnormal result to the likely causes: DSCP is not set on the client or switch",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-counter",
+    "shell": "powershell",
+    "syntax": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5",
+    "purpose": {
+     "fa": "نمونه‌گیری کارایی CPU و حافظه در چند بازه.",
+     "en": "Samples CPU and memory performance over several intervals."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+     "en": "Five samples are stable and Available MBytes is above the warning threshold."
+    },
+    "error": {
+     "fa": "مقدار پیوسته ۱۰۰٪ CPU یا حافظه کمتر از ۵۰۰MB نیاز به بررسی فوری دارد.",
+     "en": "Sustained 100% CPU or under 500 MB free needs immediate review."
+    },
+    "next": {
+     "fa": "برای دیسک و شبکه نام کانتر مربوطه را اضافه کنید.",
+     "en": "Add disk and network counters as needed."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "cpu",
+     "memory"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "علامت‌گذاری DSCP را از کلاینت تا WAN بررسی کنید",
+    "صف اولویت را برای RTP فعال کنید"
+   ],
+   "en": [
+    "Trace DSCP marking from client to WAN",
+    "Enable a priority queue for RTP"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: تماس در ساعات شلوغی خراب می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: Calls degrade at busy hours",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اعمال نشدن QoS برای VoIP",
+     "en": "Illustrative diagram for QoS is not applied for VoIP"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "QoS",
+    "DSCP",
+    "RTP",
+    "priority queue"
+   ],
+   "en": [
+    "QoS",
+    "DSCP",
+    "RTP",
+    "priority queue"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-007",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "نقص داده در مانیتورینگ SNMP",
+   "en": "SNMP monitoring gaps"
+  },
+  "summary": {
+   "fa": "داده‌های SNMP در مانیتورینگ شکاف دارد یا دستگاه‌ها Unknown هستند.",
+   "en": "SNMP monitoring data has gaps or devices show as unknown."
+  },
+  "symptoms": {
+   "fa": [
+    "گراف‌ها شکاف دارند",
+    "بعضی دستگاه‌ها Unknown هستند",
+    "Polling با Timeout شکست می‌خورد"
+   ],
+   "en": [
+    "Graphs show gaps",
+    "Some devices are unknown",
+    "Polling fails with timeouts"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Community یا نسخه SNMP اشتباه است",
+    "UDP/161 یا ACL مانع Polling است"
+   ],
+   "en": [
+    "The SNMP community or version is wrong",
+    "UDP/161 or an ACL blocks polling"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: گراف‌ها شکاف دارند",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Community یا نسخه SNMP اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Graphs show gaps",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Match the abnormal result to the likely causes: The SNMP community or version is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "دسترسی UDP/161 و ACL را بررسی کنید",
+    "Community و OID را روی دستگاه تأیید کنید"
+   ],
+   "en": [
+    "Check UDP/161 access and the ACL",
+    "Verify the community and OID on the device"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: گراف‌ها شکاف دارند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Graphs show gaps",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نقص داده در مانیتورینگ SNMP",
+     "en": "Illustrative diagram for SNMP monitoring gaps"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "SNMP",
+    "polling",
+    "community",
+    "OID"
+   ],
+   "en": [
+    "SNMP",
+    "polling",
+    "community",
+    "OID"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-008",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "نبود داده NetFlow یا sFlow",
+   "en": "NetFlow or sFlow data is missing"
+  },
+  "summary": {
+   "fa": "گزارش‌های NetFlow یا sFlow خالی است و ترافیک ثبت نمی‌شود.",
+   "en": "NetFlow or sFlow reports are empty and traffic is not recorded."
+  },
+  "symptoms": {
+   "fa": [
+    "گزارش ترافیک خالی است",
+    "Collector هیچ Flow دریافت نمی‌کند",
+    "دستگاه Exporter پیکربندی شده است"
+   ],
+   "en": [
+    "The traffic report is empty",
+    "The collector receives no flows",
+    "The exporter is configured"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Flow Export روی اینترفیس فعال نیست",
+    "UDP پورت Collector بلاک است"
+   ],
+   "en": [
+    "Flow export is not enabled on the interface",
+    "The collector UDP port is blocked"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: گزارش ترافیک خالی است",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Flow Export روی اینترفیس فعال نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The traffic report is empty",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Match the abnormal result to the likely causes: Flow export is not enabled on the interface",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Flow Export را روی اینترفیس درست فعال کنید",
+    "دسترسی UDP Collector را باز کنید"
+   ],
+   "en": [
+    "Enable flow export on the correct interface",
+    "Allow UDP access to the collector"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: گزارش ترافیک خالی است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The traffic report is empty",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نبود داده NetFlow یا sFlow",
+     "en": "Illustrative diagram for NetFlow or sFlow data is missing"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "NetFlow",
+    "sFlow",
+    "collector",
+    "exporter"
+   ],
+   "en": [
+    "NetFlow",
+    "sFlow",
+    "collector",
+    "exporter"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-009",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "Bufferbloat و Jitter بالا",
+   "en": "Bufferbloat and high jitter"
+  },
+  "summary": {
+   "fa": "Bufferbloat باعث افزایش شدید Latency زیر بار می‌شود.",
+   "en": "Bufferbloat causes latency to spike under load."
+  },
+  "symptoms": {
+   "fa": [
+    "Latency زیر بار چند برابر می‌شود",
+    "بدون بار، Latency نرمال است",
+    "صف‌ها در لینک پر می‌شوند"
+   ],
+   "en": [
+    "Latency multiplies under load",
+    "Latency is normal without load",
+    "Queues fill on the link"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Buffer روتر بزرگ و AQM غیرفعال است",
+    "QoS و Shape برای لینک تنظیم نشده است"
+   ],
+   "en": [
+    "Router buffers are large and AQM is off",
+    "QoS and shaping are not configured"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Latency زیر بار چند برابر می‌شود",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "اجرا کنید: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — نتیجه مورد انتظار: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Buffer روتر بزرگ و AQM غیرفعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Latency multiplies under load",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Run: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — expected result: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Match the abnormal result to the likely causes: Router buffers are large and AQM is off",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-counter",
+    "shell": "powershell",
+    "syntax": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5",
+    "purpose": {
+     "fa": "نمونه‌گیری کارایی CPU و حافظه در چند بازه.",
+     "en": "Samples CPU and memory performance over several intervals."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+     "en": "Five samples are stable and Available MBytes is above the warning threshold."
+    },
+    "error": {
+     "fa": "مقدار پیوسته ۱۰۰٪ CPU یا حافظه کمتر از ۵۰۰MB نیاز به بررسی فوری دارد.",
+     "en": "Sustained 100% CPU or under 500 MB free needs immediate review."
+    },
+    "next": {
+     "fa": "برای دیسک و شبکه نام کانتر مربوطه را اضافه کنید.",
+     "en": "Add disk and network counters as needed."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "cpu",
+     "memory"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Latency را با و بدون بار مقایسه کنید",
+    "Shape و AQM را روی لینک فعال کنید"
+   ],
+   "en": [
+    "Compare latency with and without load",
+    "Enable shaping and AQM on the link"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -n 20 <host>» را اجرا و تأیید کنید: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Latency زیر بار چند برابر می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -n 20 <host>' and confirm: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Confirm the original symptom is gone: Latency multiplies under load",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Bufferbloat و Jitter بالا",
+     "en": "Illustrative diagram for Bufferbloat and high jitter"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "bufferbloat",
+    "latency under load",
+    "AQM",
+    "shaping"
+   ],
+   "en": [
+    "bufferbloat",
+    "latency under load",
+    "AQM",
+    "shaping"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-010",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "Retransmission بالای TCP",
+   "en": "High TCP retransmissions"
+  },
+  "summary": {
+   "fa": "Retransmission بالای TCP باعث افت Throughput می‌شود.",
+   "en": "High TCP retransmissions reduce throughput."
+  },
+  "symptoms": {
+   "fa": [
+    "Retransmission در آمار بالا است",
+    "Throughput پایین و Latency متوسط",
+    "فقط بعضی جریان‌ها مشکل دارند"
+   ],
+   "en": [
+    "Retransmissions are high in the stats",
+    "Throughput is low with moderate latency",
+    "Only some flows are affected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Packet Loss در مسیر وجود دارد",
+    "Duplex mismatch یا Buffer کم است"
+   ],
+   "en": [
+    "Packet loss exists on the path",
+    "A duplex mismatch or low buffers"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Retransmission در آمار بالا است",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Packet Loss در مسیر وجود دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Retransmissions are high in the stats",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Match the abnormal result to the likely causes: Packet loss exists on the path",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Loss و Duplex را در مسیر بررسی کنید",
+    "Buffer و Window را روی دو سرور تنظیم کنید"
+   ],
+   "en": [
+    "Check loss and duplex on the path",
+    "Tune buffers and windows on both servers"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netstat -e -s» را اجرا و تأیید کنید: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Retransmission در آمار بالا است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netstat -e -s' and confirm: Errors and discards are near zero and retransmissions are low.",
+    "Confirm the original symptom is gone: Retransmissions are high in the stats",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Retransmission بالای TCP",
+     "en": "Illustrative diagram for High TCP retransmissions"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "TCP retransmission",
+    "packet loss",
+    "throughput",
+    "duplex"
+   ],
+   "en": [
+    "TCP retransmission",
+    "packet loss",
+    "throughput",
+    "duplex"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-011",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کندی کپی فایل در LAN",
+   "en": "Slow file copy over the LAN"
+  },
+  "summary": {
+   "fa": "کپی فایل در LAN بسیار کندتر از سرعت لینک است.",
+   "en": "File copy over the LAN is far slower than the link speed."
+  },
+  "symptoms": {
+   "fa": [
+    "کپی فایل چند مگابایت بر ثانیه است",
+    "لینک 1Gbps یا 10Gbps است",
+    "SMB و دیسک سالم به نظر می‌رسند"
+   ],
+   "en": [
+    "File copy runs at a few MB/s",
+    "The link is 1 or 10 Gbps",
+    "SMB and disks look healthy"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "دیسک مقصد گلوگاه است",
+    "SMB Signing یا Encryption سربار دارد"
+   ],
+   "en": [
+    "The destination disk is the bottleneck",
+    "SMB signing or encryption adds overhead"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کپی فایل چند مگابایت بر ثانیه است",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession — نتیجه مورد انتظار: Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: دیسک مقصد گلوگاه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: File copy runs at a few MB/s",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession — expected result: Shares show correct paths and sessions show ClientComputerName.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Match the abnormal result to the likely causes: The destination disk is the bottleneck",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-smbshare",
+    "shell": "powershell",
+    "syntax": "Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession",
+    "purpose": {
+     "fa": "نمایش Shareها و نشست‌های SMB فعال روی سرور.",
+     "en": "Shows SMB shares and active SMB sessions on the server."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+     "en": "Shares show correct paths and sessions show ClientComputerName."
+    },
+    "error": {
+     "fa": "نشست زیاد از یک کلاینت نشانه اسکریپت معیوب یا کرم است.",
+     "en": "Many sessions from one client indicate a faulty script or worm."
+    },
+    "next": {
+     "fa": "برای بستن نشست از Close-SmbSession استفاده کنید.",
+     "en": "Use Close-SmbSession to drop a session."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "smb"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "سرعت دیسک و شبکه را جدا اندازه بگیرید",
+    "SMB و Antivirus را برای مسیر فایل بررسی کنید"
+   ],
+   "en": [
+    "Measure disk and network speed separately",
+    "Check SMB and antivirus for the file path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کپی فایل چند مگابایت بر ثانیه است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: File copy runs at a few MB/s",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کندی کپی فایل در LAN",
+     "en": "Illustrative diagram for Slow file copy over the LAN"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "slow file copy",
+    "SMB",
+    "throughput",
+    "disk bottleneck"
+   ],
+   "en": [
+    "slow file copy",
+    "SMB",
+    "throughput",
+    "disk bottleneck"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-012",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کندی وای‌فای نسبت به کابل",
+   "en": "Wi-Fi is slower than wired"
+  },
+  "summary": {
+   "fa": "وای‌فای بسیار کندتر از کابل است و کاربر انتظار سرعت بالاتر دارد.",
+   "en": "Wi-Fi is much slower than wired and the user expects more."
+  },
+  "symptoms": {
+   "fa": [
+    "کلاینت بی‌سیم کسری از سرعت کابل را دارد",
+    "Signal خوب ولی Rate پایین است",
+    "کابل روی همان سگمنت سریع است"
+   ],
+   "en": [
+    "The wireless client gets a fraction of wired speed",
+    "Signal is good but the rate is low",
+    "Wired on the same segment is fast"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کانال شلوغ یا عرض کانال کم است",
+    "تعداد کلاینت هر AP زیاد است"
+   ],
+   "en": [
+    "The channel is congested or narrow",
+    "Too many clients per AP"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کلاینت بی‌سیم کسری از سرعت کابل را دارد",
+    "اجرا کنید: netsh wlan show interfaces — نتیجه مورد انتظار: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کانال شلوغ یا عرض کانال کم است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The wireless client gets a fraction of wired speed",
+    "Run: netsh wlan show interfaces — expected result: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: The channel is congested or narrow",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_wlan_iface",
+    "shell": "cmd",
+    "syntax": "netsh wlan show interfaces",
+    "purpose": {
+     "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+     "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+     "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+    },
+    "error": {
+     "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+     "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+    },
+    "next": {
+     "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+     "en": "Compare channel and BSSID with the RF plan."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "wifi",
+     "signal"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کانال، عرض و استاندارد رادیو را بررسی کنید",
+    "تعداد کلاینت و Air Time را در کنترلر ببینید"
+   ],
+   "en": [
+    "Check channel, width and radio standard",
+    "Check client count and air time on the controller"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh wlan show interfaces» را اجرا و تأیید کنید: Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کلاینت بی‌سیم کسری از سرعت کابل را دارد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh wlan show interfaces' and confirm: Signal is 0-100% and the receive rate is expected; above 70% is healthy.",
+    "Confirm the original symptom is gone: The wireless client gets a fraction of wired speed",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کندی وای‌فای نسبت به کابل",
+     "en": "Illustrative diagram for Wi-Fi is slower than wired"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Wi-Fi throughput",
+    "air time",
+    "channel",
+    "client density"
+   ],
+   "en": [
+    "Wi-Fi throughput",
+    "air time",
+    "channel",
+    "client density"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-013",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "نوسان و آلارم‌های تکراری مانیتورینگ",
+   "en": "Monitoring alerts flap"
+  },
+  "summary": {
+   "fa": "آلارم‌های مانیتورینگ مکرر باز و بسته می‌شوند (Flapping).",
+   "en": "Monitoring alerts open and close repeatedly (flapping)."
+  },
+  "symptoms": {
+   "fa": [
+    "آلارم چند بار در ساعت باز و بسته می‌شود",
+    "مقدار در آستانه نوسان می‌کند",
+    "گزارش Incident پر از رکورد تکراری است"
+   ],
+   "en": [
+    "The alert opens and closes several times an hour",
+    "The value oscillates at the threshold",
+    "The incident log is full of duplicates"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آستانه بدون Hysteresis تنظیم شده است",
+    "Polling interval کوتاه یا داده ناپایدار است"
+   ],
+   "en": [
+    "The threshold has no hysteresis",
+    "The polling interval is short or data is unstable"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آلارم چند بار در ساعت باز و بسته می‌شود",
+    "اجرا کنید: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — نتیجه مورد انتظار: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: pathping -n -q 50 10.20.30.40 — نتیجه مورد انتظار: Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آستانه بدون Hysteresis تنظیم شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The alert opens and closes several times an hour",
+    "Run: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — expected result: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: pathping -n -q 50 10.20.30.40 — expected result: Loss is zero on early hops and jumps at one specific hop.",
+    "Match the abnormal result to the likely causes: The threshold has no hysteresis",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-counter",
+    "shell": "powershell",
+    "syntax": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5",
+    "purpose": {
+     "fa": "نمونه‌گیری کارایی CPU و حافظه در چند بازه.",
+     "en": "Samples CPU and memory performance over several intervals."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+     "en": "Five samples are stable and Available MBytes is above the warning threshold."
+    },
+    "error": {
+     "fa": "مقدار پیوسته ۱۰۰٪ CPU یا حافظه کمتر از ۵۰۰MB نیاز به بررسی فوری دارد.",
+     "en": "Sustained 100% CPU or under 500 MB free needs immediate review."
+    },
+    "next": {
+     "fa": "برای دیسک و شبکه نام کانتر مربوطه را اضافه کنید.",
+     "en": "Add disk and network counters as needed."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "cpu",
+     "memory"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.pathping",
+    "shell": "cmd",
+    "syntax": "pathping -n -q 50 10.20.30.40",
+    "purpose": {
+     "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+     "en": "Computes loss and latency per hop (long running)."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+     "en": "Loss is zero on early hops and jumps at one specific hop."
+    },
+    "error": {
+     "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+     "en": "High loss at the last hop but zero before it points to the destination or QoS."
+    },
+    "next": {
+     "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+     "en": "Compare with a simultaneous test from the far side."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "loss"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Hysteresis و For Duration را تنظیم کنید",
+    "Polling و منبع داده را بازبینی کنید"
+   ],
+   "en": [
+    "Add hysteresis and a for-duration",
+    "Review polling and the data source"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5» را اجرا و تأیید کنید: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آلارم چند بار در ساعت باز و بسته می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5' and confirm: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Confirm the original symptom is gone: The alert opens and closes several times an hour",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نوسان و آلارم‌های تکراری مانیتورینگ",
+     "en": "Illustrative diagram for Monitoring alerts flap"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "alert flapping",
+    "hysteresis",
+    "threshold",
+    "polling"
+   ],
+   "en": [
+    "alert flapping",
+    "hysteresis",
+    "threshold",
+    "polling"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-014",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "دریافت نشدن پیام‌های Syslog",
+   "en": "Syslog messages are not received"
+  },
+  "summary": {
+   "fa": "دستگاه Syslog ارسال می‌کند ولی Collector هیچ پیامی دریافت نمی‌کند.",
+   "en": "The device sends syslog but the collector receives nothing."
+  },
+  "symptoms": {
+   "fa": [
+    "Collector برای یک دستگاه خالی است",
+    "سایر دستگاه‌ها پیام می‌فرستند",
+    "تنظیم Syslog روی دستگاه انجام شده است"
+   ],
+   "en": [
+    "The collector shows nothing for one device",
+    "Other devices send messages",
+    "Syslog is configured on the device"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آدرس یا پورت Collector اشتباه است",
+    "UDP/514 در مسیر بلاک است"
+   ],
+   "en": [
+    "The collector address or port is wrong",
+    "UDP/514 is blocked"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Collector برای یک دستگاه خالی است",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آدرس یا پورت Collector اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The collector shows nothing for one device",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Match the abnormal result to the likely causes: The collector address or port is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "آدرس و پورت Collector را تطبیق دهید",
+    "UDP/514 را در مسیر باز کنید"
+   ],
+   "en": [
+    "Match the collector address and port",
+    "Allow UDP/514 on the path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Collector برای یک دستگاه خالی است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The collector shows nothing for one device",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با دریافت نشدن پیام‌های Syslog",
+     "en": "Illustrative diagram for Syslog messages are not received"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "syslog",
+    "collector",
+    "UDP 514",
+    "logging"
+   ],
+   "en": [
+    "syslog",
+    "collector",
+    "UDP 514",
+    "logging"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PERF-015",
+  "category_id": "PERF",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "انحراف Baseline و برنامه‌ریزی ظرفیت",
+   "en": "Baseline drift and capacity planning"
+  },
+  "summary": {
+   "fa": "مصرف منابع به‌آرامی رشد می‌کند و بدون Baseline قابل تشخیص نیست.",
+   "en": "Resource usage grows slowly and cannot be judged without a baseline."
+  },
+  "symptoms": {
+   "fa": [
+    "مصرف CPU یا پهنای باند ماه‌به‌ماه بالا می‌رود",
+    "هیچ حادثه مشخصی وجود ندارد",
+    "ظرفیت باقی‌مانده کم شده است"
+   ],
+   "en": [
+    "CPU or bandwidth grows month over month",
+    "No single incident is visible",
+    "Remaining capacity is shrinking"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Baseline ثبت نشده است",
+    "رشد کاربران یا سرویس‌ها در نظر گرفته نشده است"
+   ],
+   "en": [
+    "No baseline was recorded",
+    "User or service growth was not planned"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Baseline کارایی و ابزار مانیتورینگ",
+    "بازه زمانی و مقصد تست مشخص"
+   ],
+   "en": [
+    "Access to the performance baseline and monitoring tools",
+    "A defined time window and test target"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: مصرف CPU یا پهنای باند ماه‌به‌ماه بالا می‌رود",
+    "اجرا کنید: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — نتیجه مورد انتظار: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Baseline ثبت نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: CPU or bandwidth grows month over month",
+    "Run: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — expected result: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: No baseline was recorded",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-counter",
+    "shell": "powershell",
+    "syntax": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5",
+    "purpose": {
+     "fa": "نمونه‌گیری کارایی CPU و حافظه در چند بازه.",
+     "en": "Samples CPU and memory performance over several intervals."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+     "en": "Five samples are stable and Available MBytes is above the warning threshold."
+    },
+    "error": {
+     "fa": "مقدار پیوسته ۱۰۰٪ CPU یا حافظه کمتر از ۵۰۰MB نیاز به بررسی فوری دارد.",
+     "en": "Sustained 100% CPU or under 500 MB free needs immediate review."
+    },
+    "next": {
+     "fa": "برای دیسک و شبکه نام کانتر مربوطه را اضافه کنید.",
+     "en": "Add disk and network counters as needed."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "cpu",
+     "memory"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "perfmon.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "Baseline روزانه و هفتگی ثبت کنید",
+    "روند رشد را برای برنامه‌ریزی ظرفیت تحلیل کنید"
+   ],
+   "en": [
+    "Record daily and weekly baselines",
+    "Analyse growth for capacity planning"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5» را اجرا و تأیید کنید: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: مصرف CPU یا پهنای باند ماه‌به‌ماه بالا می‌رود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5' and confirm: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Confirm the original symptom is gone: CPU or bandwidth grows month over month",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "تغییر QoS یا تنظیم کارایی را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Revert any changed QoS or performance setting"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "همیشه قبل و بعد از تغییر نمونه‌گیری کنید",
+    "تست را در بازه زمانی قابل مقایسه انجام دهید"
+   ],
+   "en": [
+    "Always sample before and after a change",
+    "Test in a comparable time window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر روند رشد ظرفیت ادامه دارد، برای برنامه‌ریزی ظرفیت به تیم زیرساخت ارجاع دهید.",
+   "en": "If capacity growth continues, escalate to infrastructure for capacity planning."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با انحراف Baseline و برنامه‌ریزی ظرفیت",
+     "en": "Illustrative diagram for Baseline drift and capacity planning"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Performance Monitor",
+    "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf"
+   },
+   {
+    "title": "Microsoft Learn - Get-Counter",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "baseline",
+    "capacity planning",
+    "trend",
+    "utilisation"
+   ],
+   "en": [
+    "baseline",
+    "capacity planning",
+    "trend",
+    "utilisation"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

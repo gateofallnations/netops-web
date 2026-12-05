@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="Baseline vs incident">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00E5FF"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00E676"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#FF5252"/>
+    </marker>
+  </defs>
+  <rect width="900" height="420" fill="#0B1220"/>
+  <text x="28" y="38" fill="#E8EEF7" font-family="Segoe UI,Arial" font-size="20" font-weight="700">Baseline vs incident</text>
+  <text x="28" y="60" fill="#9FB0C6" font-family="Segoe UI,Arial" font-size="12">A number without a baseline is not evidence</text>
+  <text x="872" y="404" fill="#9FB0C6" font-family="Segoe UI,Arial" font-size="10" text-anchor="end">NetOps Hub · IT Academy · illustrative diagram</text>
+  <line x1="80" y1="330" x2="840" y2="330" stroke="#2A3A52"/>
+  <line x1="80" y1="90" x2="80" y2="330" stroke="#2A3A52"/>
+  <polyline points="80,250 180,245 280,252 380,248 480,255 580,250 680,247 780,252 840,249" fill="none" stroke="#00E676" stroke-width="2"/>
+  <polyline points="80,250 180,245 280,252 380,240 480,190 580,150 680,175 780,210 840,230" fill="none" stroke="#FF5252" stroke-width="2"/>
+  <text x="700" y="140" fill="#00E676" font-family="Segoe UI,Arial" font-size="12">baseline</text>
+  <text x="700" y="185" fill="#FF5252" font-family="Segoe UI,Arial" font-size="12">incident</text>
+  <text x="80" y="370" fill="#9FB0C6" font-family="Segoe UI,Arial" font-size="12">Collect CPU, latency, loss and throughput at the same time of day before and during the incident.</text>
+</svg>

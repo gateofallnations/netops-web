@@ -1,0 +1,3578 @@
+[
+ {
+  "id": "VPN-001",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "شکست فاز ۱ IPsec",
+   "en": "IPsec phase 1 fails"
+  },
+  "summary": {
+   "fa": "فاز ۱ IPsec کامل نمی‌شود و پارامترهای پیشنهادی دو طرف با هم نمی‌خوانند.",
+   "en": "IPsec phase 1 never completes because the proposals on both sides do not match."
+  },
+  "symptoms": {
+   "fa": [
+    "تونل در فاز ۱ متوقف می‌شود",
+    "لاگ no proposal chosen ثبت می‌شود",
+    "پینگ به IP عمومی Peer موفق است"
+   ],
+   "en": [
+    "The tunnel stops at phase 1",
+    "The log shows no proposal chosen",
+    "Pinging the peer public IP succeeds"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Encryption یا Hash دو طرف متفاوت است",
+    "DH Group یا Lifetime یکسان نیست"
+   ],
+   "en": [
+    "Encryption or hash differs",
+    "DH group or lifetime differs"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: تونل در فاز ۱ متوقف می‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Encryption یا Hash دو طرف متفاوت است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The tunnel stops at phase 1",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: Encryption or hash differs",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Proposalهای فاز ۱ را در دو طرف یکسان کنید",
+    "UDP/500 و UDP/4500 را در مسیر باز کنید"
+   ],
+   "en": [
+    "Match phase 1 proposals on both sides",
+    "Allow UDP/500 and UDP/4500 on the path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: تونل در فاز ۱ متوقف می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The tunnel stops at phase 1",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست فاز ۱ IPsec",
+     "en": "Illustrative diagram for IPsec phase 1 fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "IPsec",
+    "phase 1",
+    "IKE",
+    "proposal",
+    "DH group"
+   ],
+   "en": [
+    "IPsec",
+    "phase 1",
+    "IKE",
+    "proposal",
+    "DH group"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-002",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "عدم تطابق فاز ۲ و Traffic Selector",
+   "en": "IPsec phase 2 / traffic selector mismatch"
+  },
+  "summary": {
+   "fa": "فاز ۲ کامل نمی‌شود چون Traffic Selector یا Subnet دو طرف هم‌خوان نیست.",
+   "en": "Phase 2 does not complete because the traffic selectors or subnets differ."
+  },
+  "symptoms": {
+   "fa": [
+    "فاز ۱ Up است ولی فاز ۲ نه",
+    "فقط بخشی از ساب‌نت از تونل عبور می‌کند",
+    "لاگ selector mismatch نشان می‌دهد"
+   ],
+   "en": [
+    "Phase 1 is up but phase 2 is not",
+    "Only part of the subnet crosses the tunnel",
+    "The log shows a selector mismatch"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Subnet محلی یا ریموت اشتباه است",
+    "Protocol یا Port در Selector محدود شده است"
+   ],
+   "en": [
+    "The local or remote subnet is wrong",
+    "The selector restricts protocol or port"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: فاز ۱ Up است ولی فاز ۲ نه",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Subnet محلی یا ریموت اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Phase 1 is up but phase 2 is not",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The local or remote subnet is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Subnetهای دو طرف را دقیقاً هم‌راستا کنید",
+    "Selector را در صورت نیاز به Any باز کنید"
+   ],
+   "en": [
+    "Match the subnets exactly",
+    "Widen the selector to any if required"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: فاز ۱ Up است ولی فاز ۲ نه",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: Phase 1 is up but phase 2 is not",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق فاز ۲ و Traffic Selector",
+     "en": "Illustrative diagram for IPsec phase 2 / traffic selector mismatch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "phase 2",
+    "traffic selector",
+    "subnet",
+    "IPsec SA"
+   ],
+   "en": [
+    "phase 2",
+    "traffic selector",
+    "subnet",
+    "IPsec SA"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-003",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "عدم تطابق Pre-Shared Key",
+   "en": "Pre-shared key mismatch"
+  },
+  "summary": {
+   "fa": "Pre-Shared Key دو طرف یکسان نیست و احراز هویت شکست می‌خورد.",
+   "en": "The pre-shared key differs and authentication fails."
+  },
+  "symptoms": {
+   "fa": [
+    "هر دو طرف خطای authentication failed می‌دهند",
+    "فاز ۱ حتی شروع نمی‌شود",
+    "تغییر PSK مشکل را حل می‌کند"
+   ],
+   "en": [
+    "Both sides report authentication failed",
+    "Phase 1 does not even start",
+    "Changing the PSK resolves it"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "PSK در یک طرف اشتباه وارد شده است",
+    "کاراکترهای خاص در PSK ناسازگارند"
+   ],
+   "en": [
+    "The PSK is wrong on one side",
+    "Special characters in the PSK are incompatible"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هر دو طرف خطای authentication failed می‌دهند",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: PSK در یک طرف اشتباه وارد شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Both sides report authentication failed",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The PSK is wrong on one side",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "PSK را در دو طرف با دقت بازنویسی کنید",
+    "از رمز بدون کاراکتر مبهم استفاده کنید"
+   ],
+   "en": [
+    "Re-enter the PSK carefully on both sides",
+    "Use a key without ambiguous characters"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هر دو طرف خطای authentication failed می‌دهند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Both sides report authentication failed",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق Pre-Shared Key",
+     "en": "Illustrative diagram for Pre-shared key mismatch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "PSK",
+    "pre-shared key",
+    "authentication",
+    "IPsec"
+   ],
+   "en": [
+    "PSK",
+    "pre-shared key",
+    "authentication",
+    "IPsec"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-004",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "عدم تطابق نسخه IKE",
+   "en": "IKE version mismatch"
+  },
+  "summary": {
+   "fa": "یک طرف IKEv1 و طرف دیگر IKEv2 است و تونل شکل نمی‌گیرد.",
+   "en": "One side uses IKEv1 and the other IKEv2, so the tunnel never forms."
+  },
+  "symptoms": {
+   "fa": [
+    "لاگ IKE version mismatch نشان می‌دهد",
+    "فاز ۱ شروع نمی‌شود",
+    "تغییر نسخه IKE مشکل را حل می‌کند"
+   ],
+   "en": [
+    "The log shows an IKE version mismatch",
+    "Phase 1 does not start",
+    "Changing the IKE version resolves it"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "نسخه IKE در دو طرف متفاوت است",
+    "دستگاه قدیمی IKEv2 را پشتیبانی نمی‌کند"
+   ],
+   "en": [
+    "The IKE version differs",
+    "An old device does not support IKEv2"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: لاگ IKE version mismatch نشان می‌دهد",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: نسخه IKE در دو طرف متفاوت است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The log shows an IKE version mismatch",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The IKE version differs",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "نسخه IKE را در دو طرف یکسان کنید",
+    "برای دستگاه قدیمی پروفایل IKEv1 بسازید"
+   ],
+   "en": [
+    "Match the IKE version on both sides",
+    "Create an IKEv1 profile for the old device"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: لاگ IKE version mismatch نشان می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The log shows an IKE version mismatch",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق نسخه IKE",
+     "en": "Illustrative diagram for IKE version mismatch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "IKEv1",
+    "IKEv2",
+    "version mismatch",
+    "VPN"
+   ],
+   "en": [
+    "IKEv1",
+    "IKEv2",
+    "version mismatch",
+    "VPN"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-005",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "مشکل NAT-T و عبور ESP",
+   "en": "NAT-T / ESP passthrough problem"
+  },
+  "summary": {
+   "fa": "NAT-T یا عبور ESP در یکی از ISPها بلاک است و تونل فقط روی یک مسیر کار می‌کند.",
+   "en": "NAT-T or ESP passthrough is blocked on one ISP, so the tunnel works on one path only."
+  },
+  "symptoms": {
+   "fa": [
+    "تونل روی یک ISP کار می‌کند و روی دیگری نه",
+    "فاز ۱ روی مسیر دوم Timeout می‌شود",
+    "UDP/4500 در مسیر بسته است"
+   ],
+   "en": [
+    "The tunnel works on one ISP but not another",
+    "Phase 1 times out on the second path",
+    "UDP/4500 is blocked on the path"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "ISP پروتکل ESP را بلاک می‌کند",
+    "NAT-T غیرفعال است"
+   ],
+   "en": [
+    "The ISP blocks ESP",
+    "NAT-T is disabled"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: تونل روی یک ISP کار می‌کند و روی دیگری نه",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -f -l 1472 <host> — نتیجه مورد انتظار: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: ISP پروتکل ESP را بلاک می‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The tunnel works on one ISP but not another",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -f -l 1472 <host> — expected result: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The ISP blocks ESP",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping_mtu",
+    "shell": "cmd",
+    "syntax": "ping -f -l 1472 <host>",
+    "purpose": {
+     "fa": "تست MTU با بیت DF؛ ۱۴۷۲ + ۲۸ = ۱۵۰۰ بایت.",
+     "en": "MTU probe with the DF bit; 1472 + 28 = 1500 bytes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+     "en": "A successful reply means the path carries 1500-byte packets unfragmented."
+    },
+    "error": {
+     "fa": "خطای Packet needs to be fragmented یعنی MTU مسیر کوچک‌تر است (PPPoE/VPN).",
+     "en": "'Packet needs to be fragmented' means the path MTU is smaller (PPPoE/VPN)."
+    },
+    "next": {
+     "fa": "اندازه را پله‌ای کم کنید تا MTU واقعی مسیر پیدا شود.",
+     "en": "Reduce the size stepwise until the real path MTU is found."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "mtu",
+     "wan",
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "NAT-T را روی هر دو طرف فعال کنید",
+    "با ISP برای عبور ESP یا استفاده از SSL VPN هماهنگ کنید"
+   ],
+   "en": [
+    "Enable NAT-T on both sides",
+    "Coordinate ESP passthrough or SSL VPN with the ISP"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: تونل روی یک ISP کار می‌کند و روی دیگری نه",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The tunnel works on one ISP but not another",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با مشکل NAT-T و عبور ESP",
+     "en": "Illustrative diagram for NAT-T / ESP passthrough problem"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "NAT-T",
+    "ESP",
+    "UDP 4500",
+    "ISP"
+   ],
+   "en": [
+    "NAT-T",
+    "ESP",
+    "UDP 4500",
+    "ISP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-006",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "اتصال VPN بدون عبور ترافیک",
+   "en": "VPN connects but no traffic flows"
+  },
+  "summary": {
+   "fa": "کلاینت VPN آدرس می‌گیرد ولی هیچ ترافیکی عبور نمی‌کند.",
+   "en": "The VPN client gets an address but no traffic passes."
+  },
+  "symptoms": {
+   "fa": [
+    "اتصال VPN برقرار است ولی سایتی باز نمی‌شود",
+    "آدرس کلاینت در محدوده VPN است",
+    "Split Tunnel یا Default Route اشتباه است"
+   ],
+   "en": [
+    "VPN connects but no site loads",
+    "The client address is in the VPN pool",
+    "Split tunnel or the default route is wrong"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "مسیر پیش‌فرض از تونل عبور نمی‌کند",
+    "DNS یا NAT برای Pool تنظیم نشده است"
+   ],
+   "en": [
+    "The default route does not use the tunnel",
+    "DNS or NAT for the pool is missing"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اتصال VPN برقرار است ولی سایتی باز نمی‌شود",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus — نتیجه مورد انتظار: پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: مسیر پیش‌فرض از تونل عبور نمی‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: VPN connects but no site loads",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus — expected result: The profile shows the right TunnelType and ConnectionStatus = Disconnected.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The default route does not use the tunnel",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-vpnconnection",
+    "shell": "powershell",
+    "syntax": "Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus",
+    "purpose": {
+     "fa": "نمایش پروفایل‌های VPN، نوع تونل و وضعیت اتصال.",
+     "en": "Shows VPN profiles, tunnel type and connection state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+     "en": "The profile shows the right TunnelType and ConnectionStatus = Disconnected."
+    },
+    "error": {
+     "fa": "TunnelType اشتباه یا نبود پروفایل علت خطای اتصال است.",
+     "en": "A wrong TunnelType or a missing profile explains the connection error."
+    },
+    "next": {
+     "fa": "برای تست تونل از Test-NetConnection به پورت VPN استفاده کنید.",
+     "en": "Use Test-NetConnection to the VPN port for reachability."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Split Tunnel را خاموش یا مسیرهای لازم را اضافه کنید",
+    "NAT و DNS برای Pool را تنظیم کنید"
+   ],
+   "en": [
+    "Disable split tunnel or add the required routes",
+    "Configure NAT and DNS for the pool"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اتصال VPN برقرار است ولی سایتی باز نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: VPN connects but no site loads",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اتصال VPN بدون عبور ترافیک",
+     "en": "Illustrative diagram for VPN connects but no traffic flows"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "split tunnel",
+    "default route",
+    "VPN pool",
+    "NAT"
+   ],
+   "en": [
+    "split tunnel",
+    "default route",
+    "VPN pool",
+    "NAT"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-007",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "شکست ورود به پورتال SSL VPN",
+   "en": "SSL VPN portal login fails"
+  },
+  "summary": {
+   "fa": "ورود به پورتال SSL VPN با خطای احراز هویت یا گواهی شکست می‌خورد.",
+   "en": "SSL VPN portal login fails with an authentication or certificate error."
+  },
+  "symptoms": {
+   "fa": [
+    "پورتال خطای certificate یا login failed می‌دهد",
+    "کاربران دیگر هم مشکل دارند",
+    "پورت 443 باز است"
+   ],
+   "en": [
+    "The portal reports a certificate or login failure",
+    "Other users are affected too",
+    "Port 443 is reachable"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "گواهی پورتال منقضی شده است",
+    "LDAP یا RADIUS در دسترس نیست"
+   ],
+   "en": [
+    "The portal certificate expired",
+    "LDAP or RADIUS is unreachable"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پورتال خطای certificate یا login failed می‌دهد",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: گواهی پورتال منقضی شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The portal reports a certificate or login failure",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Match the abnormal result to the likely causes: The portal certificate expired",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "certlm.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "گواهی پورتال را تجدید کنید",
+    "اتصال LDAP/RADIUS را بررسی کنید"
+   ],
+   "en": [
+    "Renew the portal certificate",
+    "Check LDAP/RADIUS connectivity"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «curl.exe -I --max-time 10 https://app.corp.local» را اجرا و تأیید کنید: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پورتال خطای certificate یا login failed می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'curl.exe -I --max-time 10 https://app.corp.local' and confirm: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Confirm the original symptom is gone: The portal reports a certificate or login failure",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست ورود به پورتال SSL VPN",
+     "en": "Illustrative diagram for SSL VPN portal login fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "SSL VPN",
+    "portal",
+    "certificate",
+    "LDAP",
+    "RADIUS"
+   ],
+   "en": [
+    "SSL VPN",
+    "portal",
+    "certificate",
+    "LDAP",
+    "RADIUS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-008",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "resolve نشدن نام داخلی روی VPN",
+   "en": "Internal names do not resolve over VPN"
+  },
+  "summary": {
+   "fa": "نام‌های داخلی روی VPN resolve نمی‌شوند ولی IPها کار می‌کنند.",
+   "en": "Internal names do not resolve over VPN although IPs work."
+  },
+  "symptoms": {
+   "fa": [
+    "IP مستقیم کار می‌کند و نام نه",
+    "nslookup با سرور داخلی پاسخ می‌دهد",
+    "فقط کلاینت‌های VPN مشکل دارند"
+   ],
+   "en": [
+    "Direct IPs work but names do not",
+    "nslookup against the internal server answers",
+    "Only VPN clients are affected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DNS داخلی به کلاینت VPN داده نشده است",
+    "Split DNS نام را به سرور اشتباه می‌فرستد"
+   ],
+   "en": [
+    "Internal DNS is not pushed to the VPN client",
+    "Split DNS sends the name to the wrong server"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: IP مستقیم کار می‌کند و نام نه",
+    "اجرا کنید: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — نتیجه مورد انتظار: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "اجرا کنید: Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus — نتیجه مورد انتظار: پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DNS داخلی به کلاینت VPN داده نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Direct IPs work but names do not",
+    "Run: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — expected result: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Run: Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus — expected result: The profile shows the right TunnelType and ConnectionStatus = Disconnected.",
+    "Match the abnormal result to the likely causes: Internal DNS is not pushed to the VPN client",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-dnsclient",
+    "shell": "powershell",
+    "syntax": "Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses",
+    "purpose": {
+     "fa": "نمایش سرورهای DNS هر اینترفیس به‌صورت جدول.",
+     "en": "Shows DNS servers per interface as a table."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+     "en": "ServerAddresses lists the internal DNS first, then the secondary."
+    },
+    "error": {
+     "fa": "اگر سرور عمومی (8.8.8.8) اول باشد، نام‌های داخلی resolve نمی‌شوند.",
+     "en": "A public server (8.8.8.8) listed first breaks internal name resolution."
+    },
+    "next": {
+     "fa": "ترتیب را اصلاح کنید؛ DNS عمومی نباید روی کلاینت دامنه تنظیم شود.",
+     "en": "Fix the order; public DNS should not be set on domain clients."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-vpnconnection",
+    "shell": "powershell",
+    "syntax": "Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus",
+    "purpose": {
+     "fa": "نمایش پروفایل‌های VPN، نوع تونل و وضعیت اتصال.",
+     "en": "Shows VPN profiles, tunnel type and connection state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+     "en": "The profile shows the right TunnelType and ConnectionStatus = Disconnected."
+    },
+    "error": {
+     "fa": "TunnelType اشتباه یا نبود پروفایل علت خطای اتصال است.",
+     "en": "A wrong TunnelType or a missing profile explains the connection error."
+    },
+    "next": {
+     "fa": "برای تست تونل از Test-NetConnection به پورت VPN استفاده کنید.",
+     "en": "Use Test-NetConnection to the VPN port for reachability."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "vpn"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "DNS داخلی را در پروفایل VPN تنظیم کنید",
+    "Split DNS را برای دامنه داخلی اصلاح کنید"
+   ],
+   "en": [
+    "Set internal DNS in the VPN profile",
+    "Fix split DNS for the internal domain"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses» را اجرا و تأیید کنید: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: IP مستقیم کار می‌کند و نام نه",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses' and confirm: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Confirm the original symptom is gone: Direct IPs work but names do not",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با resolve نشدن نام داخلی روی VPN",
+     "en": "Illustrative diagram for Internal names do not resolve over VPN"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "VPN DNS",
+    "split DNS",
+    "internal name",
+    "resolver"
+   ],
+   "en": [
+    "VPN DNS",
+    "split DNS",
+    "internal name",
+    "resolver"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-009",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "قطع مکرر VPN (DPD)",
+   "en": "VPN disconnects frequently (DPD)"
+  },
+  "summary": {
+   "fa": "تونل هر چند دقیقه قطع می‌شود چون DPD یا Keepalive تنظیم نشده است.",
+   "en": "The tunnel drops every few minutes because DPD or keepalive is not configured."
+  },
+  "symptoms": {
+   "fa": [
+    "تونل هر چند دقیقه قطع و وصل می‌شود",
+    "لاگ DPD timeout نشان می‌دهد",
+    "با ترافیک مداوم پایدار می‌ماند"
+   ],
+   "en": [
+    "The tunnel drops and returns every few minutes",
+    "The log shows a DPD timeout",
+    "It stays stable with continuous traffic"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DPD روی یک طرف غیرفعال است",
+    "NAT یا فایروال Session بی‌استفاده را پاک می‌کند"
+   ],
+   "en": [
+    "DPD is disabled on one side",
+    "NAT or the firewall clears idle sessions"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: تونل هر چند دقیقه قطع و وصل می‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DPD روی یک طرف غیرفعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The tunnel drops and returns every few minutes",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: DPD is disabled on one side",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "DPD را در دو طرف فعال و زمان آن را یکسان کنید",
+    "Timeout فایروال را برای UDP/4500 افزایش دهید"
+   ],
+   "en": [
+    "Enable DPD on both sides with matching timers",
+    "Raise the firewall timeout for UDP/4500"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: تونل هر چند دقیقه قطع و وصل می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The tunnel drops and returns every few minutes",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با قطع مکرر VPN (DPD)",
+     "en": "Illustrative diagram for VPN disconnects frequently (DPD)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DPD",
+    "keepalive",
+    "tunnel drop",
+    "idle timeout"
+   ],
+   "en": [
+    "DPD",
+    "keepalive",
+    "tunnel drop",
+    "idle timeout"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-010",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "Throughput پایین VPN",
+   "en": "Low VPN throughput (MTU)"
+  },
+  "summary": {
+   "fa": "Throughput تونل کسری از سرعت لینک است چون MTU یا رمزنگاری گلوگاه شده است.",
+   "en": "Tunnel throughput is a fraction of the link rate because MTU or encryption is the bottleneck."
+  },
+  "symptoms": {
+   "fa": [
+    "سرعت تونل بسیار کمتر از لینک است",
+    "فایل بزرگ از تونل عبور نمی‌کند",
+    "CPU فایروال بالا است"
+   ],
+   "en": [
+    "Tunnel speed is far below the link",
+    "Large files fail over the tunnel",
+    "Firewall CPU is high"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "MTU تونل کوچک و Fragment زیاد است",
+    "الگوریتم رمزنگاری سنگین است"
+   ],
+   "en": [
+    "The tunnel MTU is small and fragmentation is high",
+    "The encryption algorithm is heavy"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: سرعت تونل بسیار کمتر از لینک است",
+    "اجرا کنید: ping -f -l 1472 <host> — نتیجه مورد انتظار: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: MTU تونل کوچک و Fragment زیاد است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Tunnel speed is far below the link",
+    "Run: ping -f -l 1472 <host> — expected result: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The tunnel MTU is small and fragmentation is high",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping_mtu",
+    "shell": "cmd",
+    "syntax": "ping -f -l 1472 <host>",
+    "purpose": {
+     "fa": "تست MTU با بیت DF؛ ۱۴۷۲ + ۲۸ = ۱۵۰۰ بایت.",
+     "en": "MTU probe with the DF bit; 1472 + 28 = 1500 bytes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+     "en": "A successful reply means the path carries 1500-byte packets unfragmented."
+    },
+    "error": {
+     "fa": "خطای Packet needs to be fragmented یعنی MTU مسیر کوچک‌تر است (PPPoE/VPN).",
+     "en": "'Packet needs to be fragmented' means the path MTU is smaller (PPPoE/VPN)."
+    },
+    "next": {
+     "fa": "اندازه را پله‌ای کم کنید تا MTU واقعی مسیر پیدا شود.",
+     "en": "Reduce the size stepwise until the real path MTU is found."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "mtu",
+     "wan",
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "MTU تونل و MSS را تنظیم کنید",
+    "الگوریتم رمزنگاری سخت‌افزاری را فعال کنید"
+   ],
+   "en": [
+    "Tune the tunnel MTU and MSS",
+    "Enable hardware crypto offload"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -f -l 1472 <host>» را اجرا و تأیید کنید: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: سرعت تونل بسیار کمتر از لینک است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -f -l 1472 <host>' and confirm: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Confirm the original symptom is gone: Tunnel speed is far below the link",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Throughput پایین VPN",
+     "en": "Illustrative diagram for Low VPN throughput (MTU)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "VPN throughput",
+    "MTU",
+    "encryption",
+    "MSS"
+   ],
+   "en": [
+    "VPN throughput",
+    "MTU",
+    "encryption",
+    "MSS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-011",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "شکست RDP روی VPN",
+   "en": "RDP over VPN fails"
+  },
+  "summary": {
+   "fa": "RDP روی VPN Timeout می‌شود در حالی که پینگ مقصد موفق است.",
+   "en": "RDP over VPN times out although pinging the destination succeeds."
+  },
+  "symptoms": {
+   "fa": [
+    "پینگ مقصد موفق و RDP ناموفق است",
+    "TCP/3389 پاسخ نمی‌دهد",
+    "RDP از داخل شبکه کار می‌کند"
+   ],
+   "en": [
+    "Ping succeeds and RDP fails",
+    "TCP/3389 does not answer",
+    "RDP works from inside the network"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فایروال TCP/3389 را روی تونل بلاک می‌کند",
+    "RDP روی مقصد غیرفعال است"
+   ],
+   "en": [
+    "The firewall blocks TCP/3389 over the tunnel",
+    "RDP is disabled on the destination"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پینگ مقصد موفق و RDP ناموفق است",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: netstat -ano | findstr :443 — نتیجه مورد انتظار: خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فایروال TCP/3389 را روی تونل بلاک می‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Ping succeeds and RDP fails",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: netstat -ano | findstr :443 — expected result: LISTENING/ESTABLISHED lines appear with the PID at the end.",
+    "Match the abnormal result to the likely causes: The firewall blocks TCP/3389 over the tunnel",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_ano",
+    "shell": "cmd",
+    "syntax": "netstat -ano | findstr :443",
+    "purpose": {
+     "fa": "یافتن فرآیند صاحب یک پورت باز یا اتصال.",
+     "en": "Finds the process owning an open port or connection."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+     "en": "LISTENING/ESTABLISHED lines appear with the PID at the end."
+    },
+    "error": {
+     "fa": "پورت LISTENING بدون فرآیند شناخته‌شده نشانه سرویس ناشناس یا بدافزار است.",
+     "en": "A listening port with an unknown process indicates an unknown service or malware."
+    },
+    "next": {
+     "fa": "PID را با tasklist /svc یا Get-Process -Id تطبیق دهید.",
+     "en": "Match the PID with tasklist /svc or Get-Process -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "TCP/3389 را در مسیر تونل allow کنید",
+    "RDP و NLA را روی مقصد بررسی کنید"
+   ],
+   "en": [
+    "Allow TCP/3389 across the tunnel",
+    "Check RDP and NLA on the destination"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پینگ مقصد موفق و RDP ناموفق است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Ping succeeds and RDP fails",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست RDP روی VPN",
+     "en": "Illustrative diagram for RDP over VPN fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "RDP",
+    "3389",
+    "VPN",
+    "firewall"
+   ],
+   "en": [
+    "RDP",
+    "3389",
+    "VPN",
+    "firewall"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-012",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "تداخل ساب‌نت در Site-to-Site",
+   "en": "Site-to-site subnet overlap"
+  },
+  "summary": {
+   "fa": "ساب‌نت دو سایت هم‌پوشانی دارد و Site-to-Site نمی‌تواند مسیر درست را انتخاب کند.",
+   "en": "The two sites use overlapping subnets and site-to-site cannot choose the right path."
+  },
+  "symptoms": {
+   "fa": [
+    "بعضی مقصدها به سایت اشتباه می‌روند",
+    "Subnet دو طرف یکسان است",
+    "تونل Up است ولی ترافیک اشتباه مسیر می‌رود"
+   ],
+   "en": [
+    "Some destinations go to the wrong site",
+    "Both sides use the same subnet",
+    "The tunnel is up but traffic takes the wrong path"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "پلن آدرس‌دهی دو سایت یکسان است",
+    "NAT بین سایت‌ها تنظیم نشده است"
+   ],
+   "en": [
+    "The addressing plans are identical",
+    "No NAT exists between the sites"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: بعضی مقصدها به سایت اشتباه می‌روند",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: پلن آدرس‌دهی دو سایت یکسان است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Some destinations go to the wrong site",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The addressing plans are identical",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "ساب‌نت یکی از سایت‌ها را تغییر دهید",
+    "در صورت عدم امکان، NAT بین سایت‌ها را اعمال کنید"
+   ],
+   "en": [
+    "Renumber one of the sites",
+    "If renumbering is impossible, apply NAT between sites"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: بعضی مقصدها به سایت اشتباه می‌روند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: Some destinations go to the wrong site",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تداخل ساب‌نت در Site-to-Site",
+     "en": "Illustrative diagram for Site-to-site subnet overlap"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "subnet overlap",
+    "site-to-site",
+    "NAT",
+    "routing"
+   ],
+   "en": [
+    "subnet overlap",
+    "site-to-site",
+    "NAT",
+    "routing"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-013",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "شکست Handshake در WireGuard",
+   "en": "WireGuard handshake fails"
+  },
+  "summary": {
+   "fa": "WireGuard Handshake انجام نمی‌شود و شمارنده ترافیک صفر می‌ماند.",
+   "en": "The WireGuard handshake never completes and traffic counters stay at zero."
+  },
+  "symptoms": {
+   "fa": [
+    "هیچ Handshake ثبت نمی‌شود",
+    "شمارنده Received صفر است",
+    "پورت UDP Listen است"
+   ],
+   "en": [
+    "No handshake is recorded",
+    "The received counter is zero",
+    "The UDP port is listening"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کلید عمومی یا Endpoint اشتباه است",
+    "UDP پورت در مسیر بلاک است"
+   ],
+   "en": [
+    "The public key or endpoint is wrong",
+    "The UDP port is blocked"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هیچ Handshake ثبت نمی‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کلید عمومی یا Endpoint اشتباه است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: No handshake is recorded",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Match the abnormal result to the likely causes: The public key or endpoint is wrong",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کلیدها و Endpoint را تطبیق دهید",
+    "UDP پورت را در مسیر باز کنید"
+   ],
+   "en": [
+    "Match the keys and endpoint",
+    "Allow the UDP port on the path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هیچ Handshake ثبت نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: No handshake is recorded",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست Handshake در WireGuard",
+     "en": "Illustrative diagram for WireGuard handshake fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "WireGuard",
+    "handshake",
+    "public key",
+    "UDP"
+   ],
+   "en": [
+    "WireGuard",
+    "handshake",
+    "public key",
+    "UDP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-014",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خطای 789 یا 691 کلاینت L2TP",
+   "en": "L2TP client error 789 or 691"
+  },
+  "summary": {
+   "fa": "کلاینت L2TP با خطای 789 یا 691 وصل نمی‌شود.",
+   "en": "The L2TP client fails to connect with error 789 or 691."
+  },
+  "symptoms": {
+   "fa": [
+    "خطای 789 در کلاینت نمایش داده می‌شود",
+    "خطای 691 برای نام کاربری یا رمز می‌آید",
+    "IKEv2 یا SSTP کار می‌کند"
+   ],
+   "en": [
+    "The client shows error 789",
+    "Error 691 appears for credentials",
+    "IKEv2 or SSTP works"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "IPsec یا NAT-T برای L2TP بلاک است",
+    "نام کاربری، رمز یا مجوز Remote Access اشتباه است"
+   ],
+   "en": [
+    "IPsec or NAT-T is blocked for L2TP",
+    "The credentials or remote access permission are wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: خطای 789 در کلاینت نمایش داده می‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus — نتیجه مورد انتظار: پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: IPsec یا NAT-T برای L2TP بلاک است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The client shows error 789",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus — expected result: The profile shows the right TunnelType and ConnectionStatus = Disconnected.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: IPsec or NAT-T is blocked for L2TP",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-vpnconnection",
+    "shell": "powershell",
+    "syntax": "Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus",
+    "purpose": {
+     "fa": "نمایش پروفایل‌های VPN، نوع تونل و وضعیت اتصال.",
+     "en": "Shows VPN profiles, tunnel type and connection state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+     "en": "The profile shows the right TunnelType and ConnectionStatus = Disconnected."
+    },
+    "error": {
+     "fa": "TunnelType اشتباه یا نبود پروفایل علت خطای اتصال است.",
+     "en": "A wrong TunnelType or a missing profile explains the connection error."
+    },
+    "next": {
+     "fa": "برای تست تونل از Test-NetConnection به پورت VPN استفاده کنید.",
+     "en": "Use Test-NetConnection to the VPN port for reachability."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "UDP/500، UDP/4500 و ESP را باز کنید",
+    "مجوز Dial-in و رمز را بررسی کنید"
+   ],
+   "en": [
+    "Allow UDP/500, UDP/4500 and ESP",
+    "Check dial-in permission and the password"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: خطای 789 در کلاینت نمایش داده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The client shows error 789",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/firewall-traffic.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خطای 789 یا 691 کلاینت L2TP",
+     "en": "Illustrative diagram for L2TP client error 789 or 691"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "L2TP",
+    "789",
+    "691",
+    "NAT-T",
+    "dial-in"
+   ],
+   "en": [
+    "L2TP",
+    "789",
+    "691",
+    "NAT-T",
+    "dial-in"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "VPN-015",
+  "category_id": "VPN",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "منقضی شدن گواهی کلاینت VPN",
+   "en": "VPN client certificate expired"
+  },
+  "summary": {
+   "fa": "گواهی کلاینت VPN منقضی شده و همه کلاینت‌های مبتنی بر گواهی رد می‌شوند.",
+   "en": "The VPN client certificate expired and every certificate-based client is rejected."
+  },
+  "symptoms": {
+   "fa": [
+    "همه کلاینت‌ها یک‌باره قطع شدند",
+    "لاگ certificate expired نشان می‌دهد",
+    "ورود با رمز کار می‌کند"
+   ],
+   "en": [
+    "All clients dropped at once",
+    "The log shows certificate expired",
+    "Password login still works"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "گواهی کلاینت یا CA منقضی شده است",
+    "گواهی جدید توزیع نشده است"
+   ],
+   "en": [
+    "The client or CA certificate expired",
+    "The new certificate was not distributed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به پیکربندی هر دو Peer",
+    "پروفایل IKE، PSK و گواهی‌های معتبر"
+   ],
+   "en": [
+    "Access to both peer configurations",
+    "IKE profile, PSK and valid certificates"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: همه کلاینت‌ها یک‌باره قطع شدند",
+    "اجرا کنید: Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus — نتیجه مورد انتظار: پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+    "اجرا کنید: curl.exe -I --max-time 10 https://app.corp.local — نتیجه مورد انتظار: خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: گواهی کلاینت یا CA منقضی شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: All clients dropped at once",
+    "Run: Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus — expected result: The profile shows the right TunnelType and ConnectionStatus = Disconnected.",
+    "Run: curl.exe -I --max-time 10 https://app.corp.local — expected result: HTTP/1.1 200 or 302 and a valid certificate without TLS errors.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The client or CA certificate expired",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-vpnconnection",
+    "shell": "powershell",
+    "syntax": "Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus",
+    "purpose": {
+     "fa": "نمایش پروفایل‌های VPN، نوع تونل و وضعیت اتصال.",
+     "en": "Shows VPN profiles, tunnel type and connection state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+     "en": "The profile shows the right TunnelType and ConnectionStatus = Disconnected."
+    },
+    "error": {
+     "fa": "TunnelType اشتباه یا نبود پروفایل علت خطای اتصال است.",
+     "en": "A wrong TunnelType or a missing profile explains the connection error."
+    },
+    "next": {
+     "fa": "برای تست تونل از Test-NetConnection به پورت VPN استفاده کنید.",
+     "en": "Use Test-NetConnection to the VPN port for reachability."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.curl_head",
+    "shell": "cmd",
+    "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+    "purpose": {
+     "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+     "en": "Checks the HTTP response, status code and TLS certificate."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+     "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+    },
+    "error": {
+     "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+     "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+    },
+    "next": {
+     "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+     "en": "Inspect the certificate with a browser or openssl s_client."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "http",
+     "tls",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "certlm.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "گواهی جدید را از CA صادر و توزیع کنید",
+    "تاریخ انقضای CA و پروفایل را پایش کنید"
+   ],
+   "en": [
+    "Issue and distribute a new certificate from the CA",
+    "Monitor CA and profile expiry"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus» را اجرا و تأیید کنید: پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: همه کلاینت‌ها یک‌باره قطع شدند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus' and confirm: The profile shows the right TunnelType and ConnectionStatus = Disconnected.",
+    "Confirm the original symptom is gone: All clients dropped at once",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "پروفایل VPN تغییریافته را بازگردانید"
+   ],
+   "en": [
+    "Revert any changed VPN profile"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "تغییر PSK یا Proposal را هم‌زمان در دو طرف انجام دهید",
+    "قبل از تغییر، لاگ IKE را ذخیره کنید"
+   ],
+   "en": [
+    "Change PSK or proposals on both peers together",
+    "Save the IKE log before changes"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به ISP یا گواهی سازمانی مربوط است، به تیم امنیت و ISP ارجاع دهید.",
+   "en": "If the issue involves the ISP or corporate certificates, escalate to security and the ISP."
+  },
+  "images": [
+   {
+    "file": "diagrams/vpn-ipsec.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با منقضی شدن گواهی کلاینت VPN",
+     "en": "Illustrative diagram for VPN client certificate expired"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 4301 - IPsec",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301"
+   },
+   {
+    "title": "Microsoft Learn - VPN",
+    "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "client certificate",
+    "expired",
+    "CA",
+    "VPN"
+   ],
+   "en": [
+    "client certificate",
+    "expired",
+    "CA",
+    "VPN"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

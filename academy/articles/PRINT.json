@@ -1,0 +1,3572 @@
+[
+ {
+  "id": "PRINT-001",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "گیر کردن صف چاپ",
+   "en": "Print queue is stuck"
+  },
+  "summary": {
+   "fa": "کارهای چاپ در صف می‌مانند و هیچ صفحه‌ای چاپ نمی‌شود.",
+   "en": "Print jobs stay in the queue and nothing prints."
+  },
+  "symptoms": {
+   "fa": [
+    "کار در صف با وضعیت Printing می‌ماند",
+    "چراغ پرینتر خطا نشان می‌دهد",
+    "حذف و ارسال مجدد کار هم بی‌فایده است"
+   ],
+   "en": [
+    "The job stays in Printing state",
+    "The printer shows an error light",
+    "Deleting and resending does not help"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرویس Spooler یا درایور گیر کرده است",
+    "کاغذ، تونر یا پورت پرینتر مشکل دارد"
+   ],
+   "en": [
+    "The spooler or driver is stuck",
+    "Paper, toner or the printer port has a problem"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کار در صف با وضعیت Printing می‌ماند",
+    "اجرا کنید: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — نتیجه مورد انتظار: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "اجرا کنید: Restart-Service Spooler -Force — نتیجه مورد انتظار: سرویس با Status = Running برمی‌گردد و صف خالی می‌شود.",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرویس Spooler یا درایور گیر کرده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The job stays in Printing state",
+    "Run: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — expected result: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Run: Restart-Service Spooler -Force — expected result: The service returns to Running and the queue clears.",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Match the abnormal result to the likely causes: The spooler or driver is stuck",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printjob",
+    "shell": "powershell",
+    "syntax": "Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime",
+    "purpose": {
+     "fa": "نمایش کارهای در صف و وضعیت هر کار.",
+     "en": "Lists queued jobs and each job state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+     "en": "Jobs show JobStatus = Printing or Normal and the queue is short."
+    },
+    "error": {
+     "fa": "کار در حالت Error یا Spooling گیرکرده یعنی درایور یا پورت مشکل دارد.",
+     "en": "A job stuck in Error or Spooling points to the driver or port."
+    },
+    "next": {
+     "fa": "برای حذف کار از Remove-PrintJob -Id استفاده کنید.",
+     "en": "Remove a job with Remove-PrintJob -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.restart-spooler",
+    "shell": "powershell",
+    "syntax": "Restart-Service Spooler -Force",
+    "purpose": {
+     "fa": "ری‌استارت سرویس Spooler برای رفع صف قفل‌شده.",
+     "en": "Restarts the spooler to clear a stuck queue."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "both",
+    "expected": {
+     "fa": "سرویس با Status = Running برمی‌گردد و صف خالی می‌شود.",
+     "en": "The service returns to Running and the queue clears."
+    },
+    "error": {
+     "fa": "اگر سرویس بلافاصله متوقف شود، درایور چاپ معیوب است.",
+     "en": "If it stops again immediately, a print driver is faulty."
+    },
+    "next": {
+     "fa": "قبل از ری‌استارت، اگر کارهای چاپ مهم‌اند از پوشه Spool پشتیبان بگیرید.",
+     "en": "Back up the Spool folder first if pending jobs matter."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print",
+     "service"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "صف را پاک و Spooler را ری‌استارت کنید",
+    "وضعیت کاغذ، تونر و پورت را بررسی کنید"
+   ],
+   "en": [
+    "Clear the queue and restart the spooler",
+    "Check paper, toner and the port"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime» را اجرا و تأیید کنید: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کار در صف با وضعیت Printing می‌ماند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime' and confirm: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Confirm the original symptom is gone: The job stays in Printing state",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/print-spooler.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با گیر کردن صف چاپ",
+     "en": "Illustrative diagram for Print queue is stuck"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "print queue",
+    "stuck job",
+    "spooler",
+    "printer"
+   ],
+   "en": [
+    "print queue",
+    "stuck job",
+    "spooler",
+    "printer"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-002",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "نمایش آفلاین پرینتر",
+   "en": "Printer shows offline"
+  },
+  "summary": {
+   "fa": "پرینتر در ویندوز Offline است در حالی که به IP پاسخ می‌دهد.",
+   "en": "The printer shows offline in Windows although it answers ping."
+  },
+  "symptoms": {
+   "fa": [
+    "وضعیت پرینتر Offline است",
+    "پینگ IP پرینتر موفق است",
+    "Use Printer Offline در صف فعال است"
+   ],
+   "en": [
+    "The printer status is Offline",
+    "Pinging the printer IP succeeds",
+    "Use Printer Offline is enabled"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "گزینه Use Printer Offline فعال است",
+    "SNMP یا پورت پرینتر پاسخ نمی‌دهد"
+   ],
+   "en": [
+    "The use-printer-offline option is on",
+    "SNMP or the printer port does not answer"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: وضعیت پرینتر Offline است",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: گزینه Use Printer Offline فعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The printer status is Offline",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: The use-printer-offline option is on",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "گزینه Offline را در صف غیرفعال کنید",
+    "پورت و SNMP پرینتر را بررسی کنید"
+   ],
+   "en": [
+    "Clear the offline option in the queue",
+    "Check the printer port and SNMP"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared» را اجرا و تأیید کنید: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: وضعیت پرینتر Offline است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared' and confirm: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Confirm the original symptom is gone: The printer status is Offline",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نمایش آفلاین پرینتر",
+     "en": "Illustrative diagram for Printer shows offline"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "printer offline",
+    "SNMP",
+    "port",
+    "queue"
+   ],
+   "en": [
+    "printer offline",
+    "SNMP",
+    "port",
+    "queue"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-003",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کرش مکرر سرویس Spooler",
+   "en": "Print Spooler service keeps crashing"
+  },
+  "summary": {
+   "fa": "سرویس Print Spooler مکرر متوقف می‌شود و رویداد 7034 ثبت می‌شود.",
+   "en": "The Print Spooler service stops repeatedly and event 7034 is logged."
+  },
+  "symptoms": {
+   "fa": [
+    "Spooler خودبه‌خود متوقف می‌شود",
+    "رویداد 7034 یا 7031 ثبت می‌شود",
+    "چاپ بعد از ری‌استارت موقتاً کار می‌کند"
+   ],
+   "en": [
+    "The spooler stops by itself",
+    "Event 7034 or 7031 is logged",
+    "Printing works briefly after a restart"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور چاپ معیوب است",
+    "فایل Spool خراب یا فضای دیسک کم است"
+   ],
+   "en": [
+    "A print driver is faulty",
+    "A spool file is corrupt or disk space is low"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Spooler خودبه‌خود متوقف می‌شود",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: Restart-Service Spooler -Force — نتیجه مورد انتظار: سرویس با Status = Running برمی‌گردد و صف خالی می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور چاپ معیوب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The spooler stops by itself",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: Restart-Service Spooler -Force — expected result: The service returns to Running and the queue clears.",
+    "Match the abnormal result to the likely causes: A print driver is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.restart-spooler",
+    "shell": "powershell",
+    "syntax": "Restart-Service Spooler -Force",
+    "purpose": {
+     "fa": "ری‌استارت سرویس Spooler برای رفع صف قفل‌شده.",
+     "en": "Restarts the spooler to clear a stuck queue."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "both",
+    "expected": {
+     "fa": "سرویس با Status = Running برمی‌گردد و صف خالی می‌شود.",
+     "en": "The service returns to Running and the queue clears."
+    },
+    "error": {
+     "fa": "اگر سرویس بلافاصله متوقف شود، درایور چاپ معیوب است.",
+     "en": "If it stops again immediately, a print driver is faulty."
+    },
+    "next": {
+     "fa": "قبل از ری‌استارت، اگر کارهای چاپ مهم‌اند از پوشه Spool پشتیبان بگیرید.",
+     "en": "Back up the Spool folder first if pending jobs matter."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print",
+     "service"
+    ],
+    "read_only": false
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "services.msc",
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "درایورهای چاپ را حذف و نسخه سازگار نصب کنید",
+    "پوشه Spool را پاک و فضای دیسک را بررسی کنید"
+   ],
+   "en": [
+    "Remove print drivers and install a compatible version",
+    "Clear the spool folder and check disk space"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType» را اجرا و تأیید کنید: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Spooler خودبه‌خود متوقف می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType' and confirm: Status = Running and StartType = Automatic for critical services.",
+    "Confirm the original symptom is gone: The spooler stops by itself",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/print-spooler.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کرش مکرر سرویس Spooler",
+     "en": "Illustrative diagram for Print Spooler service keeps crashing"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "spooler crash",
+    "7034",
+    "print driver",
+    "spool"
+   ],
+   "en": [
+    "spooler crash",
+    "7034",
+    "print driver",
+    "spool"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-004",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "درایور اشتباه (PCL و PostScript)",
+   "en": "Wrong driver (PCL vs PostScript)"
+  },
+  "summary": {
+   "fa": "درایور PCL یا PostScript اشتباه نصب شده و خروجی خراب یا صفحه سفید است.",
+   "en": "The wrong PCL or PostScript driver is installed, producing garbled or blank output."
+  },
+  "symptoms": {
+   "fa": [
+    "خروجی کاراکترهای نامفهوم دارد",
+    "صفحه سفید یا ناقص چاپ می‌شود",
+    "با درایور Universal مشکل رفع می‌شود"
+   ],
+   "en": [
+    "Output contains garbled characters",
+    "A blank or partial page prints",
+    "The universal driver fixes it"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور با مدل پرینتر هم‌خوان نیست",
+    "زبان Page Description اشتباه است"
+   ],
+   "en": [
+    "The driver does not match the printer model",
+    "The page description language is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: خروجی کاراکترهای نامفهوم دارد",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — نتیجه مورد انتظار: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور با مدل پرینتر هم‌خوان نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Output contains garbled characters",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — expected result: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: The driver does not match the printer model",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-printjob",
+    "shell": "powershell",
+    "syntax": "Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime",
+    "purpose": {
+     "fa": "نمایش کارهای در صف و وضعیت هر کار.",
+     "en": "Lists queued jobs and each job state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+     "en": "Jobs show JobStatus = Printing or Normal and the queue is short."
+    },
+    "error": {
+     "fa": "کار در حالت Error یا Spooling گیرکرده یعنی درایور یا پورت مشکل دارد.",
+     "en": "A job stuck in Error or Spooling points to the driver or port."
+    },
+    "next": {
+     "fa": "برای حذف کار از Remove-PrintJob -Id استفاده کنید.",
+     "en": "Remove a job with Remove-PrintJob -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "درایور مخصوص مدل را نصب کنید",
+    "صف را با درایور جدید بازسازی کنید"
+   ],
+   "en": [
+    "Install the model-specific driver",
+    "Recreate the queue with the new driver"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared» را اجرا و تأیید کنید: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: خروجی کاراکترهای نامفهوم دارد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared' and confirm: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Confirm the original symptom is gone: Output contains garbled characters",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با درایور اشتباه (PCL و PostScript)",
+     "en": "Illustrative diagram for Wrong driver (PCL vs PostScript)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "PCL",
+    "PostScript",
+    "wrong driver",
+    "garbled"
+   ],
+   "en": [
+    "PCL",
+    "PostScript",
+    "wrong driver",
+    "garbled"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-005",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "خطای 0x0000011b پرینتر اشتراکی",
+   "en": "Shared printer error 0x0000011b"
+  },
+  "summary": {
+   "fa": "اتصال به پرینتر اشتراکی با خطای 0x0000011b شکست می‌خورد.",
+   "en": "Connecting to a shared printer fails with error 0x0000011b."
+  },
+  "symptoms": {
+   "fa": [
+    "اتصال به Share با خطای 0x0000011b شکست می‌خورد",
+    "چاپ از خود سرور کار می‌کند",
+    "مشکل بعد از آپدیت امنیتی شروع شده است"
+   ],
+   "en": [
+    "The share connection fails with 0x0000011b",
+    "Printing from the server works",
+    "The issue started after a security update"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "RPC Authentication Level در ویندوز تغییر کرده است",
+    "درایور Point-and-Print روی کلاینت مجاز نیست"
+   ],
+   "en": [
+    "The RPC authentication level changed",
+    "Point-and-Print is restricted on the client"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اتصال به Share با خطای 0x0000011b شکست می‌خورد",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: RPC Authentication Level در ویندوز تغییر کرده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The share connection fails with 0x0000011b",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: The RPC authentication level changed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc",
+   "gpedit.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "تنظیم RPC یا سیاست Point-and-Print را اصلاح کنید",
+    "درایور را روی کلاینت از منبع معتبر نصب کنید"
+   ],
+   "en": [
+    "Adjust the RPC or point-and-print policy",
+    "Install the driver on the client from a trusted source"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اتصال به Share با خطای 0x0000011b شکست می‌خورد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: The share connection fails with 0x0000011b",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/print-spooler.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خطای 0x0000011b پرینتر اشتراکی",
+     "en": "Illustrative diagram for Shared printer error 0x0000011b"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "0x0000011b",
+    "Point and Print",
+    "RPC",
+    "shared printer"
+   ],
+   "en": [
+    "0x0000011b",
+    "Point and Print",
+    "RPC",
+    "shared printer"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-006",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "ناپایداری پورت WSD",
+   "en": "WSD port is unstable"
+  },
+  "summary": {
+   "fa": "پورت WSD ناپایدار است و پرینتر مرتب ناپدید و ظاهر می‌شود.",
+   "en": "The WSD port is unstable and the printer keeps disappearing and reappearing."
+  },
+  "symptoms": {
+   "fa": [
+    "پرینتر از فهرست حذف و دوباره اضافه می‌شود",
+    "پورت WSD در تنظیمات دیده می‌شود",
+    "با پورت TCP/IP پایدار است"
+   ],
+   "en": [
+    "The printer leaves and returns to the list",
+    "A WSD port is configured",
+    "It is stable on a TCP/IP port"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "WSD Discovery در شبکه ناپایدار است",
+    "Firmware پرینتر با WSD سازگار نیست"
+   ],
+   "en": [
+    "WSD discovery is unstable",
+    "The printer firmware is incompatible with WSD"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پرینتر از فهرست حذف و دوباره اضافه می‌شود",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: WSD Discovery در شبکه ناپایدار است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The printer leaves and returns to the list",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: WSD discovery is unstable",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "پورت را به TCP/IP استاندارد تغییر دهید",
+    "Firmware و Discovery پرینتر را بررسی کنید"
+   ],
+   "en": [
+    "Switch the port to standard TCP/IP",
+    "Check printer firmware and discovery"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared» را اجرا و تأیید کنید: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پرینتر از فهرست حذف و دوباره اضافه می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared' and confirm: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Confirm the original symptom is gone: The printer leaves and returns to the list",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با ناپایداری پورت WSD",
+     "en": "Illustrative diagram for WSD port is unstable"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "WSD",
+    "TCP/IP port",
+    "printer discovery",
+    "unstable"
+   ],
+   "en": [
+    "WSD",
+    "TCP/IP port",
+    "printer discovery",
+    "unstable"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-007",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "ناپدید شدن کارهای چاپ",
+   "en": "Print jobs disappear from the queue"
+  },
+  "summary": {
+   "fa": "کارهای چاپ از صف ناپدید می‌شوند بدون اینکه چاپ شوند.",
+   "en": "Print jobs disappear from the queue without printing."
+  },
+  "symptoms": {
+   "fa": [
+    "کار از صف حذف می‌شود ولی چاپ نمی‌شود",
+    "رویداد PrintService خطا ثبت می‌کند",
+    "بعضی کارها چاپ می‌شوند و بعضی نه"
+   ],
+   "en": [
+    "The job leaves the queue but does not print",
+    "The PrintService log records an error",
+    "Some jobs print and others do not"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور یا پورت کار را Drop می‌کند",
+    "پرینتر کار را رد می‌کند (کاغذ/فرمت)"
+   ],
+   "en": [
+    "The driver or port drops the job",
+    "The printer rejects the job (paper/format)"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کار از صف حذف می‌شود ولی چاپ نمی‌شود",
+    "اجرا کنید: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — نتیجه مورد انتظار: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور یا پورت کار را Drop می‌کند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The job leaves the queue but does not print",
+    "Run: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — expected result: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Match the abnormal result to the likely causes: The driver or port drops the job",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printjob",
+    "shell": "powershell",
+    "syntax": "Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime",
+    "purpose": {
+     "fa": "نمایش کارهای در صف و وضعیت هر کار.",
+     "en": "Lists queued jobs and each job state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+     "en": "Jobs show JobStatus = Printing or Normal and the queue is short."
+    },
+    "error": {
+     "fa": "کار در حالت Error یا Spooling گیرکرده یعنی درایور یا پورت مشکل دارد.",
+     "en": "A job stuck in Error or Spooling points to the driver or port."
+    },
+    "next": {
+     "fa": "برای حذف کار از Remove-PrintJob -Id استفاده کنید.",
+     "en": "Remove a job with Remove-PrintJob -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "eventvwr.msc",
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "رویداد PrintService را برای همان Job بررسی کنید",
+    "درایور و تنظیمات کاغذ را اصلاح کنید"
+   ],
+   "en": [
+    "Check PrintService events for that job",
+    "Fix the driver and paper settings"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime» را اجرا و تأیید کنید: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کار از صف حذف می‌شود ولی چاپ نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime' and confirm: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Confirm the original symptom is gone: The job leaves the queue but does not print",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/print-spooler.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با ناپدید شدن کارهای چاپ",
+     "en": "Illustrative diagram for Print jobs disappear from the queue"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "job disappears",
+    "print service",
+    "port",
+    "driver"
+   ],
+   "en": [
+    "job disappears",
+    "print service",
+    "port",
+    "driver"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-008",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "تحمیل پرینتر پیش‌فرض با GPO",
+   "en": "Default printer is forced by GPO"
+  },
+  "summary": {
+   "fa": "GPO پرینتر پیش‌فرض را تحمیل می‌کند و کاربر نمی‌تواند تغییر دهد.",
+   "en": "A GPO enforces the default printer and the user cannot change it."
+  },
+  "symptoms": {
+   "fa": [
+    "پرینتر پیش‌فرض بعد از هر Logon عوض می‌شود",
+    "گزینه Set as default غیرفعال است",
+    "سیاست در gpresult دیده می‌شود"
+   ],
+   "en": [
+    "The default printer changes after each logon",
+    "Set as default is greyed out",
+    "The policy appears in gpresult"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سیاست Default Printer در GPO فعال است",
+    "Printer Preference با Item Level Targeting اعمال می‌شود"
+   ],
+   "en": [
+    "The default printer policy is enabled",
+    "A printer preference applies with targeting"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پرینتر پیش‌فرض بعد از هر Logon عوض می‌شود",
+    "اجرا کنید: gpresult /r /scope:computer — نتیجه مورد انتظار: GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: gpupdate /force — نتیجه مورد انتظار: پیام Computer Policy update has completed successfully.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سیاست Default Printer در GPO فعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The default printer changes after each logon",
+    "Run: gpresult /r /scope:computer — expected result: The expected GPO appears under Applied Group Policy Objects.",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: gpupdate /force — expected result: The 'Computer Policy update has completed successfully' message.",
+    "Match the abnormal result to the likely causes: The default printer policy is enabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.gpresult",
+    "shell": "cmd",
+    "syntax": "gpresult /r /scope:computer",
+    "purpose": {
+     "fa": "نمایش GPOهای اعمال‌شده و رد‌شده روی کامپیوتر.",
+     "en": "Shows applied and filtered GPOs for the computer."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+     "en": "The expected GPO appears under Applied Group Policy Objects."
+    },
+    "error": {
+     "fa": "GPO در Denied (Filtering) است یا کاربر در OU درست نیست.",
+     "en": "The GPO is Denied (filtered) or the object is in the wrong OU."
+    },
+    "next": {
+     "fa": "برای خروجی کامل HTML از gpresult /h report.html استفاده کنید.",
+     "en": "Use gpresult /h report.html for a full HTML report."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "gpo"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.gpupdate",
+    "shell": "cmd",
+    "syntax": "gpupdate /force",
+    "purpose": {
+     "fa": "اعمال فوری سیاست‌های گروهی (تغییر وضعیت).",
+     "en": "Forces an immediate Group Policy refresh (state change)."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "both",
+    "expected": {
+     "fa": "پیام Computer Policy update has completed successfully.",
+     "en": "The 'Computer Policy update has completed successfully' message."
+    },
+    "error": {
+     "fa": "خطای access denied یا DC unreachable یعنی ارتباط با دامنه مشکل دارد.",
+     "en": "'Access denied' or 'DC unreachable' means domain connectivity is broken."
+    },
+    "next": {
+     "fa": "پس از اجرا gpresult /r را برای تأیید بررسی کنید.",
+     "en": "Verify with gpresult /r afterwards."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "gpo"
+    ],
+    "read_only": false
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "gpedit.msc",
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "سیاست GPO را برای OU کاربر اصلاح کنید",
+    "ترتیب Printer Preference را بازبینی کنید"
+   ],
+   "en": [
+    "Adjust the GPO for the user OU",
+    "Review printer preference order"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «gpresult /r /scope:computer» را اجرا و تأیید کنید: GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پرینتر پیش‌فرض بعد از هر Logon عوض می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'gpresult /r /scope:computer' and confirm: The expected GPO appears under Applied Group Policy Objects.",
+    "Confirm the original symptom is gone: The default printer changes after each logon",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تحمیل پرینتر پیش‌فرض با GPO",
+     "en": "Illustrative diagram for Default printer is forced by GPO"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "default printer",
+    "GPO",
+    "printer preference",
+    "targeting"
+   ],
+   "en": [
+    "default printer",
+    "GPO",
+    "printer preference",
+    "targeting"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-009",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "تنظیمات اشتباه Duplex یا اندازه کاغذ",
+   "en": "Duplex or paper size settings are wrong"
+  },
+  "summary": {
+   "fa": "تنظیم Duplex یا اندازه کاغذ اشتباه است و خروجی یک‌رو یا روی کاغذ نادرست چاپ می‌شود.",
+   "en": "Duplex or paper size is wrong, so output is single-sided or on the wrong paper."
+  },
+  "symptoms": {
+   "fa": [
+    "خروجی یک‌رو چاپ می‌شود",
+    "چاپ روی اندازه کاغذ اشتباه انجام می‌شود",
+    "تنظیمات درایور با پیش‌فرض پرینتر نمی‌خواند"
+   ],
+   "en": [
+    "Output is single-sided",
+    "Printing uses the wrong paper size",
+    "Driver settings differ from printer defaults"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "پیش‌فرض درایور Duplex نیست",
+    "فرمت سند با کاغذ Tray هم‌خوان نیست"
+   ],
+   "en": [
+    "The driver default is not duplex",
+    "The document format does not match the tray"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: خروجی یک‌رو چاپ می‌شود",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — نتیجه مورد انتظار: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: پیش‌فرض درایور Duplex نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Output is single-sided",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — expected result: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: The driver default is not duplex",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-printjob",
+    "shell": "powershell",
+    "syntax": "Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime",
+    "purpose": {
+     "fa": "نمایش کارهای در صف و وضعیت هر کار.",
+     "en": "Lists queued jobs and each job state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+     "en": "Jobs show JobStatus = Printing or Normal and the queue is short."
+    },
+    "error": {
+     "fa": "کار در حالت Error یا Spooling گیرکرده یعنی درایور یا پورت مشکل دارد.",
+     "en": "A job stuck in Error or Spooling points to the driver or port."
+    },
+    "next": {
+     "fa": "برای حذف کار از Remove-PrintJob -Id استفاده کنید.",
+     "en": "Remove a job with Remove-PrintJob -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "پیش‌فرض Duplex و کاغذ را در درایور تنظیم کنید",
+    "Tray Mapping را روی سرور چاپ اصلاح کنید"
+   ],
+   "en": [
+    "Set duplex and paper defaults in the driver",
+    "Fix tray mapping on the print server"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared» را اجرا و تأیید کنید: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: خروجی یک‌رو چاپ می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared' and confirm: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Confirm the original symptom is gone: Output is single-sided",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/print-spooler.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تنظیمات اشتباه Duplex یا اندازه کاغذ",
+     "en": "Illustrative diagram for Duplex or paper size settings are wrong"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "duplex",
+    "paper size",
+    "tray",
+    "printer defaults"
+   ],
+   "en": [
+    "duplex",
+    "paper size",
+    "tray",
+    "printer defaults"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-010",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "شکست Scan to Folder",
+   "en": "Scan-to-folder fails"
+  },
+  "summary": {
+   "fa": "Scan-to-Folder نمی‌تواند در Share بنویسد.",
+   "en": "Scan-to-folder cannot write to the share."
+  },
+  "symptoms": {
+   "fa": [
+    "اسکنر خطای access denied می‌دهد",
+    "اسکن به ایمیل کار می‌کند",
+    "Share از ویندوز قابل نوشتن است"
+   ],
+   "en": [
+    "The scanner reports access denied",
+    "Scan to email works",
+    "The share is writable from Windows"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "حساب اسکنر مجوز نوشتن ندارد",
+    "SMB version یا امضای SMB سازگار نیست"
+   ],
+   "en": [
+    "The scanner account lacks write permission",
+    "The SMB version or signing is incompatible"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اسکنر خطای access denied می‌دهد",
+    "اجرا کنید: icacls \"D:\\Share\" /T /C — نتیجه مورد انتظار: گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+    "اجرا کنید: Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession — نتیجه مورد انتظار: Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+    "اجرا کنید: net use — نتیجه مورد انتظار: درایوها با وضعیت OK و مسیر \\\\server\\share دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: حساب اسکنر مجوز نوشتن ندارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The scanner reports access denied",
+    "Run: icacls \"D:\\Share\" /T /C — expected result: The user group shows (OI)(CI)(RX) or equivalent.",
+    "Run: Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession — expected result: Shares show correct paths and sessions show ClientComputerName.",
+    "Run: net use — expected result: Drives show status OK and the \\\\server\\share path.",
+    "Match the abnormal result to the likely causes: The scanner account lacks write permission",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.icacls",
+    "shell": "cmd",
+    "syntax": "icacls \"D:\\Share\" /T /C",
+    "purpose": {
+     "fa": "نمایش ACL فایل‌ها و پوشه‌ها برای عیب‌یابی Access Denied.",
+     "en": "Shows file and folder ACLs to troubleshoot Access Denied."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+     "en": "The user group shows (OI)(CI)(RX) or equivalent."
+    },
+    "error": {
+     "fa": "نبود گروه یا وجود (DENY) علت مستقیم Access Denied است.",
+     "en": "A missing group or a (DENY) entry directly explains Access Denied."
+    },
+    "next": {
+     "fa": "برای تست مؤثر از Effective Access در تب Security استفاده کنید.",
+     "en": "Use Effective Access on the Security tab for a definitive test."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "share"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-smbshare",
+    "shell": "powershell",
+    "syntax": "Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession",
+    "purpose": {
+     "fa": "نمایش Shareها و نشست‌های SMB فعال روی سرور.",
+     "en": "Shows SMB shares and active SMB sessions on the server."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+     "en": "Shares show correct paths and sessions show ClientComputerName."
+    },
+    "error": {
+     "fa": "نشست زیاد از یک کلاینت نشانه اسکریپت معیوب یا کرم است.",
+     "en": "Many sessions from one client indicate a faulty script or worm."
+    },
+    "next": {
+     "fa": "برای بستن نشست از Close-SmbSession استفاده کنید.",
+     "en": "Use Close-SmbSession to drop a session."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "smb"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.net_use",
+    "shell": "cmd",
+    "syntax": "net use",
+    "purpose": {
+     "fa": "نمایش درایوهای شبکه‌ای متصل و وضعیت هر اتصال.",
+     "en": "Shows mapped network drives and each connection state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "درایوها با وضعیت OK و مسیر \\\\server\\share دیده می‌شوند.",
+     "en": "Drives show status OK and the \\\\server\\share path."
+    },
+    "error": {
+     "fa": "وضعیت Unavailable یا Reconnecting یعنی SMB یا DNS مشکل دارد.",
+     "en": "Status Unavailable or Reconnecting means SMB or DNS is failing."
+    },
+    "next": {
+     "fa": "برای تست دسترسی از Test-Path \\\\server\\share استفاده کنید.",
+     "en": "Use Test-Path \\\\server\\share to test access."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "smb",
+     "share"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "compmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "مجوز نوشتن را برای حساب اسکنر بدهید",
+    "SMB و امضا را برای دستگاه تنظیم کنید"
+   ],
+   "en": [
+    "Grant write permission to the scanner account",
+    "Adjust SMB and signing for the device"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «icacls \"D:\\Share\" /T /C» را اجرا و تأیید کنید: گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اسکنر خطای access denied می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'icacls \"D:\\Share\" /T /C' and confirm: The user group shows (OI)(CI)(RX) or equivalent.",
+    "Confirm the original symptom is gone: The scanner reports access denied",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست Scan to Folder",
+     "en": "Illustrative diagram for Scan-to-folder fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "scan to folder",
+    "SMB",
+    "write permission",
+    "scanner"
+   ],
+   "en": [
+    "scan to folder",
+    "SMB",
+    "write permission",
+    "scanner"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-011",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "مجوزهای صف Print Server",
+   "en": "Print server queue permissions"
+  },
+  "summary": {
+   "fa": "بعضی کاربران به صف چاپ دسترسی ندارند و Print رد می‌شود.",
+   "en": "Some users cannot print to the queue and the job is rejected."
+  },
+  "symptoms": {
+   "fa": [
+    "فقط گروهی از کاربران نمی‌توانند چاپ کنند",
+    "صف برای ادمین کار می‌کند",
+    "مجوز صف محدود شده است"
+   ],
+   "en": [
+    "Only one group of users cannot print",
+    "The queue works for an administrator",
+    "Queue permissions are restricted"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "مجوز Print روی صف به گروه داده نشده است",
+    "GPO چاپ را محدود کرده است"
+   ],
+   "en": [
+    "The Print permission is not granted to the group",
+    "A GPO restricts printing"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: فقط گروهی از کاربران نمی‌توانند چاپ کنند",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: whoami /groups — نتیجه مورد انتظار: گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: مجوز Print روی صف به گروه داده نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Only one group of users cannot print",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: whoami /groups — expected result: Expected groups (Domain Admins, Helpdesk) appear with Enabled.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: The Print permission is not granted to the group",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.whoami",
+    "shell": "cmd",
+    "syntax": "whoami /groups",
+    "purpose": {
+     "fa": "نمایش گروه‌های مؤثر کاربر برای بررسی مجوزها.",
+     "en": "Shows effective user groups to verify permissions."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+     "en": "Expected groups (Domain Admins, Helpdesk) appear with Enabled."
+    },
+    "error": {
+     "fa": "گروه لازم Enabled نیست یا کاربر در گروه اشتباه است.",
+     "en": "The required group is not enabled or the user is in the wrong group."
+    },
+    "next": {
+     "fa": "برای دیدن مجوز فایل از icacls استفاده کنید.",
+     "en": "Use icacls to inspect file permissions."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "ad"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "مجوز Print را در Security صف اضافه کنید",
+    "سیاست چاپ کاربر را بررسی کنید"
+   ],
+   "en": [
+    "Add the Print permission in queue security",
+    "Check the user printing policy"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared» را اجرا و تأیید کنید: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: فقط گروهی از کاربران نمی‌توانند چاپ کنند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared' and confirm: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Confirm the original symptom is gone: Only one group of users cannot print",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/print-spooler.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با مجوزهای صف Print Server",
+     "en": "Illustrative diagram for Print server queue permissions"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "queue permission",
+    "Print security",
+    "printer ACL",
+    "GPO"
+   ],
+   "en": [
+    "queue permission",
+    "Print security",
+    "printer ACL",
+    "GPO"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-012",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "Timeout کار چاپ حجیم",
+   "en": "Large print job times out"
+  },
+  "summary": {
+   "fa": "کار چاپ حجیم Timeout می‌خورد در حالی که کارهای کوچک چاپ می‌شوند.",
+   "en": "A large print job times out while small jobs print."
+  },
+  "symptoms": {
+   "fa": [
+    "فقط فایل‌های بزرگ شکست می‌خورند",
+    "کار در صف گیر می‌کند و بعد حذف می‌شود",
+    "پرینتر حافظه کم دارد"
+   ],
+   "en": [
+    "Only large files fail",
+    "The job sticks and is then removed",
+    "The printer has little memory"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "حجم Spool یا حافظه پرینتر کافی نیست",
+    "درایور فایل را به‌صورت بهینه پردازش نمی‌کند"
+   ],
+   "en": [
+    "Spool size or printer memory is insufficient",
+    "The driver does not process the file efficiently"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: فقط فایل‌های بزرگ شکست می‌خورند",
+    "اجرا کنید: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — نتیجه مورد انتظار: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: حجم Spool یا حافظه پرینتر کافی نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Only large files fail",
+    "Run: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — expected result: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: Spool size or printer memory is insufficient",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printjob",
+    "shell": "powershell",
+    "syntax": "Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime",
+    "purpose": {
+     "fa": "نمایش کارهای در صف و وضعیت هر کار.",
+     "en": "Lists queued jobs and each job state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+     "en": "Jobs show JobStatus = Printing or Normal and the queue is short."
+    },
+    "error": {
+     "fa": "کار در حالت Error یا Spooling گیرکرده یعنی درایور یا پورت مشکل دارد.",
+     "en": "A job stuck in Error or Spooling points to the driver or port."
+    },
+    "next": {
+     "fa": "برای حذف کار از Remove-PrintJob -Id استفاده کنید.",
+     "en": "Remove a job with Remove-PrintJob -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "چاپ مستقیم به پرینتر یا Print to File را تست کنید",
+    "درایور و حافظه پرینتر را بررسی کنید"
+   ],
+   "en": [
+    "Test direct printing or print to file",
+    "Check the driver and printer memory"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime» را اجرا و تأیید کنید: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: فقط فایل‌های بزرگ شکست می‌خورند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime' and confirm: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Confirm the original symptom is gone: Only large files fail",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Timeout کار چاپ حجیم",
+     "en": "Illustrative diagram for Large print job times out"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "large print job",
+    "timeout",
+    "spool",
+    "printer memory"
+   ],
+   "en": [
+    "large print job",
+    "timeout",
+    "spool",
+    "printer memory"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-013",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "غیرفعال بودن چاپ رنگی",
+   "en": "Color printing is disabled"
+  },
+  "summary": {
+   "fa": "چاپ رنگی غیرفعال است و فقط سیاه‌وسفید چاپ می‌شود.",
+   "en": "Colour printing is disabled and only monochrome output is produced."
+  },
+  "symptoms": {
+   "fa": [
+    "گزینه Color در درایور غیرفعال است",
+    "همه اسناد سیاه‌وسفید چاپ می‌شوند",
+    "سیاست چاپ رنگی اعمال شده است"
+   ],
+   "en": [
+    "The colour option is greyed out",
+    "Every document prints in mono",
+    "A colour printing policy applies"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "GPO چاپ رنگی را محدود کرده است",
+    "درایور یا تنظیم صف Mono است"
+   ],
+   "en": [
+    "A GPO restricts colour printing",
+    "The driver or queue is set to mono"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: گزینه Color در درایور غیرفعال است",
+    "اجرا کنید: gpresult /r /scope:computer — نتیجه مورد انتظار: GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — نتیجه مورد انتظار: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: GPO چاپ رنگی را محدود کرده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The colour option is greyed out",
+    "Run: gpresult /r /scope:computer — expected result: The expected GPO appears under Applied Group Policy Objects.",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — expected result: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Match the abnormal result to the likely causes: A GPO restricts colour printing",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.gpresult",
+    "shell": "cmd",
+    "syntax": "gpresult /r /scope:computer",
+    "purpose": {
+     "fa": "نمایش GPOهای اعمال‌شده و رد‌شده روی کامپیوتر.",
+     "en": "Shows applied and filtered GPOs for the computer."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+     "en": "The expected GPO appears under Applied Group Policy Objects."
+    },
+    "error": {
+     "fa": "GPO در Denied (Filtering) است یا کاربر در OU درست نیست.",
+     "en": "The GPO is Denied (filtered) or the object is in the wrong OU."
+    },
+    "next": {
+     "fa": "برای خروجی کامل HTML از gpresult /h report.html استفاده کنید.",
+     "en": "Use gpresult /h report.html for a full HTML report."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "gpo"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-printjob",
+    "shell": "powershell",
+    "syntax": "Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime",
+    "purpose": {
+     "fa": "نمایش کارهای در صف و وضعیت هر کار.",
+     "en": "Lists queued jobs and each job state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+     "en": "Jobs show JobStatus = Printing or Normal and the queue is short."
+    },
+    "error": {
+     "fa": "کار در حالت Error یا Spooling گیرکرده یعنی درایور یا پورت مشکل دارد.",
+     "en": "A job stuck in Error or Spooling points to the driver or port."
+    },
+    "next": {
+     "fa": "برای حذف کار از Remove-PrintJob -Id استفاده کنید.",
+     "en": "Remove a job with Remove-PrintJob -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc",
+   "gpedit.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "سیاست چاپ رنگی را در GPO بررسی کنید",
+    "پیش‌فرض درایور را روی Color بگذارید"
+   ],
+   "en": [
+    "Check the colour policy in GPO",
+    "Set the driver default to colour"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «gpresult /r /scope:computer» را اجرا و تأیید کنید: GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: گزینه Color در درایور غیرفعال است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'gpresult /r /scope:computer' and confirm: The expected GPO appears under Applied Group Policy Objects.",
+    "Confirm the original symptom is gone: The colour option is greyed out",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/print-spooler.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با غیرفعال بودن چاپ رنگی",
+     "en": "Illustrative diagram for Color printing is disabled"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "colour printing",
+    "mono",
+    "GPO",
+    "driver"
+   ],
+   "en": [
+    "colour printing",
+    "mono",
+    "GPO",
+    "driver"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-014",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "تغییر IP پرینتر و قدیمی شدن Port",
+   "en": "Printer IP changed and the port is stale"
+  },
+  "summary": {
+   "fa": "IP پرینتر تغییر کرده و پورت صف به آدرس قدیمی اشاره می‌کند.",
+   "en": "The printer IP changed and the queue port points to the old address."
+  },
+  "symptoms": {
+   "fa": [
+    "پرینتر پینگ می‌شود ولی صف آفلاین است",
+    "پورت صف آدرس قدیمی دارد",
+    "با ساخت صف جدید مشکل رفع می‌شود"
+   ],
+   "en": [
+    "The printer pings but the queue is offline",
+    "The queue port shows the old address",
+    "A new queue fixes it"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آدرس پرینتر با DHCP تغییر کرده است",
+    "رزرو DHCP برای پرینتر تنظیم نشده است"
+   ],
+   "en": [
+    "The printer address changed via DHCP",
+    "No DHCP reservation exists for the printer"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پرینتر پینگ می‌شود ولی صف آفلاین است",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آدرس پرینتر با DHCP تغییر کرده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The printer pings but the queue is offline",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Match the abnormal result to the likely causes: The printer address changed via DHCP",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "پورت صف را به آدرس جدید تغییر دهید",
+    "برای پرینتر رزرو DHCP ثبت کنید"
+   ],
+   "en": [
+    "Update the queue port to the new address",
+    "Create a DHCP reservation for the printer"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared» را اجرا و تأیید کنید: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پرینتر پینگ می‌شود ولی صف آفلاین است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared' and confirm: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Confirm the original symptom is gone: The printer pings but the queue is offline",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تغییر IP پرینتر و قدیمی شدن Port",
+     "en": "Illustrative diagram for Printer IP changed and the port is stale"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "printer IP",
+    "port",
+    "DHCP reservation",
+    "offline"
+   ],
+   "en": [
+    "printer IP",
+    "port",
+    "DHCP reservation",
+    "offline"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "PRINT-015",
+  "category_id": "PRINT",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "پرینترهای تکراری بعد از نصب درایور",
+   "en": "Duplicate printers after driver install"
+  },
+  "summary": {
+   "fa": "بعد از نصب درایور، چند نسخه تکراری از یک پرینتر ظاهر می‌شود.",
+   "en": "After a driver install several duplicate copies of one printer appear."
+  },
+  "symptoms": {
+   "fa": [
+    "چند پرینتر با نام مشابه در فهرست است",
+    "کاربر نمی‌داند کدام صف درست است",
+    "حذف یکی، دیگری را تحت تأثیر قرار می‌دهد"
+   ],
+   "en": [
+    "Several printers share a similar name",
+    "The user cannot tell which queue is correct",
+    "Removing one affects another"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Point-and-Print چند نسخه ساخته است",
+    "درایور نسخه‌های مختلف نصب شده است"
+   ],
+   "en": [
+    "Point-and-print created multiple copies",
+    "Different driver versions are installed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به Print Server و صف چاپ",
+    "مدل پرینتر و درایور سازگار"
+   ],
+   "en": [
+    "Access to the print server and queue",
+    "The printer model and a compatible driver"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: چند پرینتر با نام مشابه در فهرست است",
+    "اجرا کنید: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — نتیجه مورد انتظار: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — نتیجه مورد انتظار: کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Point-and-Print چند نسخه ساخته است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Several printers share a similar name",
+    "Run: Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared — expected result: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime — expected result: Jobs show JobStatus = Printing or Normal and the queue is short.",
+    "Match the abnormal result to the likely causes: Point-and-print created multiple copies",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-printer",
+    "shell": "powershell",
+    "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+    "purpose": {
+     "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+     "en": "Shows printers, driver, port and printer status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+     "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+    },
+    "error": {
+     "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+     "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+    },
+    "next": {
+     "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+     "en": "Use Get-PrintJob to inspect the queue."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-printjob",
+    "shell": "powershell",
+    "syntax": "Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime",
+    "purpose": {
+     "fa": "نمایش کارهای در صف و وضعیت هر کار.",
+     "en": "Lists queued jobs and each job state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+     "en": "Jobs show JobStatus = Printing or Normal and the queue is short."
+    },
+    "error": {
+     "fa": "کار در حالت Error یا Spooling گیرکرده یعنی درایور یا پورت مشکل دارد.",
+     "en": "A job stuck in Error or Spooling points to the driver or port."
+    },
+    "next": {
+     "fa": "برای حذف کار از Remove-PrintJob -Id استفاده کنید.",
+     "en": "Remove a job with Remove-PrintJob -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "print"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "printmanagement.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "نسخه‌های تکراری را حذف و یک صف استاندارد بسازید",
+    "درایور نسخه واحد را توزیع کنید"
+   ],
+   "en": [
+    "Remove duplicates and build one standard queue",
+    "Deploy a single driver version"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared» را اجرا و تأیید کنید: PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: چند پرینتر با نام مشابه در فهرست است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared' and confirm: PrinterStatus = Normal and PortName points to the right IP or WSD.",
+    "Confirm the original symptom is gone: Several printers share a similar name",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "درایور یا صف تغییریافته را به نسخه قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed driver or queue"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از پاک کردن صف، کارهای مهم را Export کنید",
+    "درایور را از منبع رسمی سازنده نصب کنید"
+   ],
+   "en": [
+    "Export important jobs before clearing the queue",
+    "Install drivers from the vendor's official source"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Firmware یا سخت‌افزار پرینتر مربوط است، به پشتیبانی سازنده ارجاع دهید.",
+   "en": "If the fault concerns printer firmware or hardware, escalate to vendor support."
+  },
+  "images": [
+   {
+    "file": "diagrams/print-spooler.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پرینترهای تکراری بعد از نصب درایور",
+     "en": "Illustrative diagram for Duplicate printers after driver install"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Print management",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/"
+   },
+   {
+    "title": "Microsoft Learn - Print and spooler",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "duplicate printer",
+    "point and print",
+    "driver version",
+    "queue"
+   ],
+   "en": [
+    "duplicate printer",
+    "point and print",
+    "driver version",
+    "queue"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

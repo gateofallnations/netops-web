@@ -1,0 +1,170 @@
+[
+ {
+  "id": "NET",
+  "title": {
+   "fa": "شبکه و LAN",
+   "en": "Network & LAN"
+  },
+  "icon": "lan",
+  "order": 1,
+  "article_count": 20,
+  "description": {
+   "fa": "عیب‌یابی لایه ۱ و ۲: کابل، پورت سوئیچ، VLAN، لوپ، PoE و کارت شبکه.",
+   "en": "Layer 1 and 2 troubleshooting: cabling, switch ports, VLANs, loops, PoE and NICs."
+  }
+ },
+ {
+  "id": "IP",
+  "title": {
+   "fa": "آدرس‌دهی IP و DHCP",
+   "en": "IP Addressing & DHCP"
+  },
+  "icon": "router",
+  "order": 2,
+  "article_count": 15,
+  "description": {
+   "fa": "آدرس‌دهی IPv4/IPv6، APIPA، Scope، Relay، Reservation و محاسبه ساب‌نت.",
+   "en": "IPv4/IPv6 addressing, APIPA, scopes, relay agents, reservations and subnet maths."
+  }
+ },
+ {
+  "id": "DNS",
+  "title": {
+   "fa": "DNS و نام‌گذاری",
+   "en": "DNS & Name Resolution"
+  },
+  "icon": "dns",
+  "order": 3,
+  "article_count": 15,
+  "description": {
+   "fa": "resolve نام، Forwarder، Zone، Replication، DNSSEC و رکوردهای معیوب.",
+   "en": "Name resolution, forwarders, zones, replication, DNSSEC and broken records."
+  }
+ },
+ {
+  "id": "ROUTE",
+  "title": {
+   "fa": "مسیریابی و سوئیچینگ",
+   "en": "Routing & Switching"
+  },
+  "icon": "alt_route",
+  "order": 4,
+  "article_count": 15,
+  "description": {
+   "fa": "مسیر استاتیک، OSPF، EIGRP، BGP، HSRP/VRRP، SVI و Redistribution.",
+   "en": "Static routes, OSPF, EIGRP, BGP, HSRP/VRRP, SVIs and redistribution."
+  }
+ },
+ {
+  "id": "WAN",
+  "title": {
+   "fa": "اینترنت و WAN",
+   "en": "Internet & WAN"
+  },
+  "icon": "public",
+  "order": 5,
+  "article_count": 15,
+  "description": {
+   "fa": "لینک ISP، PPPoE، Latency، Packet Loss، Dual WAN، CGNAT و ماژول فیبر.",
+   "en": "ISP circuits, PPPoE, latency, packet loss, dual WAN, CGNAT and fibre modules."
+  }
+ },
+ {
+  "id": "WIFI",
+  "title": {
+   "fa": "بی‌سیم و وای‌فای",
+   "en": "Wireless & Wi-Fi"
+  },
+  "icon": "wifi",
+  "order": 6,
+  "article_count": 15,
+  "description": {
+   "fa": "سیگنال، کانال، Roaming، 802.1X، Captive Portal و ظرفیت اکسس‌پوینت.",
+   "en": "Signal, channels, roaming, 802.1X, captive portals and access-point capacity."
+  }
+ },
+ {
+  "id": "FW",
+  "title": {
+   "fa": "فایروال و امنیت شبکه",
+   "en": "Firewall & Network Security"
+  },
+  "icon": "security",
+  "order": 7,
+  "article_count": 15,
+  "description": {
+   "fa": "Policy، NAT، Port Forward، IPS، SSL Inspection و HA فایروال.",
+   "en": "Policies, NAT, port forwarding, IPS, SSL inspection and firewall HA."
+  }
+ },
+ {
+  "id": "VPN",
+  "title": {
+   "fa": "VPN و دسترسی ریموت",
+   "en": "VPN & Remote Access"
+  },
+  "icon": "vpn_key",
+  "order": 8,
+  "article_count": 15,
+  "description": {
+   "fa": "IPsec، SSL VPN، WireGuard، MTU، Split Tunnel و دسترسی ریموت.",
+   "en": "IPsec, SSL VPN, WireGuard, MTU, split tunnelling and remote access."
+  }
+ },
+ {
+  "id": "SRV",
+  "title": {
+   "fa": "سرورها و سرویس‌های شبکه",
+   "en": "Servers & Network Services"
+  },
+  "icon": "storage",
+  "order": 9,
+  "article_count": 20,
+  "description": {
+   "fa": "سرویس‌های ویندوز، Active Directory، فایل، Hyper-V، iSCSI و بکاپ.",
+   "en": "Windows services, Active Directory, file services, Hyper-V, iSCSI and backup."
+  }
+ },
+ {
+  "id": "WIN",
+  "title": {
+   "fa": "ویندوز و دسکتاپ",
+   "en": "Windows & Desktop"
+  },
+  "icon": "computer",
+  "order": 10,
+  "article_count": 20,
+  "description": {
+   "fa": "BSOD، بوت، پروفایل، آپدیت، درایور، بایت‌لاکر و خطاهای برنامه‌ها.",
+   "en": "BSOD, boot, profiles, updates, drivers, BitLocker and application errors."
+  }
+ },
+ {
+  "id": "PRINT",
+  "title": {
+   "fa": "پرینتر و اشتراک‌گذاری",
+   "en": "Printers & Sharing"
+  },
+  "icon": "print",
+  "order": 11,
+  "article_count": 15,
+  "description": {
+   "fa": "صف چاپ، Spooler، درایور، پورت WSD/TCP، اشتراک و اسکن.",
+   "en": "Print queues, spooler, drivers, WSD/TCP ports, sharing and scanning."
+  }
+ },
+ {
+  "id": "PERF",
+  "title": {
+   "fa": "کارایی و مانیتورینگ",
+   "en": "Network Performance & Monitoring"
+  },
+  "icon": "monitor_heart",
+  "order": 12,
+  "article_count": 15,
+  "description": {
+   "fa": "Latency، Loss، QoS، SNMP، NetFlow، Bufferbloat و ظرفیت.",
+   "en": "Latency, loss, QoS, SNMP, NetFlow, bufferbloat and capacity."
+  }
+ }
+]

@@ -1,0 +1,440 @@
+[
+ {
+  "id": "PS-NET-01",
+  "name": {
+   "fa": "گزارش سلامت شبکه",
+   "en": "Network health report"
+  },
+  "category": "Network Diagnostics",
+  "purpose": {
+   "fa": "جمع‌آوری یک‌جای وضعیت آداپتور، IP، مسیر، تست اتصال و شمارنده خطا در یک فایل متنی.",
+   "en": "Collects adapter state, IP configuration, routes, a connectivity test and error counters into one text report."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - network health snapshot.\n.DESCRIPTION\n    Read-only. Writes a transcript to the path given in -ReportPath.\n.PARAMETER Target\n    Host used for the connectivity test.\n.PARAMETER ReportPath\n    Output text file.\n#>\n[CmdletBinding()]\nparam(\n    [string]$Target = '8.8.8.8',\n    [string]$ReportPath = \"$env:TEMP\\NetOps-Network.txt\"\n)\n\n$ErrorActionPreference = 'Continue'\nStart-Transcript -Path $ReportPath -Force | Out-Null\ntry {\n    Write-Host '=== Adapters ==='\n    Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress -AutoSize\n\n    Write-Host '=== IP configuration ==='\n    Get-NetIPConfiguration -Detailed\n\n    Write-Host '=== IPv4 routes ==='\n    Get-NetRoute -AddressFamily IPv4 |\n        Sort-Object RouteMetric |\n        Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex -AutoSize\n\n    Write-Host \"=== Connectivity to $Target ===\"\n    Test-NetConnection -ComputerName $Target -InformationLevel Detailed\n\n    Write-Host '=== Adapter statistics ==='\n    Get-NetAdapterStatistics |\n        Format-Table Name,ReceivedBytes,ReceivedPacketsWithErrors,\n            ReceivedPacketsDiscarded,OutboundPacketsDiscarded -AutoSize\n}\nfinally {\n    Stop-Transcript | Out-Null\n}\nWrite-Host \"Report written to $ReportPath\"",
+  "versions": "Windows 10 / 11, Windows Server 2016+ (NetTCPIP module)",
+  "permissions": {
+   "fa": "کاربر عادی؛ برای ثبت Transcript در مسیرهای محافظت‌شده Administrator لازم است.",
+   "en": "Standard user; Administrator if the transcript path is protected."
+  },
+  "modules": [
+   "NetTCPIP"
+  ],
+  "parameters": [
+   {
+    "name": "Target",
+    "fa": "مقصد تست اتصال",
+    "en": "Connectivity test target"
+   },
+   {
+    "name": "ReportPath",
+    "fa": "مسیر فایل گزارش",
+    "en": "Report file path"
+   }
+  ],
+  "expected": {
+   "fa": "یک فایل متنی با پنج بخش و بدون خطای دسترسی ایجاد می‌شود.",
+   "en": "A text file with five sections is created without access errors."
+  },
+  "error_handling": {
+   "fa": "خطای هر بخش ثبت می‌شود و اسکریپت ادامه می‌دهد؛ Transcript در finally بسته می‌شود.",
+   "en": "Per-section errors are recorded and the script continues; the transcript closes in finally."
+  },
+  "risk": "read",
+  "rollback": {
+   "fa": "تغییری اعمال نمی‌شود؛ فقط فایل گزارش را حذف کنید.",
+   "en": "No change is made; delete the report file if needed."
+  },
+  "test_status": "review",
+  "tags": [
+   "net",
+   "report"
+  ]
+ },
+ {
+  "id": "PS-DNS-01",
+  "name": {
+   "fa": "تشخیص DNS چندسروری",
+   "en": "Multi-server DNS diagnosis"
+  },
+  "category": "DNS Diagnostics",
+  "purpose": {
+   "fa": "کوئری یک نام را از چند DNS سرور مقایسه می‌کند و کش محلی را برای همان نام نشان می‌دهد.",
+   "en": "Compares one name across several DNS servers and shows the local cache entry."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - DNS diagnosis.\n.DESCRIPTION\n    Read-only. Queries each server and prints the resolver cache entry.\n#>\n[CmdletBinding()]\nparam(\n    [string]$Name = 'app.corp.local',\n    [string[]]$Servers = @('10.0.0.10', '10.0.0.11')\n)\n\n$ErrorActionPreference = 'Continue'\n\nWrite-Host '=== Client DNS servers ==='\nGet-DnsClientServerAddress -AddressFamily IPv4 |\n    Format-Table InterfaceAlias,ServerAddresses -AutoSize\n\nforeach ($server in $Servers) {\n    Write-Host \"=== $Name via $server ===\"\n    try {\n        Resolve-DnsName -Name $Name -Server $server -DnsOnly -ErrorAction Stop |\n            Format-Table Name,Type,TTL,IPAddress -AutoSize\n    }\n    catch {\n        Write-Warning \"$server : $($_.Exception.Message)\"\n    }\n}\n\nWrite-Host '=== Local resolver cache ==='\nipconfig /displaydns | Select-String -Pattern $Name -Context 0, 4",
+  "versions": "Windows 10 / 11, Windows Server 2016+ (DnsClient module)",
+  "permissions": {
+   "fa": "کاربر عادی.",
+   "en": "Standard user."
+  },
+  "modules": [
+   "DnsClient"
+  ],
+  "parameters": [
+   {
+    "name": "Name",
+    "fa": "نام مورد بررسی",
+    "en": "Name to resolve"
+   },
+   {
+    "name": "Servers",
+    "fa": "فهرست DNS سرورها",
+    "en": "DNS servers to query"
+   }
+  ],
+  "expected": {
+   "fa": "برای هر سرور پاسخ Authoritative با TTL و آدرس نمایش داده می‌شود.",
+   "en": "Each server returns an authoritative answer with TTL and address."
+  },
+  "error_handling": {
+   "fa": "خطای هر سرور به‌صورت Warning چاپ می‌شود و بقیه سرورها تست می‌شوند.",
+   "en": "A failing server prints a warning and the remaining servers are still tested."
+  },
+  "risk": "read",
+  "rollback": {
+   "fa": "تغییری اعمال نمی‌شود.",
+   "en": "No change is made."
+  },
+  "test_status": "review",
+  "tags": [
+   "dns"
+  ]
+ },
+ {
+  "id": "PS-DHCP-01",
+  "name": {
+   "fa": "گزارش ظرفیت Scopeهای DHCP",
+   "en": "DHCP scope capacity report"
+  },
+  "category": "DHCP Diagnostics",
+  "purpose": {
+   "fa": "درصد استفاده هر Scope را محاسبه می‌کند تا Scopeهای نزدیک به اتمام زودتر دیده شوند.",
+   "en": "Calculates utilisation per scope so scopes close to exhaustion are visible early."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - DHCP scope capacity.\n.DESCRIPTION\n    Read-only. Requires the DHCP Server RSAT module and DHCP management rights.\n#>\n[CmdletBinding()]\nparam(\n    [string]$DhcpServer = 'dhcp01'\n)\n\nImport-Module DhcpServer -ErrorAction Stop\n\n$rows = foreach ($scope in Get-DhcpServerv4Scope -ComputerName $DhcpServer) {\n    $stat = Get-DhcpServerv4ScopeStatistics -ComputerName $DhcpServer -ScopeId $scope.ScopeId\n    $total = $stat.InUse + $stat.Free\n    [pscustomobject]@{\n        ScopeId      = $scope.ScopeId\n        Name         = $scope.Name\n        State        = $scope.State\n        InUse        = $stat.InUse\n        Free         = $stat.Free\n        Reserved     = $stat.Reserved\n        PercentInUse = if ($total -gt 0) { [math]::Round(($stat.InUse / $total) * 100, 1) } else { 0 }\n    }\n}\n\n$rows | Sort-Object PercentInUse -Descending | Format-Table -AutoSize\n\n$critical = $rows | Where-Object { $_.PercentInUse -ge 85 }\nif ($critical) {\n    Write-Warning (\"Scopes at or above 85%: \" + ($critical.ScopeId -join ', '))\n}",
+  "versions": "Windows Server 2012 R2+ with DHCP Server role; RSAT on Windows 10/11",
+  "permissions": {
+   "fa": "عضویت در DHCP Administrators یا Domain Admin.",
+   "en": "DHCP Administrators or Domain Admin."
+  },
+  "modules": [
+   "DhcpServer"
+  ],
+  "parameters": [
+   {
+    "name": "DhcpServer",
+    "fa": "نام یا IP سرور DHCP",
+    "en": "DHCP server name or IP"
+   }
+  ],
+  "expected": {
+   "fa": "جدولی از Scopeها به ترتیب درصد استفاده و هشدار برای Scopeهای بالای ۸۵٪.",
+   "en": "A table ordered by utilisation plus a warning for scopes above 85%."
+  },
+  "error_handling": {
+   "fa": "نبود ماژول یا دسترسی با پیام واضح متوقف می‌شود؛ Scope معیوب کل گزارش را متوقف نمی‌کند.",
+   "en": "A missing module or permission stops with a clear message; one bad scope does not stop the report."
+  },
+  "risk": "read",
+  "rollback": {
+   "fa": "تغییری اعمال نمی‌شود.",
+   "en": "No change is made."
+  },
+  "test_status": "review",
+  "tags": [
+   "dhcp"
+  ]
+ },
+ {
+  "id": "PS-AD-01",
+  "name": {
+   "fa": "سلامت Replication دامنه",
+   "en": "Domain replication health"
+  },
+  "category": "Active Directory",
+  "purpose": {
+   "fa": "وضعیت Domain Controllerها، خلاصه Replication و خطاهای DNS دامنه را جمع می‌کند.",
+   "en": "Collects domain controller state, replication summary and domain DNS failures."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - Active Directory replication health.\n.DESCRIPTION\n    Read-only. Requires the ActiveDirectory RSAT module and domain admin rights.\n#>\n[CmdletBinding()]\nparam(\n    [string]$Domain = $env:USERDNSDOMAIN\n)\n\nImport-Module ActiveDirectory -ErrorAction Stop\n\nWrite-Host '=== Domain controllers ==='\nGet-ADDomainController -Filter * |\n    Format-Table Name,IPv4Address,Site,IsGlobalCatalog,OperatingSystem -AutoSize\n\nWrite-Host '=== Replication summary ==='\nrepadmin /replsummary\n\nWrite-Host '=== DNS diagnostics ==='\ndcdiag /test:dns /e /q\n\nWrite-Host '=== Replication failures ==='\nGet-ADReplicationFailure -Scope Forest -Target $Domain -ErrorAction SilentlyContinue |\n    Format-Table Server,Partner,LastFailureTime,FailureType -AutoSize",
+  "versions": "Windows Server 2012 R2+; RSAT on Windows 10/11",
+  "permissions": {
+   "fa": "Domain Admin یا معادل آن برای dcdiag و repadmin.",
+   "en": "Domain Admin or equivalent for dcdiag and repadmin."
+  },
+  "modules": [
+   "ActiveDirectory"
+  ],
+  "parameters": [
+   {
+    "name": "Domain",
+    "fa": "نام دامنه (پیش‌فرض دامنه کاربر)",
+    "en": "Domain name (defaults to the user domain)"
+   }
+  ],
+  "expected": {
+   "fa": "همه DCها لیست می‌شوند و Replication Failures خالی یا کم است.",
+   "en": "All DCs are listed and replication failures are empty or minor."
+  },
+  "error_handling": {
+   "fa": "هر بخش مستقل اجرا می‌شود؛ خطای یک ابزار مانع ادامه نمی‌شود.",
+   "en": "Each section runs independently; one tool failing does not stop the rest."
+  },
+  "risk": "read",
+  "rollback": {
+   "fa": "تغییری اعمال نمی‌شود.",
+   "en": "No change is made."
+  },
+  "test_status": "review",
+  "tags": [
+   "ad",
+   "replication",
+   "dns"
+  ]
+ },
+ {
+  "id": "PS-SVC-01",
+  "name": {
+   "fa": "بازبینی سرویس‌های Automatic",
+   "en": "Automatic service audit"
+  },
+  "category": "Windows Services",
+  "purpose": {
+   "fa": "سرویس‌های Automatic غیرفعال را پیدا می‌کند و در صورت درخواست یکی را با تأیید شروع می‌کند.",
+   "en": "Finds stopped Automatic services and optionally starts one named service."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - automatic service audit.\n.DESCRIPTION\n    Read-only unless -Restart is supplied.\n#>\n[CmdletBinding(SupportsShouldProcess = $true)]\nparam(\n    [string]$Restart,\n    [switch]$WhatIfOnly\n)\n\n$stopped = Get-CimInstance Win32_Service |\n    Where-Object { $_.StartMode -eq 'Auto' -and $_.State -ne 'Running' } |\n    Select-Object Name,DisplayName,State,StartMode,ExitCode\n\nif ($stopped) {\n    $stopped | Format-Table -AutoSize\n}\nelse {\n    Write-Host 'All Automatic services are running.'\n}\n\nif ($Restart) {\n    $service = Get-Service -Name $Restart -ErrorAction Stop\n    if ($service.Status -ne 'Running') {\n        if ($WhatIfOnly) {\n            Write-Host \"Would start service: $Restart\"\n        }\n        elseif ($PSCmdlet.ShouldProcess($Restart, 'Start service')) {\n            Start-Service -Name $Restart\n            Get-Service -Name $Restart | Format-Table Name,Status,StartType -AutoSize\n        }\n    }\n    else {\n        Write-Host \"$Restart is already running.\"\n    }\n}",
+  "versions": "Windows 10 / 11, Windows Server 2016+",
+  "permissions": {
+   "fa": "کاربر عادی برای گزارش؛ Administrator برای شروع سرویس.",
+   "en": "Standard user for the report; Administrator to start a service."
+  },
+  "modules": [
+   "CimCmdlets",
+   "Microsoft.PowerShell.Management"
+  ],
+  "parameters": [
+   {
+    "name": "Restart",
+    "fa": "نام سرویسی که باید شروع شود",
+    "en": "Service to start"
+   },
+   {
+    "name": "WhatIfOnly",
+    "fa": "فقط نمایش بدون تغییر",
+    "en": "Show the action without changing anything"
+   }
+  ],
+  "expected": {
+   "fa": "فهرست سرویس‌های متوقف یا پیام «همه در حال اجرا هستند».",
+   "en": "A list of stopped services or an 'all running' message."
+  },
+  "error_handling": {
+   "fa": "نام سرویس اشتباه خطای واضح می‌دهد؛ SupportsShouldProcess امکان -WhatIf استاندارد را می‌دهد.",
+   "en": "A wrong name raises a clear error; SupportsShouldProcess enables standard -WhatIf."
+  },
+  "risk": "low",
+  "rollback": {
+   "fa": "سرویس شروع‌شده را با Stop-Service متوقف کنید.",
+   "en": "Stop the started service with Stop-Service."
+  },
+  "test_status": "review",
+  "tags": [
+   "service"
+  ]
+ },
+ {
+  "id": "PS-SEC-01",
+  "name": {
+   "fa": "بازبینی امنیتی پایه",
+   "en": "Baseline security review"
+  },
+  "category": "Security",
+  "purpose": {
+   "fa": "پروفایل فایروال، پورت‌های شنود، اعضای Administrators و failed logonها را گزارش می‌کند.",
+   "en": "Reports firewall profiles, listening ports, local administrators and failed logons."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - baseline security review.\n.DESCRIPTION\n    Read-only. Reading the Security log requires Administrator.\n#>\n[CmdletBinding()]\nparam(\n    [int]$FailedLogonHours = 24\n)\n\nWrite-Host '=== Firewall profiles ==='\nGet-NetFirewallProfile |\n    Format-Table Name,Enabled,DefaultInboundAction,DefaultOutboundAction -AutoSize\n\nWrite-Host '=== Listening TCP ports ==='\nGet-NetTCPConnection -State Listen |\n    Sort-Object LocalPort |\n    Select-Object LocalAddress,LocalPort,OwningProcess,\n        @{n = 'Process'; e = { (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName } } |\n    Format-Table -AutoSize\n\nWrite-Host '=== Local administrators ==='\nGet-LocalGroupMember -Group 'Administrators' -ErrorAction SilentlyContinue |\n    Format-Table Name,ObjectClass,PrincipalSource -AutoSize\n\nWrite-Host \"=== Failed logons in the last $FailedLogonHours hours ===\"\n$since = (Get-Date).AddHours(-$FailedLogonHours)\nGet-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = $since } -ErrorAction SilentlyContinue |\n    Group-Object -Property { $_.Properties[5].Value } |\n    Sort-Object Count -Descending |\n    Select-Object Count,Name |\n    Format-Table -AutoSize",
+  "versions": "Windows 10 / 11, Windows Server 2016+",
+  "permissions": {
+   "fa": "Administrator برای خواندن Security log و گروه Administrators.",
+   "en": "Administrator to read the Security log and the Administrators group."
+  },
+  "modules": [
+   "NetSecurity",
+   "NetTCPIP",
+   "Microsoft.PowerShell.LocalAccounts"
+  ],
+  "parameters": [
+   {
+    "name": "FailedLogonHours",
+    "fa": "بازه بررسی failed logon",
+    "en": "Failed logon lookback window"
+   }
+  ],
+  "expected": {
+   "fa": "پروفایل‌های فایروال فعال، فهرست پورت‌ها با فرآیند و خلاصه failed logon.",
+   "en": "Enabled firewall profiles, ports with owning processes and a failed-logon summary."
+  },
+  "error_handling": {
+   "fa": "نبود دسترسی به Security log فقط همان بخش را خالی می‌گذارد.",
+   "en": "No Security log access leaves only that section empty."
+  },
+  "risk": "read",
+  "rollback": {
+   "fa": "تغییری اعمال نمی‌شود.",
+   "en": "No change is made."
+  },
+  "test_status": "review",
+  "tags": [
+   "security",
+   "firewall",
+   "audit"
+  ]
+ },
+ {
+  "id": "PS-PERF-01",
+  "name": {
+   "fa": "نمونه‌گیری کارایی و فرآیندهای پرمصرف",
+   "en": "Performance sampling and top processes"
+  },
+  "category": "Performance",
+  "purpose": {
+   "fa": "میانگین و بیشینه کانترهای کلیدی را در چند نمونه می‌گیرد و ۱۰ فرآیند پرمصرف را نشان می‌دهد.",
+   "en": "Samples key counters and lists the ten heaviest processes."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - performance sampling.\n.DESCRIPTION\n    Read-only. Default run takes about ten seconds.\n#>\n[CmdletBinding()]\nparam(\n    [int]$Samples = 5,\n    [int]$IntervalSeconds = 2\n)\n\n$counters = @(\n    '\\Processor(_Total)\\% Processor Time'\n    '\\Memory\\Available MBytes'\n    '\\PhysicalDisk(_Total)\\Avg. Disk sec/Read'\n    '\\PhysicalDisk(_Total)\\Avg. Disk sec/Write'\n    '\\Network Interface(*)\\Bytes Total/sec'\n)\n\nGet-Counter -Counter $counters -SampleInterval $IntervalSeconds -MaxSamples $Samples |\n    ForEach-Object { $_.CounterSamples } |\n    Group-Object Path |\n    ForEach-Object {\n        [pscustomobject]@{\n            Counter = $_.Name\n            Average = [math]::Round(($_.Group | Measure-Object CookedValue -Average).Average, 2)\n            Maximum = [math]::Round(($_.Group | Measure-Object CookedValue -Maximum).Maximum, 2)\n        }\n    } |\n    Sort-Object Counter |\n    Format-Table -AutoSize\n\nWrite-Host '=== Top processes by CPU ==='\nGet-Process |\n    Sort-Object CPU -Descending |\n    Select-Object -First 10 Name,Id,CPU,WS |\n    Format-Table -AutoSize",
+  "versions": "Windows 10 / 11, Windows Server 2016+",
+  "permissions": {
+   "fa": "کاربر عادی (برخی کانترها ممکن است Administrator بخواهند).",
+   "en": "Standard user (some counters may require Administrator)."
+  },
+  "modules": [
+   "Microsoft.PowerShell.Diagnostics"
+  ],
+  "parameters": [
+   {
+    "name": "Samples",
+    "fa": "تعداد نمونه",
+    "en": "Number of samples"
+   },
+   {
+    "name": "IntervalSeconds",
+    "fa": "فاصله نمونه‌گیری",
+    "en": "Sampling interval"
+   }
+  ],
+  "expected": {
+   "fa": "جدول میانگین/بیشینه هر کانتر و فهرست ۱۰ فرآیند پرمصرف.",
+   "en": "Average/max per counter and the top ten processes."
+  },
+  "error_handling": {
+   "fa": "کانتر ناموجود با پیام غیرمرگبار رد می‌شود.",
+   "en": "A missing counter is skipped with a non-fatal message."
+  },
+  "risk": "read",
+  "rollback": {
+   "fa": "تغییری اعمال نمی‌شود.",
+   "en": "No change is made."
+  },
+  "test_status": "review",
+  "tags": [
+   "perf",
+   "cpu",
+   "memory"
+  ]
+ },
+ {
+  "id": "PS-PRINT-01",
+  "name": {
+   "fa": "بازبینی صف و درایور چاپ",
+   "en": "Print queue and driver review"
+  },
+  "category": "Printers",
+  "purpose": {
+   "fa": "وضعیت Spooler، پرینترها، پورت‌ها، کارهای صف و رویدادهای چاپ را گزارش می‌کند.",
+   "en": "Reports spooler state, printers, ports, queued jobs and print events."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - print subsystem review.\n.DESCRIPTION\n    Read-only. Use -PrinterName to include that queue's jobs.\n#>\n[CmdletBinding()]\nparam(\n    [string]$PrinterName\n)\n\nWrite-Host '=== Spooler ==='\nGet-Service -Name Spooler | Format-Table Name,Status,StartType -AutoSize\n\nWrite-Host '=== Printers ==='\nGet-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared -AutoSize\n\nWrite-Host '=== Ports ==='\nGet-PrinterPort | Format-Table Name,PrinterHostAddress,PortNumber,Description -AutoSize\n\nif ($PrinterName) {\n    Write-Host \"=== Jobs on $PrinterName ===\"\n    Get-PrintJob -PrinterName $PrinterName |\n        Format-Table Id,DocumentName,JobStatus,SubmittedTime -AutoSize\n}\n\nWrite-Host '=== Recent print events ==='\nGet-WinEvent -LogName 'Microsoft-Windows-PrintService/Admin' -MaxEvents 30 -ErrorAction SilentlyContinue |\n    Format-Table TimeCreated,Id,LevelDisplayName,Message -Wrap",
+  "versions": "Windows 10 / 11, Windows Server 2016+",
+  "permissions": {
+   "fa": "کاربر عادی؛ برای رویدادهای PrintService ممکن است Administrator لازم باشد.",
+   "en": "Standard user; Administrator may be required for PrintService events."
+  },
+  "modules": [
+   "PrintManagement"
+  ],
+  "parameters": [
+   {
+    "name": "PrinterName",
+    "fa": "نام صف برای نمایش کارها",
+    "en": "Queue name whose jobs are listed"
+   }
+  ],
+  "expected": {
+   "fa": "Spooler در حال اجرا، پرینترها با پورت درست و رویدادهای اخیر چاپ.",
+   "en": "A running spooler, printers with correct ports and recent print events."
+  },
+  "error_handling": {
+   "fa": "نبود لاگ PrintService فقط بخش رویداد را خالی می‌گذارد.",
+   "en": "A missing PrintService log leaves only the event section empty."
+  },
+  "risk": "read",
+  "rollback": {
+   "fa": "تغییری اعمال نمی‌شود.",
+   "en": "No change is made."
+  },
+  "test_status": "review",
+  "tags": [
+   "print"
+  ]
+ },
+ {
+  "id": "PS-SRV-01",
+  "name": {
+   "fa": "گزارش سلامت سرور",
+   "en": "Server health report"
+  },
+  "category": "Windows Server",
+  "purpose": {
+   "fa": "Uptime، حافظه آزاد، فضای دیسک، سرویس‌های متوقف و پرتکرارترین خطاهای System را جمع می‌کند.",
+   "en": "Collects uptime, free memory, disk space, stopped services and the most frequent System errors."
+  },
+  "code": "<#\n.SYNOPSIS\n    NetOps Hub - server health report.\n.DESCRIPTION\n    Read-only. Designed for a scheduled task or a manual triage run.\n#>\n[CmdletBinding()]\nparam(\n    [int]$EventHours = 24\n)\n\n$os = Get-CimInstance Win32_OperatingSystem\n\n[pscustomobject]@{\n    Computer     = $env:COMPUTERNAME\n    OS           = $os.Caption\n    Version      = $os.Version\n    LastBoot     = $os.LastBootUpTime\n    UptimeDays   = [math]::Round(((Get-Date) - $os.LastBootUpTime).TotalDays, 1)\n    FreeMemoryGB = [math]::Round($os.FreePhysicalMemory / 1MB, 2)\n} | Format-List\n\nWrite-Host '=== Volumes ==='\nGet-Volume | Where-Object DriveLetter |\n    Format-Table DriveLetter,FileSystemLabel,HealthStatus,\n        @{n = 'FreeGB'; e = { [math]::Round($_.SizeRemaining / 1GB, 1) } },\n        @{n = 'SizeGB'; e = { [math]::Round($_.Size / 1GB, 1) } } -AutoSize\n\nWrite-Host '=== Stopped Automatic services ==='\nGet-CimInstance Win32_Service |\n    Where-Object { $_.StartMode -eq 'Auto' -and $_.State -ne 'Running' } |\n    Select-Object Name,State,ExitCode |\n    Format-Table -AutoSize\n\nWrite-Host \"=== Top System error providers in the last $EventHours hours ===\"\n$since = (Get-Date).AddHours(-$EventHours)\nGet-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2; StartTime = $since } -ErrorAction SilentlyContinue |\n    Group-Object ProviderName |\n    Sort-Object Count -Descending |\n    Select-Object -First 10 Count,Name |\n    Format-Table -AutoSize",
+  "versions": "Windows Server 2016+; also runs on Windows 10/11",
+  "permissions": {
+   "fa": "کاربر عادی؛ برای خواندن System log با سطح خطا معمولاً Administrator.",
+   "en": "Standard user; Administrator is usually needed for System error events."
+  },
+  "modules": [
+   "CimCmdlets",
+   "Storage"
+  ],
+  "parameters": [
+   {
+    "name": "EventHours",
+    "fa": "بازه بررسی رویدادها",
+    "en": "Event lookback window"
+   }
+  ],
+  "expected": {
+   "fa": "خلاصه Uptime/حافظه، فضای هر Volume، سرویس‌های متوقف و پرتکرارترین Providerهای خطا.",
+   "en": "Uptime/memory summary, per-volume space, stopped services and top error providers."
+  },
+  "error_handling": {
+   "fa": "هر بخش مستقل است؛ نبود رویداد باعث خطا نمی‌شود.",
+   "en": "Each section is independent; no events does not cause an error."
+  },
+  "risk": "read",
+  "rollback": {
+   "fa": "تغییری اعمال نمی‌شود.",
+   "en": "No change is made."
+  },
+  "test_status": "review",
+  "tags": [
+   "server",
+   "health",
+   "perf"
+  ]
+ }
+]

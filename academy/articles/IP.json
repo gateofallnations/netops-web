@@ -1,0 +1,3621 @@
+[
+ {
+  "id": "IP-001",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "گرفتن آدرس APIPA 169.254 توسط کلاینت",
+   "en": "Client gets an APIPA 169.254 address"
+  },
+  "summary": {
+   "fa": "کلاینت به‌جای آدرس DHCP یک آدرس 169.254.x.x می‌گیرد؛ یعنی DORA کامل نشده است.",
+   "en": "The client gets a 169.254.x.x address instead of a DHCP lease, so DORA never completed."
+  },
+  "symptoms": {
+   "fa": [
+    "آداپتور آدرس 169.254.x.x بدون گیت‌وی نشان می‌دهد",
+    "ipconfig /renew با Timeout تمام می‌شود",
+    "کاربر فقط به هم‌سگمنت خود دسترسی دارد"
+   ],
+   "en": [
+    "The adapter shows 169.254.x.x with no gateway",
+    "ipconfig /renew ends in a timeout",
+    "The user can reach only the local segment"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرور DHCP در دسترس نیست",
+    "Relay روی VLAN تنظیم نشده است"
+   ],
+   "en": [
+    "The DHCP server is unreachable",
+    "The relay is not configured on the VLAN"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آداپتور آدرس 169.254.x.x بدون گیت‌وی نشان می‌دهد",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: ipconfig /renew — نتیجه مورد انتظار: پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+    "اجرا کنید: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — نتیجه مورد انتظار: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرور DHCP در دسترس نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The adapter shows 169.254.x.x with no gateway",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: ipconfig /renew — expected result: A 'successfully renewed' message or a new address appears.",
+    "Run: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — expected result: The affected VLAN scope shows State = Active with the correct range.",
+    "Match the abnormal result to the likely causes: The DHCP server is unreachable",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_renew",
+    "shell": "cmd",
+    "syntax": "ipconfig /renew",
+    "purpose": {
+     "fa": "درخواست Lease جدید از DHCP برای همه یا یک آداپتور.",
+     "en": "Requests a new DHCP lease for all adapters or one adapter."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "client",
+    "expected": {
+     "fa": "پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+     "en": "A 'successfully renewed' message or a new address appears."
+    },
+    "error": {
+     "fa": "اگر Timeout رخ دهد سراغ Relay، Scope و سرویس DHCP بروید.",
+     "en": "A timeout points to the relay, the scope or the DHCP service."
+    },
+    "next": {
+     "fa": "پس از تمدید، ipconfig /all را برای تأیید DNS و گیت‌وی اجرا کنید.",
+     "en": "After renewal run ipconfig /all to confirm DNS and gateway."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dhcp",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcpscope",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State",
+    "purpose": {
+     "fa": "نمایش Scopeهای DHCP، محدوده و وضعیت فعال بودن.",
+     "en": "Lists DHCP scopes, ranges and activation state."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+     "en": "The affected VLAN scope shows State = Active with the correct range."
+    },
+    "error": {
+     "fa": "Scope = Inactive یا محدوده اشتباه یعنی کلاینت هرگز آدرس نمی‌گیرد.",
+     "en": "Scope = Inactive or a wrong range means clients never get an address."
+    },
+    "next": {
+     "fa": "برای بررسی آدرس‌های آزاد Get-DhcpServerv4ScopeStatistics را اجرا کنید.",
+     "en": "Run Get-DhcpServerv4ScopeStatistics to check free addresses."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "درستی سرویس DHCP و Scope را تأیید کنید",
+    "Relay یا helper را روی VLAN فعال کنید"
+   ],
+   "en": [
+    "Verify the DHCP service and scope",
+    "Enable the relay or helper on the VLAN"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /all» را اجرا و تأیید کنید: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آداپتور آدرس 169.254.x.x بدون گیت‌وی نشان می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /all' and confirm: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Confirm the original symptom is gone: The adapter shows 169.254.x.x with no gateway",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/dhcp-dora.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با گرفتن آدرس APIPA 169.254 توسط کلاینت",
+     "en": "Illustrative diagram for Client gets an APIPA 169.254 address"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "APIPA",
+    "169.254",
+    "DHCP",
+    "relay"
+   ],
+   "en": [
+    "APIPA",
+    "169.254",
+    "DHCP",
+    "relay"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-002",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "نگرفتن Lease از DHCP",
+   "en": "DHCP client does not receive a lease"
+  },
+  "summary": {
+   "fa": "کلاینت درخواست تمدید می‌فرستد ولی هیچ Leaseای دریافت نمی‌کند.",
+   "en": "The client sends a renewal request but receives no lease."
+  },
+  "symptoms": {
+   "fa": [
+    "ipconfig /renew بدون پاسخ تمام می‌شود",
+    "رویداد DHCP Client خطای timeout ثبت می‌کند",
+    "آدرس قبلی بعد از انقضا حذف می‌شود"
+   ],
+   "en": [
+    "ipconfig /renew finishes without a reply",
+    "The DHCP Client log records a timeout",
+    "The old address is removed after expiry"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "UDP/67 یا UDP/68 توسط فایروال بسته است",
+    "Scope یا سرویس DHCP متوقف است"
+   ],
+   "en": [
+    "UDP/67 or UDP/68 is blocked by a firewall",
+    "The scope or DHCP service is stopped"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: ipconfig /renew بدون پاسخ تمام می‌شود",
+    "اجرا کنید: ipconfig /renew — نتیجه مورد انتظار: پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — نتیجه مورد انتظار: آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: UDP/67 یا UDP/68 توسط فایروال بسته است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: ipconfig /renew finishes without a reply",
+    "Run: ipconfig /renew — expected result: A 'successfully renewed' message or a new address appears.",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — expected result: The problem address is either leased (Active) or clearly Free.",
+    "Match the abnormal result to the likely causes: UDP/67 or UDP/68 is blocked by a firewall",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_renew",
+    "shell": "cmd",
+    "syntax": "ipconfig /renew",
+    "purpose": {
+     "fa": "درخواست Lease جدید از DHCP برای همه یا یک آداپتور.",
+     "en": "Requests a new DHCP lease for all adapters or one adapter."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "client",
+    "expected": {
+     "fa": "پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+     "en": "A 'successfully renewed' message or a new address appears."
+    },
+    "error": {
+     "fa": "اگر Timeout رخ دهد سراغ Relay، Scope و سرویس DHCP بروید.",
+     "en": "A timeout points to the relay, the scope or the DHCP service."
+    },
+    "next": {
+     "fa": "پس از تمدید، ipconfig /all را برای تأیید DNS و گیت‌وی اجرا کنید.",
+     "en": "After renewal run ipconfig /all to confirm DNS and gateway."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dhcp",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcplease",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState",
+    "purpose": {
+     "fa": "نمایش Leaseهای فعال و وضعیت هر آدرس در Scope.",
+     "en": "Lists active leases and each address state in a scope."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+     "en": "The problem address is either leased (Active) or clearly Free."
+    },
+    "error": {
+     "fa": "Lease تکراری یا AddressState = Declined نشانه تعارض یا کلاینت معیوب است.",
+     "en": "A duplicate lease or Declined state indicates a conflict or faulty client."
+    },
+    "next": {
+     "fa": "Lease معیوب را با Remove-DhcpServerv4Lease آزاد کنید.",
+     "en": "Release the bad lease with Remove-DhcpServerv4Lease."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "سرویس DHCP Server و وضعیت Scope را بررسی کنید",
+    "قوانین UDP/67 و UDP/68 را در مسیر باز کنید"
+   ],
+   "en": [
+    "Check the DHCP Server service and scope state",
+    "Allow UDP/67 and UDP/68 along the path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /renew» را اجرا و تأیید کنید: پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: ipconfig /renew بدون پاسخ تمام می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /renew' and confirm: A 'successfully renewed' message or a new address appears.",
+    "Confirm the original symptom is gone: ipconfig /renew finishes without a reply",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/ip-subnetting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نگرفتن Lease از DHCP",
+     "en": "Illustrative diagram for DHCP client does not receive a lease"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DHCP timeout",
+    "no lease",
+    "UDP 67",
+    "scope"
+   ],
+   "en": [
+    "DHCP timeout",
+    "no lease",
+    "UDP 67",
+    "scope"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-003",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "پر شدن Scope در DHCP",
+   "en": "DHCP scope is exhausted"
+  },
+  "summary": {
+   "fa": "Scope آدرس آزاد ندارد و کلاینت‌های جدید آدرس نمی‌گیرند در حالی که Leaseهای قبلی کار می‌کنند.",
+   "en": "The scope has no free addresses, so new clients fail while existing leases still work."
+  },
+  "symptoms": {
+   "fa": [
+    "کلاینت جدید آدرس نمی‌گیرد",
+    "کلاینت‌های قدیمی بدون مشکل کار می‌کنند",
+    "درصد استفاده Scope نزدیک ۱۰۰٪ است"
+   ],
+   "en": [
+    "New clients get no address",
+    "Existing clients keep working",
+    "Scope utilisation is near 100%"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Scope برای تعداد دستگاه کافی نیست",
+    "Leaseهای رهاشده آزاد نشده‌اند"
+   ],
+   "en": [
+    "The scope is too small for the device count",
+    "Abandoned leases were never released"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کلاینت جدید آدرس نمی‌گیرد",
+    "اجرا کنید: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — نتیجه مورد انتظار: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "اجرا کنید: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — نتیجه مورد انتظار: آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Scope برای تعداد دستگاه کافی نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: New clients get no address",
+    "Run: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — expected result: The affected VLAN scope shows State = Active with the correct range.",
+    "Run: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — expected result: The problem address is either leased (Active) or clearly Free.",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Match the abnormal result to the likely causes: The scope is too small for the device count",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-dhcpscope",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State",
+    "purpose": {
+     "fa": "نمایش Scopeهای DHCP، محدوده و وضعیت فعال بودن.",
+     "en": "Lists DHCP scopes, ranges and activation state."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+     "en": "The affected VLAN scope shows State = Active with the correct range."
+    },
+    "error": {
+     "fa": "Scope = Inactive یا محدوده اشتباه یعنی کلاینت هرگز آدرس نمی‌گیرد.",
+     "en": "Scope = Inactive or a wrong range means clients never get an address."
+    },
+    "next": {
+     "fa": "برای بررسی آدرس‌های آزاد Get-DhcpServerv4ScopeStatistics را اجرا کنید.",
+     "en": "Run Get-DhcpServerv4ScopeStatistics to check free addresses."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcplease",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState",
+    "purpose": {
+     "fa": "نمایش Leaseهای فعال و وضعیت هر آدرس در Scope.",
+     "en": "Lists active leases and each address state in a scope."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+     "en": "The problem address is either leased (Active) or clearly Free."
+    },
+    "error": {
+     "fa": "Lease تکراری یا AddressState = Declined نشانه تعارض یا کلاینت معیوب است.",
+     "en": "A duplicate lease or Declined state indicates a conflict or faulty client."
+    },
+    "next": {
+     "fa": "Lease معیوب را با Remove-DhcpServerv4Lease آزاد کنید.",
+     "en": "Release the bad lease with Remove-DhcpServerv4Lease."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "محدوده Scope را گسترش دهید یا Scope جدید اضافه کنید",
+    "Leaseهای بلااستفاده را پاک و Lease time را بازبینی کنید"
+   ],
+   "en": [
+    "Extend the range or add a new scope",
+    "Clear unused leases and review the lease time"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State» را اجرا و تأیید کنید: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کلاینت جدید آدرس نمی‌گیرد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State' and confirm: The affected VLAN scope shows State = Active with the correct range.",
+    "Confirm the original symptom is gone: New clients get no address",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/dhcp-dora.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پر شدن Scope در DHCP",
+     "en": "Illustrative diagram for DHCP scope is exhausted"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "scope exhausted",
+    "no free address",
+    "lease",
+    "DHCP pool"
+   ],
+   "en": [
+    "scope exhausted",
+    "no free address",
+    "lease",
+    "DHCP pool"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-004",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "وجود DHCP Server جعلی در شبکه",
+   "en": "Rogue DHCP server on the network"
+  },
+  "summary": {
+   "fa": "یک DHCP Server غیرمجاز آدرس اشتباه پخش می‌کند و کلاینت‌ها گیت‌وی یا DNS نادرست می‌گیرند.",
+   "en": "A rogue DHCP server hands out wrong addresses and clients receive an incorrect gateway or DNS."
+  },
+  "symptoms": {
+   "fa": [
+    "کلاینت‌ها گیت‌وی یا DNS نادرست می‌گیرند",
+    "آدرس‌ها از محدوده‌ای خارج از پلن می‌آیند",
+    "فقط بخشی از شبکه مشکل دارد"
+   ],
+   "en": [
+    "Clients receive a wrong gateway or DNS",
+    "Addresses come from outside the plan",
+    "Only part of the network is affected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "روتر یا اکسس‌پوینت با DHCP روشن به شبکه وصل شده است",
+    "DHCP Snooping غیرفعال است"
+   ],
+   "en": [
+    "A router or access point with DHCP enabled was connected",
+    "DHCP snooping is disabled"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کلاینت‌ها گیت‌وی یا DNS نادرست می‌گیرند",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — نتیجه مورد انتظار: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: روتر یا اکسس‌پوینت با DHCP روشن به شبکه وصل شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Clients receive a wrong gateway or DNS",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — expected result: The affected VLAN scope shows State = Active with the correct range.",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Match the abnormal result to the likely causes: A router or access point with DHCP enabled was connected",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcpscope",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State",
+    "purpose": {
+     "fa": "نمایش Scopeهای DHCP، محدوده و وضعیت فعال بودن.",
+     "en": "Lists DHCP scopes, ranges and activation state."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+     "en": "The affected VLAN scope shows State = Active with the correct range."
+    },
+    "error": {
+     "fa": "Scope = Inactive یا محدوده اشتباه یعنی کلاینت هرگز آدرس نمی‌گیرد.",
+     "en": "Scope = Inactive or a wrong range means clients never get an address."
+    },
+    "next": {
+     "fa": "برای بررسی آدرس‌های آزاد Get-DhcpServerv4ScopeStatistics را اجرا کنید.",
+     "en": "Run Get-DhcpServerv4ScopeStatistics to check free addresses."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "سرور DHCP غیرمجاز را با MAC ردیابی و جدا کنید",
+    "DHCP Snooping و trusted port را فعال کنید"
+   ],
+   "en": [
+    "Trace the rogue server by MAC and isolate it",
+    "Enable DHCP snooping and a trusted port"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /all» را اجرا و تأیید کنید: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کلاینت‌ها گیت‌وی یا DNS نادرست می‌گیرند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /all' and confirm: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Confirm the original symptom is gone: Clients receive a wrong gateway or DNS",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/ip-subnetting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با وجود DHCP Server جعلی در شبکه",
+     "en": "Illustrative diagram for Rogue DHCP server on the network"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "rogue DHCP",
+    "DHCP snooping",
+    "wrong gateway",
+    "untrusted port"
+   ],
+   "en": [
+    "rogue DHCP",
+    "DHCP snooping",
+    "wrong gateway",
+    "untrusted port"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-005",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "نبود DHCP Relay روی VLAN",
+   "en": "DHCP relay (helper) missing on a VLAN"
+  },
+  "summary": {
+   "fa": "یک VLAN آدرس نمی‌گیرد چون DHCP Relay روی آن تنظیم نشده است.",
+   "en": "One VLAN gets no addresses because the DHCP relay is not configured on it."
+  },
+  "symptoms": {
+   "fa": [
+    "فقط یک VLAN آدرس نمی‌گیرد",
+    "بقیه VLANها سالم هستند",
+    "درخواست DHCP از آن VLAN به سرور نمی‌رسد"
+   ],
+   "en": [
+    "Only one VLAN fails to get addresses",
+    "Other VLANs are healthy",
+    "DHCP requests from that VLAN never reach the server"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "helper-address روی SVI تنظیم نشده است",
+    "ACL مسیر Relay را بسته است"
+   ],
+   "en": [
+    "The helper-address is missing on the SVI",
+    "An ACL blocks the relay path"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: فقط یک VLAN آدرس نمی‌گیرد",
+    "اجرا کنید: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — نتیجه مورد انتظار: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "اجرا کنید: ipconfig /renew — نتیجه مورد انتظار: پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: helper-address روی SVI تنظیم نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Only one VLAN fails to get addresses",
+    "Run: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — expected result: The affected VLAN scope shows State = Active with the correct range.",
+    "Run: ipconfig /renew — expected result: A 'successfully renewed' message or a new address appears.",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Match the abnormal result to the likely causes: The helper-address is missing on the SVI",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-dhcpscope",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State",
+    "purpose": {
+     "fa": "نمایش Scopeهای DHCP، محدوده و وضعیت فعال بودن.",
+     "en": "Lists DHCP scopes, ranges and activation state."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+     "en": "The affected VLAN scope shows State = Active with the correct range."
+    },
+    "error": {
+     "fa": "Scope = Inactive یا محدوده اشتباه یعنی کلاینت هرگز آدرس نمی‌گیرد.",
+     "en": "Scope = Inactive or a wrong range means clients never get an address."
+    },
+    "next": {
+     "fa": "برای بررسی آدرس‌های آزاد Get-DhcpServerv4ScopeStatistics را اجرا کنید.",
+     "en": "Run Get-DhcpServerv4ScopeStatistics to check free addresses."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_renew",
+    "shell": "cmd",
+    "syntax": "ipconfig /renew",
+    "purpose": {
+     "fa": "درخواست Lease جدید از DHCP برای همه یا یک آداپتور.",
+     "en": "Requests a new DHCP lease for all adapters or one adapter."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "client",
+    "expected": {
+     "fa": "پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+     "en": "A 'successfully renewed' message or a new address appears."
+    },
+    "error": {
+     "fa": "اگر Timeout رخ دهد سراغ Relay، Scope و سرویس DHCP بروید.",
+     "en": "A timeout points to the relay, the scope or the DHCP service."
+    },
+    "next": {
+     "fa": "پس از تمدید، ipconfig /all را برای تأیید DNS و گیت‌وی اجرا کنید.",
+     "en": "After renewal run ipconfig /all to confirm DNS and gateway."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dhcp",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "helper-address را روی SVI همان VLAN اضافه کنید",
+    "ACL مسیر Relay به UDP/67 را باز کنید"
+   ],
+   "en": [
+    "Add the helper-address on that VLAN SVI",
+    "Allow UDP/67 on the relay path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State» را اجرا و تأیید کنید: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: فقط یک VLAN آدرس نمی‌گیرد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State' and confirm: The affected VLAN scope shows State = Active with the correct range.",
+    "Confirm the original symptom is gone: Only one VLAN fails to get addresses",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/dhcp-dora.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نبود DHCP Relay روی VLAN",
+     "en": "Illustrative diagram for DHCP relay (helper) missing on a VLAN"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DHCP relay",
+    "helper-address",
+    "SVI",
+    "VLAN"
+   ],
+   "en": [
+    "DHCP relay",
+    "helper-address",
+    "SVI",
+    "VLAN"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-006",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "آدرس استاتیک داخل محدوده DHCP",
+   "en": "Static address inside the DHCP range"
+  },
+  "summary": {
+   "fa": "یک آدرس استاتیک داخل محدوده DHCP ثبت شده و به‌صورت دوره‌ای تعارض ایجاد می‌کند.",
+   "en": "A static address sits inside the DHCP range and causes periodic conflicts."
+  },
+  "symptoms": {
+   "fa": [
+    "هر چند روز یک بار تعارض IP رخ می‌دهد",
+    "دستگاه ثابت همیشه همان آدرس را دارد",
+    "بقیه دستگاه‌ها بدون مشکل‌اند"
+   ],
+   "en": [
+    "An IP conflict recurs every few days",
+    "The fixed device always keeps the same address",
+    "Other devices are unaffected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آدرس استاتیک داخل Pool تنظیم شده است",
+    "رزرو برای آن MAC ثبت نشده است"
+   ],
+   "en": [
+    "The static address is inside the pool",
+    "No reservation exists for that MAC"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هر چند روز یک بار تعارض IP رخ می‌دهد",
+    "اجرا کنید: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — نتیجه مورد انتظار: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "اجرا کنید: Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0 — نتیجه مورد انتظار: رزرو با MAC صحیح دستگاه و IP مورد انتظار دیده می‌شود.",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آدرس استاتیک داخل Pool تنظیم شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: An IP conflict recurs every few days",
+    "Run: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — expected result: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Run: Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0 — expected result: The reservation shows the correct device MAC and expected IP.",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Match the abnormal result to the likely causes: The static address is inside the pool",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netipaddress",
+    "shell": "powershell",
+    "syntax": "Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin",
+    "purpose": {
+     "fa": "نمایش منبع آدرس (DHCP یا Manual) و طول پیشوند هر آدرس.",
+     "en": "Shows the address origin (DHCP or Manual) and prefix length."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+     "en": "PrefixOrigin shows Dhcp for DHCP clients."
+    },
+    "error": {
+     "fa": "Manual بودن ناخواسته یعنی آدرس استاتیک داخل محدوده DHCP ثبت شده است.",
+     "en": "An unexpected Manual origin means a static address sits inside the DHCP range."
+    },
+    "next": {
+     "fa": "آدرس‌های Manual را با رزروشکنی یا خارج کردن از محدوده اصلاح کنید.",
+     "en": "Fix manual addresses with a reservation or by moving them out of the range."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcpreservation",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0",
+    "purpose": {
+     "fa": "نمایش رزروهای MAC به IP برای بررسی اعمال شدن رزرو.",
+     "en": "Lists MAC-to-IP reservations to verify they are applied."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "رزرو با MAC صحیح دستگاه و IP مورد انتظار دیده می‌شود.",
+     "en": "The reservation shows the correct device MAC and expected IP."
+    },
+    "error": {
+     "fa": "MAC اشتباه (مثلاً MAC وای‌فای به‌جای اترنت) باعث بی‌اثر بودن رزرو می‌شود.",
+     "en": "A wrong MAC (Wi-Fi instead of Ethernet) makes the reservation useless."
+    },
+    "next": {
+     "fa": "MAC را با getmac /v روی خود دستگاه تأیید کنید.",
+     "en": "Confirm the MAC with getmac /v on the device."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp",
+     "reservation"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "برای دستگاه رزرو ثبت کنید یا آدرس را خارج از Pool ببرید",
+    "محدوده Exclusion را برای آدرس‌های ثابت تنظیم کنید"
+   ],
+   "en": [
+    "Create a reservation or move the address outside the pool",
+    "Configure an exclusion range for static addresses"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin» را اجرا و تأیید کنید: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هر چند روز یک بار تعارض IP رخ می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin' and confirm: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Confirm the original symptom is gone: An IP conflict recurs every few days",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/ip-subnetting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با آدرس استاتیک داخل محدوده DHCP",
+     "en": "Illustrative diagram for Static address inside the DHCP range"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "static IP",
+    "DHCP range",
+    "reservation",
+    "exclusion"
+   ],
+   "en": [
+    "static IP",
+    "DHCP range",
+    "reservation",
+    "exclusion"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-007",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "اشتباه بودن Subnet Mask",
+   "en": "Wrong subnet mask breaks communication"
+  },
+  "summary": {
+   "fa": "ماسک ساب‌نت اشتباه است و دو هاست روی یک سیم نمی‌توانند همدیگر را ببینند.",
+   "en": "The subnet mask is wrong, so two hosts on the same wire cannot reach each other."
+  },
+  "symptoms": {
+   "fa": [
+    "هاست‌های همان سگمنت همدیگر را پینگ نمی‌کنند",
+    "بعضی آدرس‌ها به‌اشتباه Remote تصور می‌شوند",
+    "گیت‌وی برای ارتباط محلی استفاده می‌شود"
+   ],
+   "en": [
+    "Hosts on the same segment cannot ping each other",
+    "Some addresses are wrongly treated as remote",
+    "The gateway is used for local traffic"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "ماسک دستی اشتباه وارد شده است",
+    "پلن آدرس‌دهی تغییر کرده و کلاینت به‌روز نشده است"
+   ],
+   "en": [
+    "A wrong mask was entered manually",
+    "The addressing plan changed but the client did not"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هاست‌های همان سگمنت همدیگر را پینگ نمی‌کنند",
+    "اجرا کنید: Get-NetIPConfiguration -Detailed — نتیجه مورد انتظار: IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+    "اجرا کنید: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — نتیجه مورد انتظار: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: ماسک دستی اشتباه وارد شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Hosts on the same segment cannot ping each other",
+    "Run: Get-NetIPConfiguration -Detailed — expected result: IPv4Address, IPv4DefaultGateway and DNSServer all have values.",
+    "Run: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — expected result: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: A wrong mask was entered manually",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netipconfig",
+    "shell": "powershell",
+    "syntax": "Get-NetIPConfiguration -Detailed",
+    "purpose": {
+     "fa": "نمایش هم‌زمان آداپتور، IPv4/IPv6، گیت‌وی و DNS در یک خروجی.",
+     "en": "Shows adapter, IPv4/IPv6, gateway and DNS in a single view."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+     "en": "IPv4Address, IPv4DefaultGateway and DNSServer all have values."
+    },
+    "error": {
+     "fa": "نبود گیت‌وی یا DNS یعنی DHCP ناقص یا پیکربندی دستی اشتباه است.",
+     "en": "A missing gateway or DNS means incomplete DHCP or a wrong static config."
+    },
+    "next": {
+     "fa": "برای دیدن جزئیات Lease از -Detailed استفاده کنید.",
+     "en": "Use -Detailed to inspect lease details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp",
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netipaddress",
+    "shell": "powershell",
+    "syntax": "Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin",
+    "purpose": {
+     "fa": "نمایش منبع آدرس (DHCP یا Manual) و طول پیشوند هر آدرس.",
+     "en": "Shows the address origin (DHCP or Manual) and prefix length."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+     "en": "PrefixOrigin shows Dhcp for DHCP clients."
+    },
+    "error": {
+     "fa": "Manual بودن ناخواسته یعنی آدرس استاتیک داخل محدوده DHCP ثبت شده است.",
+     "en": "An unexpected Manual origin means a static address sits inside the DHCP range."
+    },
+    "next": {
+     "fa": "آدرس‌های Manual را با رزروشکنی یا خارج کردن از محدوده اصلاح کنید.",
+     "en": "Fix manual addresses with a reservation or by moving them out of the range."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "ماسک را با پلن ساب‌نت هم‌راستا کنید",
+    "کلاینت را به DHCP برگردانید یا آدرس را اصلاح کنید"
+   ],
+   "en": [
+    "Align the mask with the subnet plan",
+    "Return the client to DHCP or correct the address"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetIPConfiguration -Detailed» را اجرا و تأیید کنید: IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هاست‌های همان سگمنت همدیگر را پینگ نمی‌کنند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetIPConfiguration -Detailed' and confirm: IPv4Address, IPv4DefaultGateway and DNSServer all have values.",
+    "Confirm the original symptom is gone: Hosts on the same segment cannot ping each other",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/dhcp-dora.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اشتباه بودن Subnet Mask",
+     "en": "Illustrative diagram for Wrong subnet mask breaks communication"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "subnet mask",
+    "same subnet",
+    "local routing",
+    "prefix"
+   ],
+   "en": [
+    "subnet mask",
+    "same subnet",
+    "local routing",
+    "prefix"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-008",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "اشتباه بودن Default Gateway",
+   "en": "Wrong default gateway"
+  },
+  "summary": {
+   "fa": "گیت‌وی پیش‌فرض اشتباه است؛ ارتباط محلی سالم ولی مسیرهای دور قطع است.",
+   "en": "The default gateway is wrong: local traffic works but remote networks fail."
+  },
+  "symptoms": {
+   "fa": [
+    "پینگ محلی موفق و پینگ اینترنت ناموفق است",
+    "مسیر 0.0.0.0 به آدرس نادرست اشاره می‌کند",
+    "DNS خارجی هم resolve نمی‌شود"
+   ],
+   "en": [
+    "Local pings succeed, internet pings fail",
+    "The 0.0.0.0 route points to the wrong address",
+    "External DNS also fails to resolve"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "گیت‌وی دستی اشتباه وارد شده است",
+    "آدرس گیت‌وی SVI تغییر کرده است"
+   ],
+   "en": [
+    "A wrong gateway was entered manually",
+    "The SVI gateway address changed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پینگ محلی موفق و پینگ اینترنت ناموفق است",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: Get-NetIPConfiguration -Detailed — نتیجه مورد انتظار: IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: گیت‌وی دستی اشتباه وارد شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Local pings succeed, internet pings fail",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: Get-NetIPConfiguration -Detailed — expected result: IPv4Address, IPv4DefaultGateway and DNSServer all have values.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: A wrong gateway was entered manually",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netipconfig",
+    "shell": "powershell",
+    "syntax": "Get-NetIPConfiguration -Detailed",
+    "purpose": {
+     "fa": "نمایش هم‌زمان آداپتور، IPv4/IPv6، گیت‌وی و DNS در یک خروجی.",
+     "en": "Shows adapter, IPv4/IPv6, gateway and DNS in a single view."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+     "en": "IPv4Address, IPv4DefaultGateway and DNSServer all have values."
+    },
+    "error": {
+     "fa": "نبود گیت‌وی یا DNS یعنی DHCP ناقص یا پیکربندی دستی اشتباه است.",
+     "en": "A missing gateway or DNS means incomplete DHCP or a wrong static config."
+    },
+    "next": {
+     "fa": "برای دیدن جزئیات Lease از -Detailed استفاده کنید.",
+     "en": "Use -Detailed to inspect lease details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp",
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "گیت‌وی را با پلن VLAN تطبیق دهید",
+    "مسیر پیش‌فرض را اصلاح و کش ARP را پاک کنید"
+   ],
+   "en": [
+    "Match the gateway to the VLAN plan",
+    "Correct the default route and clear the ARP cache"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پینگ محلی موفق و پینگ اینترنت ناموفق است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: Local pings succeed, internet pings fail",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/ip-subnetting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اشتباه بودن Default Gateway",
+     "en": "Illustrative diagram for Wrong default gateway"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "default gateway",
+    "no route",
+    "0.0.0.0",
+    "SVI"
+   ],
+   "en": [
+    "default gateway",
+    "no route",
+    "0.0.0.0",
+    "SVI"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-009",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "چند Default Gateway و متریک",
+   "en": "Multiple default gateways / metrics"
+  },
+  "summary": {
+   "fa": "چند مسیر پیش‌فرض با متریک نزدیک باعث می‌شوند ترافیک از اینترفیس اشتباه خارج شود.",
+   "en": "Multiple default routes with close metrics send traffic out of the wrong interface."
+  },
+  "symptoms": {
+   "fa": [
+    "ترافیک از اینترفیس غیرمنتظره خارج می‌شود",
+    "اتصال VPN یا Wi-Fi مسیر اصلی را می‌دزدد",
+    "رفتار شبکه بعد از اتصال آداپتور دوم تغییر می‌کند"
+   ],
+   "en": [
+    "Traffic leaves through an unexpected interface",
+    "A VPN or Wi-Fi link steals the default route",
+    "Behaviour changes when a second adapter connects"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "متریک دو مسیر پیش‌فرض برابر است",
+    "آداپتور دوم مسیر پیش‌فرض خودکار نصب می‌کند"
+   ],
+   "en": [
+    "Two default routes share the same metric",
+    "A second adapter installs its own default route"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: ترافیک از اینترفیس غیرمنتظره خارج می‌شود",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex — نتیجه مورد انتظار: مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+    "اجرا کنید: Get-NetIPConfiguration -Detailed — نتیجه مورد انتظار: IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: متریک دو مسیر پیش‌فرض برابر است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Traffic leaves through an unexpected interface",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex — expected result: The destination route with the lowest RouteMetric is selected.",
+    "Run: Get-NetIPConfiguration -Detailed — expected result: IPv4Address, IPv4DefaultGateway and DNSServer all have values.",
+    "Match the abnormal result to the likely causes: Two default routes share the same metric",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netroute",
+    "shell": "powershell",
+    "syntax": "Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex",
+    "purpose": {
+     "fa": "نمایش مسیرها به ترتیب متریک برای تشخیص مسیر غالب.",
+     "en": "Lists routes ordered by metric to identify the preferred path."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+     "en": "The destination route with the lowest RouteMetric is selected."
+    },
+    "error": {
+     "fa": "متریک برابر روی دو اینترفیس باعث انتخاب تصادفی و نوسان می‌شود.",
+     "en": "Equal metrics on two interfaces cause random selection and flapping."
+    },
+    "next": {
+     "fa": "برای تست مسیر دقیق از Find-NetRoute -RemoteIPAddress استفاده کنید.",
+     "en": "Use Find-NetRoute -RemoteIPAddress to test the exact path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netipconfig",
+    "shell": "powershell",
+    "syntax": "Get-NetIPConfiguration -Detailed",
+    "purpose": {
+     "fa": "نمایش هم‌زمان آداپتور، IPv4/IPv6، گیت‌وی و DNS در یک خروجی.",
+     "en": "Shows adapter, IPv4/IPv6, gateway and DNS in a single view."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+     "en": "IPv4Address, IPv4DefaultGateway and DNSServer all have values."
+    },
+    "error": {
+     "fa": "نبود گیت‌وی یا DNS یعنی DHCP ناقص یا پیکربندی دستی اشتباه است.",
+     "en": "A missing gateway or DNS means incomplete DHCP or a wrong static config."
+    },
+    "next": {
+     "fa": "برای دیدن جزئیات Lease از -Detailed استفاده کنید.",
+     "en": "Use -Detailed to inspect lease details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp",
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "متریک اینترفیس اصلی را کاهش دهید",
+    "مسیر پیش‌فرض آداپتور غیرلازم را حذف یا غیرفعال کنید"
+   ],
+   "en": [
+    "Lower the metric of the primary interface",
+    "Remove or disable the extra adapter's default route"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «route print -4» را اجرا و تأیید کنید: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: ترافیک از اینترفیس غیرمنتظره خارج می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'route print -4' and confirm: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Confirm the original symptom is gone: Traffic leaves through an unexpected interface",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/dhcp-dora.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با چند Default Gateway و متریک",
+     "en": "Illustrative diagram for Multiple default gateways / metrics"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "route metric",
+    "default route",
+    "dual NIC",
+    "VPN route"
+   ],
+   "en": [
+    "route metric",
+    "default route",
+    "dual NIC",
+    "VPN route"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-010",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "اعمال نشدن Reservation در DHCP",
+   "en": "DHCP reservation is not applied"
+  },
+  "summary": {
+   "fa": "رزرو DHCP برای دستگاه ثبت شده ولی دستگاه همیشه آدرس دیگری می‌گیرد.",
+   "en": "A DHCP reservation exists but the device keeps receiving a different address."
+  },
+  "symptoms": {
+   "fa": [
+    "دستگاه همیشه آدرس متفاوتی می‌گیرد",
+    "رزرو در کنسول DHCP دیده می‌شود",
+    "آدرس درست هرگز به دستگاه داده نمی‌شود"
+   ],
+   "en": [
+    "The device always gets a different address",
+    "The reservation is visible in the DHCP console",
+    "The intended address is never offered"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "MAC رزرو با MAC واقعی دستگاه یکی نیست",
+    "رزرو در Scope اشتباه ثبت شده است"
+   ],
+   "en": [
+    "The reservation MAC differs from the real device MAC",
+    "The reservation is in the wrong scope"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دستگاه همیشه آدرس متفاوتی می‌گیرد",
+    "اجرا کنید: Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0 — نتیجه مورد انتظار: رزرو با MAC صحیح دستگاه و IP مورد انتظار دیده می‌شود.",
+    "اجرا کنید: getmac /v /fo list — نتیجه مورد انتظار: برای هر آداپتور یک MAC با قالب AA-BB-CC-DD-EE-FF نمایش داده می‌شود.",
+    "اجرا کنید: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — نتیجه مورد انتظار: آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: MAC رزرو با MAC واقعی دستگاه یکی نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The device always gets a different address",
+    "Run: Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0 — expected result: The reservation shows the correct device MAC and expected IP.",
+    "Run: getmac /v /fo list — expected result: Each adapter shows a MAC in AA-BB-CC-DD-EE-FF form.",
+    "Run: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — expected result: The problem address is either leased (Active) or clearly Free.",
+    "Match the abnormal result to the likely causes: The reservation MAC differs from the real device MAC",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-dhcpreservation",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0",
+    "purpose": {
+     "fa": "نمایش رزروهای MAC به IP برای بررسی اعمال شدن رزرو.",
+     "en": "Lists MAC-to-IP reservations to verify they are applied."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "رزرو با MAC صحیح دستگاه و IP مورد انتظار دیده می‌شود.",
+     "en": "The reservation shows the correct device MAC and expected IP."
+    },
+    "error": {
+     "fa": "MAC اشتباه (مثلاً MAC وای‌فای به‌جای اترنت) باعث بی‌اثر بودن رزرو می‌شود.",
+     "en": "A wrong MAC (Wi-Fi instead of Ethernet) makes the reservation useless."
+    },
+    "next": {
+     "fa": "MAC را با getmac /v روی خود دستگاه تأیید کنید.",
+     "en": "Confirm the MAC with getmac /v on the device."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp",
+     "reservation"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.getmac",
+    "shell": "cmd",
+    "syntax": "getmac /v /fo list",
+    "purpose": {
+     "fa": "نمایش MAC هر آداپتور و شناسه اتصال برای ردیابی در سوئیچ.",
+     "en": "Lists each adapter MAC and connection name for switch-level tracing."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "برای هر آداپتور یک MAC با قالب AA-BB-CC-DD-EE-FF نمایش داده می‌شود.",
+     "en": "Each adapter shows a MAC in AA-BB-CC-DD-EE-FF form."
+    },
+    "error": {
+     "fa": "اگر آداپتور لیست نشود یا MAC تکراری باشد، مشکل درایور یا جعل MAC است.",
+     "en": "A missing adapter or duplicated MAC points to a driver problem or MAC spoofing."
+    },
+    "next": {
+     "fa": "MAC را با جدول MAC سوئیچ مقایسه کنید.",
+     "en": "Compare the MAC with the switch MAC address table."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "layer2",
+     "mac"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcplease",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState",
+    "purpose": {
+     "fa": "نمایش Leaseهای فعال و وضعیت هر آدرس در Scope.",
+     "en": "Lists active leases and each address state in a scope."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+     "en": "The problem address is either leased (Active) or clearly Free."
+    },
+    "error": {
+     "fa": "Lease تکراری یا AddressState = Declined نشانه تعارض یا کلاینت معیوب است.",
+     "en": "A duplicate lease or Declined state indicates a conflict or faulty client."
+    },
+    "next": {
+     "fa": "Lease معیوب را با Remove-DhcpServerv4Lease آزاد کنید.",
+     "en": "Release the bad lease with Remove-DhcpServerv4Lease."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "MAC واقعی را با getmac تأیید و رزرو را اصلاح کنید",
+    "Lease فعلی را حذف و کلاینت را دوباره وصل کنید"
+   ],
+   "en": [
+    "Confirm the real MAC with getmac and fix the reservation",
+    "Delete the current lease and reconnect the client"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0» را اجرا و تأیید کنید: رزرو با MAC صحیح دستگاه و IP مورد انتظار دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دستگاه همیشه آدرس متفاوتی می‌گیرد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0' and confirm: The reservation shows the correct device MAC and expected IP.",
+    "Confirm the original symptom is gone: The device always gets a different address",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/ip-subnetting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اعمال نشدن Reservation در DHCP",
+     "en": "Illustrative diagram for DHCP reservation is not applied"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "reservation",
+    "MAC address",
+    "wrong scope",
+    "lease"
+   ],
+   "en": [
+    "reservation",
+    "MAC address",
+    "wrong scope",
+    "lease"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-011",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "تمدید نشدن Lease",
+   "en": "DHCP lease does not renew"
+  },
+  "summary": {
+   "fa": "Lease در نیمه عمر تمدید نمی‌شود و آدرس پس از مدتی رها می‌شود.",
+   "en": "The lease is not renewed at half-life and the address is eventually dropped."
+  },
+  "symptoms": {
+   "fa": [
+    "آدرس بعد از نصف زمان Lease از دست می‌رود",
+    "تمدید خودکار در لاگ شکست می‌خورد",
+    "اتصال با renew دستی برمی‌گردد"
+   ],
+   "en": [
+    "The address drops after half the lease time",
+    "Automatic renewal fails in the log",
+    "Manual renew restores connectivity"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "UDP/67 در مسیر بسته است",
+    "سرور DHCP یا Scope در دسترس نیست"
+   ],
+   "en": [
+    "UDP/67 is blocked on the path",
+    "The DHCP server or scope is unavailable"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آدرس بعد از نصف زمان Lease از دست می‌رود",
+    "اجرا کنید: ipconfig /renew — نتیجه مورد انتظار: پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+    "اجرا کنید: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — نتیجه مورد انتظار: آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: UDP/67 در مسیر بسته است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The address drops after half the lease time",
+    "Run: ipconfig /renew — expected result: A 'successfully renewed' message or a new address appears.",
+    "Run: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — expected result: The problem address is either leased (Active) or clearly Free.",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Match the abnormal result to the likely causes: UDP/67 is blocked on the path",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_renew",
+    "shell": "cmd",
+    "syntax": "ipconfig /renew",
+    "purpose": {
+     "fa": "درخواست Lease جدید از DHCP برای همه یا یک آداپتور.",
+     "en": "Requests a new DHCP lease for all adapters or one adapter."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "client",
+    "expected": {
+     "fa": "پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+     "en": "A 'successfully renewed' message or a new address appears."
+    },
+    "error": {
+     "fa": "اگر Timeout رخ دهد سراغ Relay، Scope و سرویس DHCP بروید.",
+     "en": "A timeout points to the relay, the scope or the DHCP service."
+    },
+    "next": {
+     "fa": "پس از تمدید، ipconfig /all را برای تأیید DNS و گیت‌وی اجرا کنید.",
+     "en": "After renewal run ipconfig /all to confirm DNS and gateway."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dhcp",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcplease",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState",
+    "purpose": {
+     "fa": "نمایش Leaseهای فعال و وضعیت هر آدرس در Scope.",
+     "en": "Lists active leases and each address state in a scope."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+     "en": "The problem address is either leased (Active) or clearly Free."
+    },
+    "error": {
+     "fa": "Lease تکراری یا AddressState = Declined نشانه تعارض یا کلاینت معیوب است.",
+     "en": "A duplicate lease or Declined state indicates a conflict or faulty client."
+    },
+    "next": {
+     "fa": "Lease معیوب را با Remove-DhcpServerv4Lease آزاد کنید.",
+     "en": "Release the bad lease with Remove-DhcpServerv4Lease."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "دسترس‌پذیری سرور DHCP را تأیید کنید",
+    "Lease time را متناسب با شبکه تنظیم کنید"
+   ],
+   "en": [
+    "Confirm the DHCP server is reachable",
+    "Set a lease time appropriate to the network"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /renew» را اجرا و تأیید کنید: پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آدرس بعد از نصف زمان Lease از دست می‌رود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /renew' and confirm: A 'successfully renewed' message or a new address appears.",
+    "Confirm the original symptom is gone: The address drops after half the lease time",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/dhcp-dora.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تمدید نشدن Lease",
+     "en": "Illustrative diagram for DHCP lease does not renew"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "lease renewal",
+    "T1",
+    "DHCP timeout",
+    "lease time"
+   ],
+   "en": [
+    "lease renewal",
+    "T1",
+    "DHCP timeout",
+    "lease time"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-012",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "داشتن تنها آدرس Link-Local در IPv6",
+   "en": "IPv6 only gets a link-local address"
+  },
+  "summary": {
+   "fa": "هاست فقط آدرس Link-Local در IPv6 دارد و مسیر یا Router Advertisement دریافت نمی‌کند.",
+   "en": "The host has only an IPv6 link-local address and receives no router advertisement."
+  },
+  "symptoms": {
+   "fa": [
+    "فقط آدرس fe80:: دیده می‌شود",
+    "هیچ آدرس Global IPv6 وجود ندارد",
+    "پینگ IPv6 به اینترنت ناموفق است"
+   ],
+   "en": [
+    "Only a fe80:: address is present",
+    "No global IPv6 address exists",
+    "IPv6 pings to the internet fail"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Router Advertisement روی روتر ارسال نمی‌شود",
+    "IPv6 روی اینترفیس غیرفعال است"
+   ],
+   "en": [
+    "The router does not send router advertisements",
+    "IPv6 is disabled on the interface"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: فقط آدرس fe80:: دیده می‌شود",
+    "اجرا کنید: Get-NetIPConfiguration -Detailed — نتیجه مورد انتظار: IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+    "اجرا کنید: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — نتیجه مورد انتظار: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Router Advertisement روی روتر ارسال نمی‌شود",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Only a fe80:: address is present",
+    "Run: Get-NetIPConfiguration -Detailed — expected result: IPv4Address, IPv4DefaultGateway and DNSServer all have values.",
+    "Run: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — expected result: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: The router does not send router advertisements",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netipconfig",
+    "shell": "powershell",
+    "syntax": "Get-NetIPConfiguration -Detailed",
+    "purpose": {
+     "fa": "نمایش هم‌زمان آداپتور، IPv4/IPv6، گیت‌وی و DNS در یک خروجی.",
+     "en": "Shows adapter, IPv4/IPv6, gateway and DNS in a single view."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+     "en": "IPv4Address, IPv4DefaultGateway and DNSServer all have values."
+    },
+    "error": {
+     "fa": "نبود گیت‌وی یا DNS یعنی DHCP ناقص یا پیکربندی دستی اشتباه است.",
+     "en": "A missing gateway or DNS means incomplete DHCP or a wrong static config."
+    },
+    "next": {
+     "fa": "برای دیدن جزئیات Lease از -Detailed استفاده کنید.",
+     "en": "Use -Detailed to inspect lease details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp",
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netipaddress",
+    "shell": "powershell",
+    "syntax": "Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin",
+    "purpose": {
+     "fa": "نمایش منبع آدرس (DHCP یا Manual) و طول پیشوند هر آدرس.",
+     "en": "Shows the address origin (DHCP or Manual) and prefix length."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+     "en": "PrefixOrigin shows Dhcp for DHCP clients."
+    },
+    "error": {
+     "fa": "Manual بودن ناخواسته یعنی آدرس استاتیک داخل محدوده DHCP ثبت شده است.",
+     "en": "An unexpected Manual origin means a static address sits inside the DHCP range."
+    },
+    "next": {
+     "fa": "آدرس‌های Manual را با رزروشکنی یا خارج کردن از محدوده اصلاح کنید.",
+     "en": "Fix manual addresses with a reservation or by moving them out of the range."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "IPv6 و RA را روی روتر بررسی کنید",
+    "IPv6 را روی آداپتور فعال و سرویس را ری‌استارت کنید"
+   ],
+   "en": [
+    "Check IPv6 and RA on the router",
+    "Enable IPv6 on the adapter and restart the service"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetIPConfiguration -Detailed» را اجرا و تأیید کنید: IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: فقط آدرس fe80:: دیده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetIPConfiguration -Detailed' and confirm: IPv4Address, IPv4DefaultGateway and DNSServer all have values.",
+    "Confirm the original symptom is gone: Only a fe80:: address is present",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/ip-subnetting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با داشتن تنها آدرس Link-Local در IPv6",
+     "en": "Illustrative diagram for IPv6 only gets a link-local address"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "IPv6",
+    "link-local",
+    "router advertisement",
+    "fe80"
+   ],
+   "en": [
+    "IPv6",
+    "link-local",
+    "router advertisement",
+    "fe80"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-013",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "تداخل در IPv6 Duplicate Address Detection",
+   "en": "IPv6 duplicate address detection conflict"
+  },
+  "summary": {
+   "fa": "IPv6 Duplicate Address Detection تعارض پیدا می‌کند و آدرس قابل استفاده نیست.",
+   "en": "IPv6 duplicate address detection finds a conflict and the address becomes unusable."
+  },
+  "symptoms": {
+   "fa": [
+    "رویداد duplicate address در لاگ ثبت می‌شود",
+    "آدرس IPv6 در حالت Tentative می‌ماند",
+    "ارتباط IPv6 به‌طور متناوب قطع می‌شود"
+   ],
+   "en": [
+    "A duplicate address event is logged",
+    "The IPv6 address stays tentative",
+    "IPv6 connectivity drops intermittently"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "دو دستگاه همان آدرس IPv6 را گرفته‌اند",
+    "آدرس استاتیک تکراری تنظیم شده است"
+   ],
+   "en": [
+    "Two devices have the same IPv6 address",
+    "A duplicate static address is configured"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: رویداد duplicate address در لاگ ثبت می‌شود",
+    "اجرا کنید: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — نتیجه مورد انتظار: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "اجرا کنید: Get-NetIPConfiguration -Detailed — نتیجه مورد انتظار: IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: دو دستگاه همان آدرس IPv6 را گرفته‌اند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: A duplicate address event is logged",
+    "Run: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — expected result: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Run: Get-NetIPConfiguration -Detailed — expected result: IPv4Address, IPv4DefaultGateway and DNSServer all have values.",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Match the abnormal result to the likely causes: Two devices have the same IPv6 address",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netipaddress",
+    "shell": "powershell",
+    "syntax": "Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin",
+    "purpose": {
+     "fa": "نمایش منبع آدرس (DHCP یا Manual) و طول پیشوند هر آدرس.",
+     "en": "Shows the address origin (DHCP or Manual) and prefix length."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+     "en": "PrefixOrigin shows Dhcp for DHCP clients."
+    },
+    "error": {
+     "fa": "Manual بودن ناخواسته یعنی آدرس استاتیک داخل محدوده DHCP ثبت شده است.",
+     "en": "An unexpected Manual origin means a static address sits inside the DHCP range."
+    },
+    "next": {
+     "fa": "آدرس‌های Manual را با رزروشکنی یا خارج کردن از محدوده اصلاح کنید.",
+     "en": "Fix manual addresses with a reservation or by moving them out of the range."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netipconfig",
+    "shell": "powershell",
+    "syntax": "Get-NetIPConfiguration -Detailed",
+    "purpose": {
+     "fa": "نمایش هم‌زمان آداپتور، IPv4/IPv6، گیت‌وی و DNS در یک خروجی.",
+     "en": "Shows adapter, IPv4/IPv6, gateway and DNS in a single view."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+     "en": "IPv4Address, IPv4DefaultGateway and DNSServer all have values."
+    },
+    "error": {
+     "fa": "نبود گیت‌وی یا DNS یعنی DHCP ناقص یا پیکربندی دستی اشتباه است.",
+     "en": "A missing gateway or DNS means incomplete DHCP or a wrong static config."
+    },
+    "next": {
+     "fa": "برای دیدن جزئیات Lease از -Detailed استفاده کنید.",
+     "en": "Use -Detailed to inspect lease details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp",
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "آدرس تکراری را با SLAAC یا DHCPv6 اصلاح کنید",
+    "DAD را دوباره اجرا و آدرس را تأیید کنید"
+   ],
+   "en": [
+    "Fix the duplicate with SLAAC or DHCPv6",
+    "Re-run DAD and verify the address"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin» را اجرا و تأیید کنید: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: رویداد duplicate address در لاگ ثبت می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin' and confirm: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Confirm the original symptom is gone: A duplicate address event is logged",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/dhcp-dora.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تداخل در IPv6 Duplicate Address Detection",
+     "en": "Illustrative diagram for IPv6 duplicate address detection conflict"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "IPv6",
+    "DAD",
+    "duplicate address",
+    "SLAAC"
+   ],
+   "en": [
+    "IPv6",
+    "DAD",
+    "duplicate address",
+    "SLAAC"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-014",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "خطای محاسبه VLSM و ساب‌نت",
+   "en": "VLSM / subnet calculation error"
+  },
+  "summary": {
+   "fa": "محاسبه VLSM اشتباه باعث هم‌پوشانی ساب‌نت‌ها یا محدوده هاست نادرست می‌شود.",
+   "en": "A VLSM calculation error causes overlapping subnets or a wrong host range."
+  },
+  "symptoms": {
+   "fa": [
+    "دو ساب‌نت آدرس‌های هم‌پوشان دارند",
+    "بعضی هاست‌ها خارج از محدوده معتبر هستند",
+    "مسیریابی بین ساب‌نت‌ها ناپایدار است"
+   ],
+   "en": [
+    "Two subnets overlap",
+    "Some hosts fall outside the valid range",
+    "Routing between subnets is unstable"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "طول پیشوند اشتباه انتخاب شده است",
+    "آدرس شبکه یا Broadcast اشتباه محاسبه شده است"
+   ],
+   "en": [
+    "The wrong prefix length was chosen",
+    "The network or broadcast address was miscalculated"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: دو ساب‌نت آدرس‌های هم‌پوشان دارند",
+    "اجرا کنید: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — نتیجه مورد انتظار: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "اجرا کنید: route print -4 — نتیجه مورد انتظار: یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: طول پیشوند اشتباه انتخاب شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Two subnets overlap",
+    "Run: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — expected result: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Run: route print -4 — expected result: Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: The wrong prefix length was chosen",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netipaddress",
+    "shell": "powershell",
+    "syntax": "Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin",
+    "purpose": {
+     "fa": "نمایش منبع آدرس (DHCP یا Manual) و طول پیشوند هر آدرس.",
+     "en": "Shows the address origin (DHCP or Manual) and prefix length."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+     "en": "PrefixOrigin shows Dhcp for DHCP clients."
+    },
+    "error": {
+     "fa": "Manual بودن ناخواسته یعنی آدرس استاتیک داخل محدوده DHCP ثبت شده است.",
+     "en": "An unexpected Manual origin means a static address sits inside the DHCP range."
+    },
+    "next": {
+     "fa": "آدرس‌های Manual را با رزروشکنی یا خارج کردن از محدوده اصلاح کنید.",
+     "en": "Fix manual addresses with a reservation or by moving them out of the range."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.route_print",
+    "shell": "cmd",
+    "syntax": "route print -4",
+    "purpose": {
+     "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+     "en": "Shows the IPv4 routing table including default route and metrics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+     "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+    },
+    "error": {
+     "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+     "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+    },
+    "next": {
+     "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+     "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "ip"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "جدول VLSM را با ماشین‌حساب ساب‌نت بازبینی کنید",
+    "آدرس‌دهی را با پلن نهایی هم‌راستا کنید"
+   ],
+   "en": [
+    "Recheck the VLSM table with a subnet calculator",
+    "Align addressing with the final plan"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin» را اجرا و تأیید کنید: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: دو ساب‌نت آدرس‌های هم‌پوشان دارند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin' and confirm: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Confirm the original symptom is gone: Two subnets overlap",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/ip-subnetting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خطای محاسبه VLSM و ساب‌نت",
+     "en": "Illustrative diagram for VLSM / subnet calculation error"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "VLSM",
+    "subnetting",
+    "overlap",
+    "broadcast address"
+   ],
+   "en": [
+    "VLSM",
+    "subnetting",
+    "overlap",
+    "broadcast address"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "IP-015",
+  "category_id": "IP",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "پر شدن Pool وای‌فای مهمان",
+   "en": "Guest Wi-Fi pool exhausted"
+  },
+  "summary": {
+   "fa": "Pool وای‌فای مهمان در ساعات اوج پر می‌شود و مهمان‌ها نمی‌توانند وصل شوند.",
+   "en": "The guest Wi-Fi pool fills at peak hours and guests cannot connect."
+  },
+  "symptoms": {
+   "fa": [
+    "مهمان‌ها فقط در ساعات شلوغی وصل نمی‌شوند",
+    "Scope مهمان نزدیک ۱۰۰٪ است",
+    "اتصال‌های قبلی همچنان کار می‌کنند"
+   ],
+   "en": [
+    "Guests fail only at busy hours",
+    "The guest scope is near 100%",
+    "Existing connections still work"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Lease time مهمان بسیار طولانی است",
+    "ظرفیت Pool با تعداد مهمان هم‌خوان نیست"
+   ],
+   "en": [
+    "The guest lease time is too long",
+    "Pool capacity does not match guest volume"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی به کنسول DHCP یا RSAT",
+    "محدوده Scope و Exclusionهای مستند"
+   ],
+   "en": [
+    "Access to the DHCP console or RSAT",
+    "Documented scope ranges and exclusions"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: مهمان‌ها فقط در ساعات شلوغی وصل نمی‌شوند",
+    "اجرا کنید: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — نتیجه مورد انتظار: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "اجرا کنید: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — نتیجه مورد انتظار: آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+    "اجرا کنید: ipconfig /renew — نتیجه مورد انتظار: پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Lease time مهمان بسیار طولانی است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Guests fail only at busy hours",
+    "Run: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — expected result: The affected VLAN scope shows State = Active with the correct range.",
+    "Run: Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState — expected result: The problem address is either leased (Active) or clearly Free.",
+    "Run: ipconfig /renew — expected result: A 'successfully renewed' message or a new address appears.",
+    "Match the abnormal result to the likely causes: The guest lease time is too long",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-dhcpscope",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State",
+    "purpose": {
+     "fa": "نمایش Scopeهای DHCP، محدوده و وضعیت فعال بودن.",
+     "en": "Lists DHCP scopes, ranges and activation state."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+     "en": "The affected VLAN scope shows State = Active with the correct range."
+    },
+    "error": {
+     "fa": "Scope = Inactive یا محدوده اشتباه یعنی کلاینت هرگز آدرس نمی‌گیرد.",
+     "en": "Scope = Inactive or a wrong range means clients never get an address."
+    },
+    "next": {
+     "fa": "برای بررسی آدرس‌های آزاد Get-DhcpServerv4ScopeStatistics را اجرا کنید.",
+     "en": "Run Get-DhcpServerv4ScopeStatistics to check free addresses."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcplease",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState",
+    "purpose": {
+     "fa": "نمایش Leaseهای فعال و وضعیت هر آدرس در Scope.",
+     "en": "Lists active leases and each address state in a scope."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+     "en": "The problem address is either leased (Active) or clearly Free."
+    },
+    "error": {
+     "fa": "Lease تکراری یا AddressState = Declined نشانه تعارض یا کلاینت معیوب است.",
+     "en": "A duplicate lease or Declined state indicates a conflict or faulty client."
+    },
+    "next": {
+     "fa": "Lease معیوب را با Remove-DhcpServerv4Lease آزاد کنید.",
+     "en": "Release the bad lease with Remove-DhcpServerv4Lease."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_renew",
+    "shell": "cmd",
+    "syntax": "ipconfig /renew",
+    "purpose": {
+     "fa": "درخواست Lease جدید از DHCP برای همه یا یک آداپتور.",
+     "en": "Requests a new DHCP lease for all adapters or one adapter."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "client",
+    "expected": {
+     "fa": "پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+     "en": "A 'successfully renewed' message or a new address appears."
+    },
+    "error": {
+     "fa": "اگر Timeout رخ دهد سراغ Relay، Scope و سرویس DHCP بروید.",
+     "en": "A timeout points to the relay, the scope or the DHCP service."
+    },
+    "next": {
+     "fa": "پس از تمدید، ipconfig /all را برای تأیید DNS و گیت‌وی اجرا کنید.",
+     "en": "After renewal run ipconfig /all to confirm DNS and gateway."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dhcp",
+     "ip"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Lease time مهمان را کوتاه کنید",
+    "محدوده مهمان را بزرگ‌تر یا Scope دوم اضافه کنید"
+   ],
+   "en": [
+    "Shorten the guest lease time",
+    "Enlarge the guest range or add a second scope"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State» را اجرا و تأیید کنید: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: مهمان‌ها فقط در ساعات شلوغی وصل نمی‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State' and confirm: The affected VLAN scope shows State = Active with the correct range.",
+    "Confirm the original symptom is gone: Guests fail only at busy hours",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "آدرس یا Scope تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed address or scope to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر Scope، Leaseهای فعال را ثبت کنید",
+    "آدرس استاتیک را خارج از Pool نگه دارید"
+   ],
+   "en": [
+    "Record active leases before changing a scope",
+    "Keep static addresses outside the pool"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به طراحی آدرس‌دهی مربوط است، با معمار شبکه برای بازبینی پلن هماهنگ کنید.",
+   "en": "If the issue concerns the addressing design, involve the network architect to review the plan."
+  },
+  "images": [
+   {
+    "file": "diagrams/dhcp-dora.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پر شدن Pool وای‌فای مهمان",
+     "en": "Illustrative diagram for Guest Wi-Fi pool exhausted"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "RFC 2131 - DHCP",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131"
+   },
+   {
+    "title": "RFC 1918 - Private addressing",
+    "url": "https://www.rfc-editor.org/rfc/rfc1918"
+   },
+   {
+    "title": "Microsoft Learn - DHCP",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "guest Wi-Fi",
+    "DHCP pool",
+    "lease time",
+    "capacity"
+   ],
+   "en": [
+    "guest Wi-Fi",
+    "DHCP pool",
+    "lease time",
+    "capacity"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

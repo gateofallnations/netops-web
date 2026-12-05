@@ -1,0 +1,4771 @@
+[
+ {
+  "id": "NET-001",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "قطع بودن لینک شبکه (کابل جدا شده)",
+   "en": "Network link is down (cable unplugged)"
+  },
+  "summary": {
+   "fa": "قطع لینک فیزیکی بین کارت شبکه و پورت سوئیچ رخ می‌دهد و باید قبل از هر تغییر نرم‌افزاری اثبات شود.",
+   "en": "A physical link failure sits between the NIC and the switch port and must be proven before any software change."
+  },
+  "symptoms": {
+   "fa": [
+    "LED لینک آداپتور خاموش است",
+    "ویندوز وضعیت Media disconnected نشان می‌دهد",
+    "کلاینت هیچ آدرس IP از DHCP نمی‌گیرد"
+   ],
+   "en": [
+    "The adapter link LED is off",
+    "Windows reports Media disconnected",
+    "The client gets no IP address from DHCP"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کابل یا کانکتور RJ-45 شکسته است",
+    "پورت سوئیچ خاموش یا معیوب است"
+   ],
+   "en": [
+    "The cable or RJ-45 connector is broken",
+    "The switch port is down or faulty"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: LED لینک آداپتور خاموش است",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کابل یا کانکتور RJ-45 شکسته است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The adapter link LED is off",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Match the abnormal result to the likely causes: The cable or RJ-45 connector is broken",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "ncpa.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "کابل را با تستر بررسی و در صورت خرابی تعویض کنید",
+    "اتصال را به پورت سالم سوئیچ منتقل و LED را تأیید کنید"
+   ],
+   "en": [
+    "Test the cable and replace it if faulty",
+    "Move to a known-good switch port and confirm the LED"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /all» را اجرا و تأیید کنید: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: LED لینک آداپتور خاموش است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /all' and confirm: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Confirm the original symptom is gone: The adapter link LED is off",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با قطع بودن لینک شبکه (کابل جدا شده)",
+     "en": "Illustrative diagram for Network link is down (cable unplugged)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "لینک قطع",
+    "کابل شبکه",
+    "Media disconnected",
+    "LED پورت"
+   ],
+   "en": [
+    "link down",
+    "cable",
+    "Media disconnected",
+    "port LED"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-002",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "پریدن لینک و خطای CRC روی پورت سوئیچ",
+   "en": "Link flaps and CRC errors on a switch port"
+  },
+  "summary": {
+   "fa": "لینک به‌طور مکرر Reset می‌شود و شمارنده CRC رشد می‌کند؛ منشأ غالباً کابل، پچ‌پنل یا SFP است.",
+   "en": "The link resets repeatedly and CRC counters grow; the cause is usually cabling, a patch panel or an SFP."
+  },
+  "symptoms": {
+   "fa": [
+    "لینک هر چند دقیقه قطع و وصل می‌شود",
+    "شمارنده CRC و Input Errors پیوسته بالا می‌رود",
+    "Throughput پایین و Retransmission زیاد است"
+   ],
+   "en": [
+    "The link drops and returns every few minutes",
+    "CRC and input error counters keep rising",
+    "Throughput is low and retransmissions are high"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کابل یا پچ‌پنل معیوب است",
+    "SFP یا پورت سوئیچ خراب است"
+   ],
+   "en": [
+    "The cable or patch panel is faulty",
+    "The SFP or switch port is defective"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: لینک هر چند دقیقه قطع و وصل می‌شود",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کابل یا پچ‌پنل معیوب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The link drops and returns every few minutes",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Match the abnormal result to the likely causes: The cable or patch panel is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کابل و پچ‌پنل را تعویض و با تستر تأیید کنید",
+    "SFP و پورت را جابه‌جا و شمارنده را دوباره بخوانید"
+   ],
+   "en": [
+    "Replace the cable and patch panel and verify with a tester",
+    "Swap the SFP and port and re-read the counters"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: لینک هر چند دقیقه قطع و وصل می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: The link drops and returns every few minutes",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پریدن لینک و خطای CRC روی پورت سوئیچ",
+     "en": "Illustrative diagram for Link flaps and CRC errors on a switch port"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "CRC",
+    "link flap",
+    "input errors",
+    "SFP"
+   ],
+   "en": [
+    "CRC",
+    "link flap",
+    "input errors",
+    "SFP"
+   ]
+  },
+  "reading_minutes": 5
+ },
+ {
+  "id": "NET-003",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "تداخل آدرس IP تکراری",
+   "en": "Duplicate IP address conflict"
+  },
+  "summary": {
+   "fa": "دو دستگاه یک آدرس IP گرفته‌اند و هر دو ارتباطشان ناپایدار می‌شود.",
+   "en": "Two devices hold the same IP address and both lose stable connectivity."
+  },
+  "symptoms": {
+   "fa": [
+    "هشدار IP address conflict در ویندوز ثبت می‌شود",
+    "با اتصال دستگاه دوم، اتصال دستگاه اول قطع می‌شود",
+    "جدول ARP برای یک IP دو MAC نشان می‌دهد"
+   ],
+   "en": [
+    "Windows logs an IP address conflict",
+    "Connecting the second device drops the first",
+    "The ARP table shows two MACs for one IP"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "آدرس استاتیک داخل محدوده DHCP تنظیم شده است",
+    "کلون ماشین مجازی همان IP و MAC را گرفته است"
+   ],
+   "en": [
+    "A static address is set inside the DHCP range",
+    "A VM clone took the same IP and MAC"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هشدار IP address conflict در ویندوز ثبت می‌شود",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — نتیجه مورد انتظار: PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: آدرس استاتیک داخل محدوده DHCP تنظیم شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Windows logs an IP address conflict",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin — expected result: PrefixOrigin shows Dhcp for DHCP clients.",
+    "Match the abnormal result to the likely causes: A static address is set inside the DHCP range",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netipaddress",
+    "shell": "powershell",
+    "syntax": "Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin",
+    "purpose": {
+     "fa": "نمایش منبع آدرس (DHCP یا Manual) و طول پیشوند هر آدرس.",
+     "en": "Shows the address origin (DHCP or Manual) and prefix length."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+     "en": "PrefixOrigin shows Dhcp for DHCP clients."
+    },
+    "error": {
+     "fa": "Manual بودن ناخواسته یعنی آدرس استاتیک داخل محدوده DHCP ثبت شده است.",
+     "en": "An unexpected Manual origin means a static address sits inside the DHCP range."
+    },
+    "next": {
+     "fa": "آدرس‌های Manual را با رزروشکنی یا خارج کردن از محدوده اصلاح کنید.",
+     "en": "Fix manual addresses with a reservation or by moving them out of the range."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "آدرس تکراری را با Reservation یا انتقال به خارج از محدوده اصلاح کنید",
+    "کش ARP را پاک و اتصال را دوباره تست کنید"
+   ],
+   "en": [
+    "Fix the duplicate with a reservation or move it outside the range",
+    "Clear the ARP cache and retest connectivity"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «arp -a» را اجرا و تأیید کنید: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هشدار IP address conflict در ویندوز ثبت می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'arp -a' and confirm: Each IP maps to one unique MAC belonging to that device.",
+    "Confirm the original symptom is gone: Windows logs an IP address conflict",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تداخل آدرس IP تکراری",
+     "en": "Illustrative diagram for Duplicate IP address conflict"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "IP conflict",
+    "duplicate IP",
+    "ARP",
+    "reservation"
+   ],
+   "en": [
+    "IP conflict",
+    "duplicate IP",
+    "ARP",
+    "reservation"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-004",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "تداخل یا جعل MAC Address",
+   "en": "MAC address conflict or spoofing"
+  },
+  "summary": {
+   "fa": "یک MAC Address روی دو پورت دیده می‌شود و سوئیچ مدام جدول MAC را بازنویسی می‌کند.",
+   "en": "One MAC address appears on two ports and the switch keeps rewriting its MAC table."
+  },
+  "symptoms": {
+   "fa": [
+    "جدول MAC سوئیچ بین دو پورت نوسان می‌کند",
+    "ارتباط هر دو دستگاه متناوب قطع می‌شود",
+    "هشدار Port Security یا MAC violation ثبت می‌شود"
+   ],
+   "en": [
+    "The switch MAC table flaps between two ports",
+    "Both devices lose connectivity intermittently",
+    "A port security or MAC violation alert is logged"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "دو دستگاه با MAC یکسان پیکربندی شده‌اند",
+    "MAC جعل شده یا بدافزار در شبکه است"
+   ],
+   "en": [
+    "Two devices are configured with the same MAC",
+    "A MAC is spoofed or malware is present"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: جدول MAC سوئیچ بین دو پورت نوسان می‌کند",
+    "اجرا کنید: getmac /v /fo list — نتیجه مورد انتظار: برای هر آداپتور یک MAC با قالب AA-BB-CC-DD-EE-FF نمایش داده می‌شود.",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: دو دستگاه با MAC یکسان پیکربندی شده‌اند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The switch MAC table flaps between two ports",
+    "Run: getmac /v /fo list — expected result: Each adapter shows a MAC in AA-BB-CC-DD-EE-FF form.",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Match the abnormal result to the likely causes: Two devices are configured with the same MAC",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.getmac",
+    "shell": "cmd",
+    "syntax": "getmac /v /fo list",
+    "purpose": {
+     "fa": "نمایش MAC هر آداپتور و شناسه اتصال برای ردیابی در سوئیچ.",
+     "en": "Lists each adapter MAC and connection name for switch-level tracing."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "برای هر آداپتور یک MAC با قالب AA-BB-CC-DD-EE-FF نمایش داده می‌شود.",
+     "en": "Each adapter shows a MAC in AA-BB-CC-DD-EE-FF form."
+    },
+    "error": {
+     "fa": "اگر آداپتور لیست نشود یا MAC تکراری باشد، مشکل درایور یا جعل MAC است.",
+     "en": "A missing adapter or duplicated MAC points to a driver problem or MAC spoofing."
+    },
+    "next": {
+     "fa": "MAC را با جدول MAC سوئیچ مقایسه کنید.",
+     "en": "Compare the MAC with the switch MAC address table."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "layer2",
+     "mac"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "دستگاه دارای MAC تکراری را شناسایی و از شبکه جدا کنید",
+    "Port Security و MAC binding را روی سوئیچ فعال کنید"
+   ],
+   "en": [
+    "Identify the device with the duplicate MAC and isolate it",
+    "Enable port security and MAC binding on the switch"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «getmac /v /fo list» را اجرا و تأیید کنید: برای هر آداپتور یک MAC با قالب AA-BB-CC-DD-EE-FF نمایش داده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: جدول MAC سوئیچ بین دو پورت نوسان می‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'getmac /v /fo list' and confirm: Each adapter shows a MAC in AA-BB-CC-DD-EE-FF form.",
+    "Confirm the original symptom is gone: The switch MAC table flaps between two ports",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تداخل یا جعل MAC Address",
+     "en": "Illustrative diagram for MAC address conflict or spoofing"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "MAC conflict",
+    "MAC spoofing",
+    "port security",
+    "MAC table"
+   ],
+   "en": [
+    "MAC conflict",
+    "MAC spoofing",
+    "port security",
+    "MAC table"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-005",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خاموش بودن پورت سوئیچ به‌صورت مدیریتی",
+   "en": "Switch port is administratively down"
+  },
+  "summary": {
+   "fa": "پورت سوئیچ به‌صورت مدیریتی خاموش یا در وضعیت err-disabled است و ترافیک عبور نمی‌کند.",
+   "en": "The switch port is administratively down or err-disabled and carries no traffic."
+  },
+  "symptoms": {
+   "fa": [
+    "پورت در حالت down/down نمایش داده می‌شود",
+    "LED پورت خاموش است در حالی که کابل سالم است",
+    "هیچ ترافیکی روی پورت شمارش نمی‌شود"
+   ],
+   "en": [
+    "The port shows down/down",
+    "The port LED is off although the cable is good",
+    "No traffic is counted on the port"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "پورت با shutdown دستی بسته شده است",
+    "پورت به دلیل خطا err-disabled شده است"
+   ],
+   "en": [
+    "The port was closed manually with shutdown",
+    "The port entered err-disabled after a fault"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پورت در حالت down/down نمایش داده می‌شود",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: پورت با shutdown دستی بسته شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The port shows down/down",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Match the abnormal result to the likely causes: The port was closed manually with shutdown",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "ncpa.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "پورت را با no shutdown دوباره فعال کنید",
+    "علت err-disabled را رفع و پورت را بازیابی کنید"
+   ],
+   "en": [
+    "Re-enable the port with no shutdown",
+    "Clear the err-disabled cause and recover the port"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh interface show interface» را اجرا و تأیید کنید: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پورت در حالت down/down نمایش داده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh interface show interface' and confirm: An active interface shows Connected and Admin State = Enabled.",
+    "Confirm the original symptom is gone: The port shows down/down",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خاموش بودن پورت سوئیچ به‌صورت مدیریتی",
+     "en": "Illustrative diagram for Switch port is administratively down"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "administratively down",
+    "shutdown",
+    "err-disabled",
+    "switch port"
+   ],
+   "en": [
+    "administratively down",
+    "shutdown",
+    "err-disabled",
+    "switch port"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-006",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "عدم تطابق VLAN روی پورت Access",
+   "en": "VLAN mismatch on an access port"
+  },
+  "summary": {
+   "fa": "کلاینت پس از جابه‌جایی به پورت جدید آدرس نمی‌گیرد چون VLAN پورت با VLAN مورد انتظار یکی نیست.",
+   "en": "After a port move the client gets no address because the port VLAN differs from the expected VLAN."
+  },
+  "symptoms": {
+   "fa": [
+    "کلاینت بعد از تغییر پورت هیچ IP نمی‌گیرد",
+    "پینگ به گیت‌وی همان VLAN ناموفق است",
+    "ARP گیت‌وی resolve نمی‌شود"
+   ],
+   "en": [
+    "The client gets no IP after the port change",
+    "Pinging the gateway of that VLAN fails",
+    "The gateway ARP entry does not resolve"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "پورت Access در VLAN اشتباه تنظیم شده است",
+    "Trunk آن VLAN را allow نکرده است"
+   ],
+   "en": [
+    "The access port is set to the wrong VLAN",
+    "The trunk does not allow that VLAN"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کلاینت بعد از تغییر پورت هیچ IP نمی‌گیرد",
+    "اجرا کنید: ipconfig /all — نتیجه مورد انتظار: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: پورت Access در VLAN اشتباه تنظیم شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The client gets no IP after the port change",
+    "Run: ipconfig /all — expected result: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: The access port is set to the wrong VLAN",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ipconfig_all",
+    "shell": "cmd",
+    "syntax": "ipconfig /all",
+    "purpose": {
+     "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+     "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+     "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+    },
+    "error": {
+     "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+     "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+    },
+    "next": {
+     "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+     "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "ip",
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "VLAN پورت Access را با پلن شبکه مطابقت دهید",
+    "Trunk را برای VLAN لازم allow کنید"
+   ],
+   "en": [
+    "Match the access port VLAN to the network plan",
+    "Allow the required VLAN on the trunk"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ipconfig /all» را اجرا و تأیید کنید: هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کلاینت بعد از تغییر پورت هیچ IP نمی‌گیرد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ipconfig /all' and confirm: Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers.",
+    "Confirm the original symptom is gone: The client gets no IP after the port change",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق VLAN روی پورت Access",
+     "en": "Illustrative diagram for VLAN mismatch on an access port"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "VLAN mismatch",
+    "access port",
+    "trunk",
+    "native VLAN"
+   ],
+   "en": [
+    "VLAN mismatch",
+    "access port",
+    "trunk",
+    "native VLAN"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-007",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "طوفان Broadcast یا لوپ سوئیچینگ",
+   "en": "Broadcast storm or switching loop"
+  },
+  "summary": {
+   "fa": "طوفان Broadcast ناشی از لوپ یا کارت شبکه معیوب، ظرفیت سوئیچینگ را مصرف می‌کند.",
+   "en": "A broadcast storm from a loop or a faulty NIC consumes all switching capacity."
+  },
+  "symptoms": {
+   "fa": [
+    "کل شبکه تقریباً متوقف می‌شود",
+    "CPU سوئیچ‌ها به نزدیک ۱۰۰٪ می‌رسد",
+    "LED پورت‌ها با نرخ غیرعادی چشمک می‌زند"
+   ],
+   "en": [
+    "The whole network nearly stops",
+    "Switch CPU reaches almost 100%",
+    "Port LEDs blink at an abnormal rate"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "لوپ فیزیکی بین دو سوئیچ وجود دارد",
+    "کارت شبکه معیوب Broadcast تولید می‌کند"
+   ],
+   "en": [
+    "A physical loop exists between two switches",
+    "A faulty NIC generates broadcasts"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کل شبکه تقریباً متوقف می‌شود",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: لوپ فیزیکی بین دو سوئیچ وجود دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The whole network nearly stops",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: A physical loop exists between two switches",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "پورت یا کابل ایجادکننده لوپ را پیدا و جدا کنید",
+    "Storm Control و Spanning Tree را فعال کنید"
+   ],
+   "en": [
+    "Find and isolate the port or cable causing the loop",
+    "Enable storm control and spanning tree"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کل شبکه تقریباً متوقف می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: The whole network nearly stops",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با طوفان Broadcast یا لوپ سوئیچینگ",
+     "en": "Illustrative diagram for Broadcast storm or switching loop"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "broadcast storm",
+    "loop",
+    "storm control",
+    "STP"
+   ],
+   "en": [
+    "broadcast storm",
+    "loop",
+    "storm control",
+    "STP"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-008",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "بلاک شدن Spanning Tree و تغییر توپولوژی",
+   "en": "Spanning Tree blocking and topology changes"
+  },
+  "summary": {
+   "fa": "تغییرات توپولوژی Spanning Tree باعث بلاک شدن پورت‌ها و قطعی‌های کوتاه مکرر می‌شود.",
+   "en": "Spanning tree topology changes block ports and cause repeated short outages."
+  },
+  "symptoms": {
+   "fa": [
+    "پورت‌ها به‌صورت غیرمنتظره Block می‌شوند",
+    "پیام‌های TCN پشت سر هم ثبت می‌شوند",
+    "بعد از هر تغییر کابل قطعی کوتاه رخ می‌دهد"
+   ],
+   "en": [
+    "Ports become blocked unexpectedly",
+    "TCN messages are logged continuously",
+    "A short outage follows every cable change"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Root Bridge روی سوئیچ غیربهینه انتخاب شده است",
+    "PortFast یا BPDU Guard روی پورت اشتباه فعال است"
+   ],
+   "en": [
+    "The root bridge is elected on a non-optimal switch",
+    "PortFast or BPDU guard is enabled on the wrong port"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پورت‌ها به‌صورت غیرمنتظره Block می‌شوند",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: arp -a — نتیجه مورد انتظار: هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Root Bridge روی سوئیچ غیربهینه انتخاب شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Ports become blocked unexpectedly",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: arp -a — expected result: Each IP maps to one unique MAC belonging to that device.",
+    "Match the abnormal result to the likely causes: The root bridge is elected on a non-optimal switch",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.arp",
+    "shell": "cmd",
+    "syntax": "arp -a",
+    "purpose": {
+     "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+     "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+     "en": "Each IP maps to one unique MAC belonging to that device."
+    },
+    "error": {
+     "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+     "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+    },
+    "next": {
+     "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+     "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "arp",
+     "layer2"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Root Bridge را با اولویت صریح تثبیت کنید",
+    "PortFast را فقط روی پورت‌های Access فعال کنید"
+   ],
+   "en": [
+    "Pin the root bridge with an explicit priority",
+    "Enable PortFast only on access ports"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -n 20 <host>» را اجرا و تأیید کنید: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پورت‌ها به‌صورت غیرمنتظره Block می‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -n 20 <host>' and confirm: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Confirm the original symptom is gone: Ports become blocked unexpectedly",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با بلاک شدن Spanning Tree و تغییر توپولوژی",
+     "en": "Illustrative diagram for Spanning Tree blocking and topology changes"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "spanning tree",
+    "TCN",
+    "root bridge",
+    "BPDU"
+   ],
+   "en": [
+    "spanning tree",
+    "TCN",
+    "root bridge",
+    "BPDU"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-009",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "تشکیل نشدن EtherChannel / LACP",
+   "en": "EtherChannel / LACP bundle does not form"
+  },
+  "summary": {
+   "fa": "EtherChannel تشکیل نمی‌شود و اعضای LACP در حالت Suspended می‌مانند.",
+   "en": "The EtherChannel does not form and LACP members stay suspended."
+  },
+  "symptoms": {
+   "fa": [
+    "Port-channel بالا نمی‌آید",
+    "اعضای Bundle در حالت Suspended هستند",
+    "Throughput فقط به اندازه یک لینک است"
+   ],
+   "en": [
+    "The port-channel stays down",
+    "Bundle members are suspended",
+    "Throughput equals a single link"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "حالت Active/Passive دو طرف ناسازگار است",
+    "سرعت، Duplex یا VLAN اعضا یکسان نیست"
+   ],
+   "en": [
+    "Active/passive modes differ between peers",
+    "Speed, duplex or VLAN differ between members"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Port-channel بالا نمی‌آید",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: حالت Active/Passive دو طرف ناسازگار است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The port-channel stays down",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Match the abnormal result to the likely causes: Active/passive modes differ between peers",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "حالت LACP دو طرف را هم‌راستا کنید",
+    "پارامترهای اعضا را یکسان و کانال را بازسازی کنید"
+   ],
+   "en": [
+    "Align the LACP mode on both sides",
+    "Equalise member parameters and rebuild the channel"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress» را اجرا و تأیید کنید: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Port-channel بالا نمی‌آید",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress' and confirm: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Confirm the original symptom is gone: The port-channel stays down",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با تشکیل نشدن EtherChannel / LACP",
+     "en": "Illustrative diagram for EtherChannel / LACP bundle does not form"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "LACP",
+    "EtherChannel",
+    "port-channel",
+    "suspended"
+   ],
+   "en": [
+    "LACP",
+    "EtherChannel",
+    "port-channel",
+    "suspended"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-010",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "عدم تطابق سرعت و Duplex",
+   "en": "Speed and duplex mismatch"
+  },
+  "summary": {
+   "fa": "یک طرف لینک Auto و طرف دیگر ثابت است و همین موضوع سرعت و Duplex را خراب می‌کند.",
+   "en": "One side auto-negotiates while the other is fixed, which breaks speed and duplex."
+  },
+  "symptoms": {
+   "fa": [
+    "Throughput بسیار کمتر از سرعت لینک است",
+    "شمارنده Late Collisions رشد می‌کند",
+    "آداپتور در حالت Half-Duplex گزارش می‌شود"
+   ],
+   "en": [
+    "Throughput is far below the link speed",
+    "Late collision counters grow",
+    "The adapter reports half duplex"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Auto-negotiation روی یک طرف خاموش است",
+    "کابل قدیمی برای 1Gbps مناسب نیست"
+   ],
+   "en": [
+    "Auto-negotiation is disabled on one side",
+    "The cable is too old for 1 Gbps"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Throughput بسیار کمتر از سرعت لینک است",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Auto-negotiation روی یک طرف خاموش است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Throughput is far below the link speed",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Match the abnormal result to the likely causes: Auto-negotiation is disabled on one side",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "ncpa.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "دو طرف را روی Auto بگذارید یا سرعت و Duplex را صریح یکسان کنید",
+    "کابل را با Cat5e یا Cat6 تعویض کنید"
+   ],
+   "en": [
+    "Use auto on both sides or set speed and duplex explicitly",
+    "Replace the cable with Cat5e or Cat6"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress» را اجرا و تأیید کنید: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Throughput بسیار کمتر از سرعت لینک است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress' and confirm: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Confirm the original symptom is gone: Throughput is far below the link speed",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق سرعت و Duplex",
+     "en": "Illustrative diagram for Speed and duplex mismatch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "duplex mismatch",
+    "late collision",
+    "auto-negotiation",
+    "1 Gbps"
+   ],
+   "en": [
+    "duplex mismatch",
+    "late collision",
+    "auto-negotiation",
+    "1 Gbps"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-011",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "روشن نشدن دستگاه PoE",
+   "en": "PoE device does not power on"
+  },
+  "summary": {
+   "fa": "دستگاه PoE روشن نمی‌شود چون بودجه توان پورت یا سوئیچ کافی نیست.",
+   "en": "A PoE device does not power on because the port or switch power budget is insufficient."
+  },
+  "symptoms": {
+   "fa": [
+    "تلفن IP یا اکسس‌پوینت روشن نمی‌شود",
+    "پورت PoE هیچ توانی تحویل نمی‌دهد",
+    "دستگاه با آداپتور جداگانه کار می‌کند"
+   ],
+   "en": [
+    "The IP phone or access point does not power on",
+    "The PoE port delivers no power",
+    "The device works with a separate power adapter"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "بودجه PoE سوئیچ مصرف شده است",
+    "استاندارد 802.3af/at دستگاه پشتیبانی نمی‌شود"
+   ],
+   "en": [
+    "The switch PoE budget is exhausted",
+    "The device standard 802.3af/at is unsupported"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: تلفن IP یا اکسس‌پوینت روشن نمی‌شود",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: بودجه PoE سوئیچ مصرف شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The IP phone or access point does not power on",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: The switch PoE budget is exhausted",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "بودجه PoE را بررسی و پورت را به منبع کافی منتقل کنید",
+    "Injector یا آداپتور PoE سازگار اضافه کنید"
+   ],
+   "en": [
+    "Check the PoE budget and move the port to sufficient power",
+    "Add a compatible PoE injector or adapter"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «netsh interface show interface» را اجرا و تأیید کنید: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: تلفن IP یا اکسس‌پوینت روشن نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'netsh interface show interface' and confirm: An active interface shows Connected and Admin State = Enabled.",
+    "Confirm the original symptom is gone: The IP phone or access point does not power on",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با روشن نشدن دستگاه PoE",
+     "en": "Illustrative diagram for PoE device does not power on"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "PoE",
+    "802.3af",
+    "power budget",
+    "access point"
+   ],
+   "en": [
+    "PoE",
+    "802.3af",
+    "power budget",
+    "access point"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-012",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "اشباع لینک بالادست روی سوئیچ مدیریت‌نشده",
+   "en": "Uplink saturation on an unmanaged switch"
+  },
+  "summary": {
+   "fa": "لینک بالادست سوئیچ مدیریت‌نشده اشباع شده و همه کلاینت‌های آن سگمنت کند می‌شوند.",
+   "en": "The uplink of an unmanaged switch is saturated and every client on that segment slows down."
+  },
+  "symptoms": {
+   "fa": [
+    "کل سگمنت در ساعات اوج کند است",
+    "Uplink تقریباً ۱۰۰٪ مصرف دارد",
+    "Latency برای همه کلاینت‌ها بالا می‌رود"
+   ],
+   "en": [
+    "The whole segment is slow at peak hours",
+    "The uplink runs at almost 100%",
+    "Latency rises for every client"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Uplink 1Gbps برای تعداد کلاینت کافی نیست",
+    "یک هاست پرمصرف یا Backup شبانه کل پهنای باند را می‌گیرد"
+   ],
+   "en": [
+    "A 1 Gbps uplink is too small for the client count",
+    "One heavy host or a nightly backup consumes the link"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: کل سگمنت در ساعات اوج کند است",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Uplink 1Gbps برای تعداد کلاینت کافی نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The whole segment is slow at peak hours",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Match the abnormal result to the likely causes: A 1 Gbps uplink is too small for the client count",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Uplink را ارتقا دهید یا LAG اضافه کنید",
+    "ترافیک سنگین را با QoS محدود کنید"
+   ],
+   "en": [
+    "Upgrade the uplink or add a LAG",
+    "Limit heavy traffic with QoS"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: کل سگمنت در ساعات اوج کند است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: The whole segment is slow at peak hours",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اشباع لینک بالادست روی سوئیچ مدیریت‌نشده",
+     "en": "Illustrative diagram for Uplink saturation on an unmanaged switch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "uplink saturation",
+    "bandwidth",
+    "QoS",
+    "bottleneck"
+   ],
+   "en": [
+    "uplink saturation",
+    "bandwidth",
+    "QoS",
+    "bottleneck"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-013",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "عدم تطابق Jumbo Frame",
+   "en": "Jumbo frame mismatch"
+  },
+  "summary": {
+   "fa": "MTU روی بخشی از مسیر ۹۰۰۰ است و بسته‌های بزرگ Drop می‌شوند.",
+   "en": "MTU is 9000 on part of the path, so large frames are dropped."
+  },
+  "symptoms": {
+   "fa": [
+    "Ping کوچک موفق و انتقال بزرگ ناموفق است",
+    "کپی فایل روی Storage قطع می‌شود",
+    "بسته‌های بزرگ در مسیر Drop می‌شوند"
+   ],
+   "en": [
+    "Small pings succeed but large transfers fail",
+    "File copy to storage stalls",
+    "Large packets are dropped along the path"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Jumbo Frame فقط روی بخشی از مسیر فعال است",
+    "سوئیچ میانی Jumbo را پشتیبانی نمی‌کند"
+   ],
+   "en": [
+    "Jumbo frames are enabled on only part of the path",
+    "An intermediate switch does not support jumbo frames"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Ping کوچک موفق و انتقال بزرگ ناموفق است",
+    "اجرا کنید: ping -f -l 1472 <host> — نتیجه مورد انتظار: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Jumbo Frame فقط روی بخشی از مسیر فعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Small pings succeed but large transfers fail",
+    "Run: ping -f -l 1472 <host> — expected result: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: Jumbo frames are enabled on only part of the path",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping_mtu",
+    "shell": "cmd",
+    "syntax": "ping -f -l 1472 <host>",
+    "purpose": {
+     "fa": "تست MTU با بیت DF؛ ۱۴۷۲ + ۲۸ = ۱۵۰۰ بایت.",
+     "en": "MTU probe with the DF bit; 1472 + 28 = 1500 bytes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+     "en": "A successful reply means the path carries 1500-byte packets unfragmented."
+    },
+    "error": {
+     "fa": "خطای Packet needs to be fragmented یعنی MTU مسیر کوچک‌تر است (PPPoE/VPN).",
+     "en": "'Packet needs to be fragmented' means the path MTU is smaller (PPPoE/VPN)."
+    },
+    "next": {
+     "fa": "اندازه را پله‌ای کم کنید تا MTU واقعی مسیر پیدا شود.",
+     "en": "Reduce the size stepwise until the real path MTU is found."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "mtu",
+     "wan",
+     "vpn"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "MTU را در کل مسیر یکسان کنید یا به ۱۵۰۰ برگردید",
+    "Jumbo را روی همه سوئیچ‌ها و کارت شبکه فعال کنید"
+   ],
+   "en": [
+    "Make MTU consistent across the path or return to 1500",
+    "Enable jumbo frames on all switches and NICs"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -f -l 1472 <host>» را اجرا و تأیید کنید: پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Ping کوچک موفق و انتقال بزرگ ناموفق است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -f -l 1472 <host>' and confirm: A successful reply means the path carries 1500-byte packets unfragmented.",
+    "Confirm the original symptom is gone: Small pings succeed but large transfers fail",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق Jumbo Frame",
+     "en": "Illustrative diagram for Jumbo frame mismatch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "jumbo frame",
+    "MTU 9000",
+    "fragmentation",
+    "iSCSI"
+   ],
+   "en": [
+    "jumbo frame",
+    "MTU 9000",
+    "fragmentation",
+    "iSCSI"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-014",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خرابی کارت شبکه بعد از آپدیت درایور",
+   "en": "Network adapter fails after a driver update"
+  },
+  "summary": {
+   "fa": "کارت شبکه پس از آپدیت درایور از کار می‌افتد و کد خطای ۱۰ یا ۳۱ ثبت می‌شود.",
+   "en": "The NIC fails after a driver update and reports code 10 or 31."
+  },
+  "symptoms": {
+   "fa": [
+    "آداپتور بعد از آپدیت ناپدید می‌شود",
+    "Device Manager کد 10 یا 31 نشان می‌دهد",
+    "اتصال فقط با ری‌استارت موقت برمی‌گردد"
+   ],
+   "en": [
+    "The adapter disappears after the update",
+    "Device Manager shows code 10 or 31",
+    "Connectivity returns only temporarily after a restart"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور با نسخه ویندوز ناسازگار است",
+    "Windows Update درایور را خودکار جایگزین کرده است"
+   ],
+   "en": [
+    "The driver is incompatible with the Windows version",
+    "Windows Update replaced the driver automatically"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آداپتور بعد از آپدیت ناپدید می‌شود",
+    "اجرا کنید: pnputil /enum-drivers — نتیجه مورد انتظار: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "اجرا کنید: driverquery /v /fo table — نتیجه مورد انتظار: درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور با نسخه ویندوز ناسازگار است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The adapter disappears after the update",
+    "Run: pnputil /enum-drivers — expected result: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Run: driverquery /v /fo table — expected result: Drivers show State = Running and a valid system path.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Match the abnormal result to the likely causes: The driver is incompatible with the Windows version",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.pnputil_enum",
+    "shell": "cmd",
+    "syntax": "pnputil /enum-drivers",
+    "purpose": {
+     "fa": "فهرست درایورهای شخص ثالث نصب‌شده و نسخه آن‌ها.",
+     "en": "Lists installed third-party drivers and versions."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+     "en": "Each package shows Published Name (oemXX.inf), Class and Version."
+    },
+    "error": {
+     "fa": "درایور با تاریخ نصب اخیر و نسخه مشکوک، علت خرابی است.",
+     "en": "A driver with a recent install date and suspect version is the likely cause."
+    },
+    "next": {
+     "fa": "برای حذف، pnputil /delete-driver oemXX.inf /uninstall را اجرا کنید.",
+     "en": "Remove with pnputil /delete-driver oemXX.inf /uninstall."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.driverquery",
+    "shell": "cmd",
+    "syntax": "driverquery /v /fo table",
+    "purpose": {
+     "fa": "فهرست درایورهای در حال اجرا با مسیر و وضعیت.",
+     "en": "Lists running drivers with path and state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+     "en": "Drivers show State = Running and a valid system path."
+    },
+    "error": {
+     "fa": "درایور Stop Pending یا مسیر نامعتبر نشانه مشکل است.",
+     "en": "A 'Stop Pending' driver or an invalid path indicates a problem."
+    },
+    "next": {
+     "fa": "برای بررسی دستگاه‌ها از devmgmt.msc استفاده کنید.",
+     "en": "Use devmgmt.msc to inspect devices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "devmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "درایور را از Device Manager به نسخه قبلی برگردانید",
+    "درایور OEM سازگار را دستی نصب کنید"
+   ],
+   "en": [
+    "Roll the driver back in Device Manager",
+    "Install the compatible OEM driver manually"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «pnputil /enum-drivers» را اجرا و تأیید کنید: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آداپتور بعد از آپدیت ناپدید می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'pnputil /enum-drivers' and confirm: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Confirm the original symptom is gone: The adapter disappears after the update",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خرابی کارت شبکه بعد از آپدیت درایور",
+     "en": "Illustrative diagram for Network adapter fails after a driver update"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "code 10",
+    "code 31",
+    "driver rollback",
+    "NIC"
+   ],
+   "en": [
+    "code 10",
+    "code 31",
+    "driver rollback",
+    "NIC"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-015",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "نبودن کارت شبکه در Device Manager",
+   "en": "Network adapter missing from Device Manager"
+  },
+  "summary": {
+   "fa": "کارت شبکه در Device Manager وجود ندارد و معمولاً درایور یا تنظیم BIOS علت است.",
+   "en": "The NIC is absent from Device Manager; usually the driver or a BIOS setting is the cause."
+  },
+  "symptoms": {
+   "fa": [
+    "هیچ آداپتور شبکه‌ای در Device Manager نیست",
+    "Unknown device با مثلث زرد دیده می‌شود",
+    "بخش Network در Settings خالی است"
+   ],
+   "en": [
+    "No network adapter appears in Device Manager",
+    "An unknown device shows a yellow triangle",
+    "The Network section in Settings is empty"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "درایور چیپست یا شبکه نصب نشده است",
+    "Onboard LAN در BIOS غیرفعال است"
+   ],
+   "en": [
+    "The chipset or network driver is not installed",
+    "Onboard LAN is disabled in BIOS"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هیچ آداپتور شبکه‌ای در Device Manager نیست",
+    "اجرا کنید: pnputil /enum-drivers — نتیجه مورد انتظار: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "اجرا کنید: driverquery /v /fo table — نتیجه مورد انتظار: درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+    "اجرا کنید: systeminfo — نتیجه مورد انتظار: OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: درایور چیپست یا شبکه نصب نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: No network adapter appears in Device Manager",
+    "Run: pnputil /enum-drivers — expected result: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Run: driverquery /v /fo table — expected result: Drivers show State = Running and a valid system path.",
+    "Run: systeminfo — expected result: OS name/version, total memory and boot time look normal.",
+    "Match the abnormal result to the likely causes: The chipset or network driver is not installed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.pnputil_enum",
+    "shell": "cmd",
+    "syntax": "pnputil /enum-drivers",
+    "purpose": {
+     "fa": "فهرست درایورهای شخص ثالث نصب‌شده و نسخه آن‌ها.",
+     "en": "Lists installed third-party drivers and versions."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+     "en": "Each package shows Published Name (oemXX.inf), Class and Version."
+    },
+    "error": {
+     "fa": "درایور با تاریخ نصب اخیر و نسخه مشکوک، علت خرابی است.",
+     "en": "A driver with a recent install date and suspect version is the likely cause."
+    },
+    "next": {
+     "fa": "برای حذف، pnputil /delete-driver oemXX.inf /uninstall را اجرا کنید.",
+     "en": "Remove with pnputil /delete-driver oemXX.inf /uninstall."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.driverquery",
+    "shell": "cmd",
+    "syntax": "driverquery /v /fo table",
+    "purpose": {
+     "fa": "فهرست درایورهای در حال اجرا با مسیر و وضعیت.",
+     "en": "Lists running drivers with path and state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+     "en": "Drivers show State = Running and a valid system path."
+    },
+    "error": {
+     "fa": "درایور Stop Pending یا مسیر نامعتبر نشانه مشکل است.",
+     "en": "A 'Stop Pending' driver or an invalid path indicates a problem."
+    },
+    "next": {
+     "fa": "برای بررسی دستگاه‌ها از devmgmt.msc استفاده کنید.",
+     "en": "Use devmgmt.msc to inspect devices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "driver"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.systeminfo",
+    "shell": "cmd",
+    "syntax": "systeminfo",
+    "purpose": {
+     "fa": "نمایش نسخه ویندوز، RAM، آخرین بوت و Hotfixهای نصب‌شده.",
+     "en": "Shows OS version, RAM, last boot and installed hotfixes."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+     "en": "OS name/version, total memory and boot time look normal."
+    },
+    "error": {
+     "fa": "Uptime بسیار طولانی یا نبود Hotfix امنیتی نیاز به Patch دارد.",
+     "en": "Very long uptime or missing security hotfixes require patching."
+    },
+    "next": {
+     "fa": "برای فهرست دقیق‌تر از Get-HotFix استفاده کنید.",
+     "en": "Use Get-HotFix for a precise list."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "inventory"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "devmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "درایور چیپست و شبکه را نصب کنید",
+    "تنظیم Onboard LAN را در BIOS بررسی کنید"
+   ],
+   "en": [
+    "Install the chipset and network drivers",
+    "Check the Onboard LAN setting in BIOS"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «pnputil /enum-drivers» را اجرا و تأیید کنید: هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هیچ آداپتور شبکه‌ای در Device Manager نیست",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'pnputil /enum-drivers' and confirm: Each package shows Published Name (oemXX.inf), Class and Version.",
+    "Confirm the original symptom is gone: No network adapter appears in Device Manager",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نبودن کارت شبکه در Device Manager",
+     "en": "Illustrative diagram for Network adapter missing from Device Manager"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "unknown device",
+    "NIC missing",
+    "driver",
+    "BIOS"
+   ],
+   "en": [
+    "unknown device",
+    "NIC missing",
+    "driver",
+    "BIOS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-016",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "کار نکردن Wake-on-LAN",
+   "en": "Wake-on-LAN does not wake the PC"
+  },
+  "summary": {
+   "fa": "Magic Packet ارسال می‌شود ولی هاست روشن نمی‌شود چون WoL یا Fast Startup تنظیم نیست.",
+   "en": "The magic packet is sent but the host stays off because WoL or Fast Startup is misconfigured."
+  },
+  "symptoms": {
+   "fa": [
+    "Magic Packet ارسال می‌شود ولی PC روشن نمی‌شود",
+    "LED شبکه در حالت خاموش چشمک نمی‌زند",
+    "WoL فقط بعد از Shutdown کار نمی‌کند"
+   ],
+   "en": [
+    "The magic packet is sent but the PC stays off",
+    "The NIC LED does not blink while powered off",
+    "WoL fails only after a shutdown"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Wake on Magic Packet غیرفعال است",
+    "Fast Startup یا تنظیم BIOS مانع بیدار شدن است"
+   ],
+   "en": [
+    "Wake on Magic Packet is disabled",
+    "Fast Startup or a BIOS setting blocks wake"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Magic Packet ارسال می‌شود ولی PC روشن نمی‌شود",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: getmac /v /fo list — نتیجه مورد انتظار: برای هر آداپتور یک MAC با قالب AA-BB-CC-DD-EE-FF نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Wake on Magic Packet غیرفعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The magic packet is sent but the PC stays off",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: getmac /v /fo list — expected result: Each adapter shows a MAC in AA-BB-CC-DD-EE-FF form.",
+    "Match the abnormal result to the likely causes: Wake on Magic Packet is disabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.getmac",
+    "shell": "cmd",
+    "syntax": "getmac /v /fo list",
+    "purpose": {
+     "fa": "نمایش MAC هر آداپتور و شناسه اتصال برای ردیابی در سوئیچ.",
+     "en": "Lists each adapter MAC and connection name for switch-level tracing."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "برای هر آداپتور یک MAC با قالب AA-BB-CC-DD-EE-FF نمایش داده می‌شود.",
+     "en": "Each adapter shows a MAC in AA-BB-CC-DD-EE-FF form."
+    },
+    "error": {
+     "fa": "اگر آداپتور لیست نشود یا MAC تکراری باشد، مشکل درایور یا جعل MAC است.",
+     "en": "A missing adapter or duplicated MAC points to a driver problem or MAC spoofing."
+    },
+    "next": {
+     "fa": "MAC را با جدول MAC سوئیچ مقایسه کنید.",
+     "en": "Compare the MAC with the switch MAC address table."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "layer2",
+     "mac"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "devmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "گزینه Wake on Magic Packet و Power Management را فعال کنید",
+    "Fast Startup را خاموش و BIOS را بررسی کنید"
+   ],
+   "en": [
+    "Enable Wake on Magic Packet and power management",
+    "Disable Fast Startup and check the BIOS"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress» را اجرا و تأیید کنید: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Magic Packet ارسال می‌شود ولی PC روشن نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress' and confirm: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Confirm the original symptom is gone: The magic packet is sent but the PC stays off",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با کار نکردن Wake-on-LAN",
+     "en": "Illustrative diagram for Wake-on-LAN does not wake the PC"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Wake-on-LAN",
+    "magic packet",
+    "Fast Startup",
+    "BIOS"
+   ],
+   "en": [
+    "Wake-on-LAN",
+    "magic packet",
+    "Fast Startup",
+    "BIOS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-017",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "مشکل Teaming کارت شبکه سرور",
+   "en": "Server NIC teaming / LBFO problems"
+  },
+  "summary": {
+   "fa": "Team کارت شبکه سرور بالا نمی‌آید یا ترافیک فقط از یک عضو عبور می‌کند.",
+   "en": "The server NIC team stays down or traffic uses only one member."
+  },
+  "symptoms": {
+   "fa": [
+    "Team در وضعیت Down است",
+    "ترافیک فقط از یک عضو عبور می‌کند",
+    "بعد از تغییر سوئیچ، Team از کار می‌افتد"
+   ],
+   "en": [
+    "The team is down",
+    "Traffic uses only one member",
+    "The team fails after a switch change"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "LACP در سوئیچ پیکربندی نشده است",
+    "حالت Teaming با MAC سوئیچ ناسازگار است"
+   ],
+   "en": [
+    "LACP is not configured on the switch",
+    "The teaming mode conflicts with the switch MAC handling"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Team در وضعیت Down است",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: LACP در سوئیچ پیکربندی نشده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The team is down",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Match the abnormal result to the likely causes: LACP is not configured on the switch",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "حالت Teaming را با سوئیچ هم‌راستا کنید",
+    "عضو معیوب را حذف و Team را بازسازی کنید"
+   ],
+   "en": [
+    "Align the teaming mode with the switch",
+    "Remove the faulty member and rebuild the team"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress» را اجرا و تأیید کنید: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Team در وضعیت Down است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress' and confirm: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Confirm the original symptom is gone: The team is down",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با مشکل Teaming کارت شبکه سرور",
+     "en": "Illustrative diagram for Server NIC teaming / LBFO problems"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "LBFO",
+    "NIC teaming",
+    "LACP",
+    "switch independent"
+   ],
+   "en": [
+    "LBFO",
+    "NIC teaming",
+    "LACP",
+    "switch independent"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-018",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "رد شدن کابل یا پچ‌پنل در تست",
+   "en": "Cable or patch panel fails certification"
+  },
+  "summary": {
+   "fa": "کابل یا پچ‌پنل در تست Certification رد می‌شود و لینک با سرعت پایین مذاکره می‌کند.",
+   "en": "The cable or patch panel fails certification and the link negotiates a lower speed."
+  },
+  "symptoms": {
+   "fa": [
+    "تستر NEXT یا Return Loss را Fail می‌کند",
+    "لینک با سرعت پایین‌تر مذاکره می‌کند",
+    "خطا فقط روی یک مسیر کابلی دیده می‌شود"
+   ],
+   "en": [
+    "The tester fails NEXT or return loss",
+    "The link negotiates a lower speed",
+    "Errors appear on one cabling path only"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "پچ‌کابل یا پچ‌پنل معیوب است",
+    "خمش یا کشیدگی کابل بیش از حد مجاز است"
+   ],
+   "en": [
+    "The patch cable or patch panel is faulty",
+    "The cable is bent or stretched beyond limits"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: تستر NEXT یا Return Loss را Fail می‌کند",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — نتیجه مورد انتظار: Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: پچ‌کابل یا پچ‌پنل معیوب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The tester fails NEXT or return loss",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress — expected result: Status = Up and LinkSpeed matches the expected 1 or 10 Gbps.",
+    "Match the abnormal result to the likely causes: The patch cable or patch panel is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-netadapter",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+    "purpose": {
+     "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+     "en": "Lists adapters with link speed and status."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+     "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+    },
+    "error": {
+     "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+     "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+    },
+    "next": {
+     "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+     "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کابل را با تستر Certification تأیید و معیوب را تعویض کنید",
+    "مسیر کابل را بازبینی و خمش را اصلاح کنید"
+   ],
+   "en": [
+    "Certify the cable and replace the faulty run",
+    "Review the cable path and fix the bends"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: تستر NEXT یا Return Loss را Fail می‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: The tester fails NEXT or return loss",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با رد شدن کابل یا پچ‌پنل در تست",
+     "en": "Illustrative diagram for Cable or patch panel fails certification"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "NEXT",
+    "return loss",
+    "cable tester",
+    "Cat6"
+   ],
+   "en": [
+    "NEXT",
+    "return loss",
+    "cable tester",
+    "Cat6"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-019",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "شمارنده خطای بالا روی اینترفیس",
+   "en": "High error counters on an interface"
+  },
+  "summary": {
+   "fa": "شمارنده خطای اینترفیس پیوسته رشد می‌کند که نشانه کابل، Duplex یا SFP ناسازگار است.",
+   "en": "Interface error counters grow continuously, indicating cabling, duplex or an incompatible SFP."
+  },
+  "symptoms": {
+   "fa": [
+    "CRC و Runts پیوسته زیاد می‌شوند",
+    "Throughput نوسان دارد",
+    "شمارنده Giants در حال رشد است"
+   ],
+   "en": [
+    "CRC and runts keep increasing",
+    "Throughput fluctuates",
+    "The giants counter is rising"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کابل یا کانکتور معیوب است",
+    "Duplex mismatch یا SFP ناسازگار وجود دارد"
+   ],
+   "en": [
+    "The cable or connector is faulty",
+    "A duplex mismatch or incompatible SFP exists"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: CRC و Runts پیوسته زیاد می‌شوند",
+    "اجرا کنید: Get-NetAdapterStatistics — نتیجه مورد انتظار: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "اجرا کنید: netstat -e -s — نتیجه مورد انتظار: Errors و Discards نزدیک صفر و Retransmission کم است.",
+    "اجرا کنید: netsh interface show interface — نتیجه مورد انتظار: اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کابل یا کانکتور معیوب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: CRC and runts keep increasing",
+    "Run: Get-NetAdapterStatistics — expected result: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Run: netstat -e -s — expected result: Errors and discards are near zero and retransmissions are low.",
+    "Run: netsh interface show interface — expected result: An active interface shows Connected and Admin State = Enabled.",
+    "Match the abnormal result to the likely causes: The cable or connector is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-netadapter-stats",
+    "shell": "powershell",
+    "syntax": "Get-NetAdapterStatistics",
+    "purpose": {
+     "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+     "en": "Reads bytes, errors and discards per adapter."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+     "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+    },
+    "error": {
+     "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+     "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+    },
+    "next": {
+     "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+     "en": "Sample the counters twice a few minutes apart."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "errors",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_e",
+    "shell": "cmd",
+    "syntax": "netstat -e -s",
+    "purpose": {
+     "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+     "en": "Shows error, discard and TCP/UDP statistics."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+     "en": "Errors and discards are near zero and retransmissions are low."
+    },
+    "error": {
+     "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+     "en": "Fast-growing errors indicate a faulty link or driver."
+    },
+    "next": {
+     "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+     "en": "Use netstat -ano for active connections."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netsh_int_show",
+    "shell": "cmd",
+    "syntax": "netsh interface show interface",
+    "purpose": {
+     "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+     "en": "Shows connectivity state and administrative enable/disable state per interface."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+     "en": "An active interface shows Connected and Admin State = Enabled."
+    },
+    "error": {
+     "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+     "en": "Admin State = Disabled means the adapter was disabled manually."
+    },
+    "next": {
+     "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+     "en": "If Disabled, enable it from ncpa.cpl."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "adapter"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کابل و SFP را تعویض و شمارنده را پاک کنید",
+    "سرعت و Duplex دو طرف را یکسان کنید"
+   ],
+   "en": [
+    "Replace the cable and SFP and clear the counters",
+    "Equalise speed and duplex on both sides"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-NetAdapterStatistics» را اجرا و تأیید کنید: ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: CRC و Runts پیوسته زیاد می‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-NetAdapterStatistics' and confirm: ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero.",
+    "Confirm the original symptom is gone: CRC and runts keep increasing",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/lan-topology.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شمارنده خطای بالا روی اینترفیس",
+     "en": "Illustrative diagram for High error counters on an interface"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "CRC errors",
+    "runts",
+    "giants",
+    "input errors"
+   ],
+   "en": [
+    "CRC errors",
+    "runts",
+    "giants",
+    "input errors"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "NET-020",
+  "category_id": "NET",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "قطعی متناوب اتصال به یک هاست خاص",
+   "en": "Intermittent connectivity to a single host"
+  },
+  "summary": {
+   "fa": "فقط یک هاست در دسترس نیست و بقیه سگمنت سالم است؛ مشکل در همان مقصد یا مسیر آن است.",
+   "en": "Only one host is unreachable while the rest of the segment is healthy; the fault is at that destination or its path."
+  },
+  "symptoms": {
+   "fa": [
+    "فقط یک سرور در دسترس نیست",
+    "پینگ متناوب Timeout می‌دهد",
+    "سایر سرویس‌ها از همان سگمنت سالم‌اند"
+   ],
+   "en": [
+    "Only one server is unreachable",
+    "Pings time out intermittently",
+    "Other services on the same segment are fine"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "کارت شبکه یا کابل همان هاست مشکل دارد",
+    "ACL یا فایروال روی همان مقصد اعمال شده است"
+   ],
+   "en": [
+    "That host NIC or cable is faulty",
+    "An ACL or firewall applies to that destination"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی فیزیکی به کابل و پورت سوئیچ",
+    "نام و شماره پورت سوئیچ و VLAN آن"
+   ],
+   "en": [
+    "Physical access to the cable and switch port",
+    "Switch port name/number and its VLAN"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: فقط یک سرور در دسترس نیست",
+    "اجرا کنید: ping -n 20 <host> — نتیجه مورد انتظار: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "اجرا کنید: tracert -d -h 15 8.8.8.8 — نتیجه مورد انتظار: Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: کارت شبکه یا کابل همان هاست مشکل دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Only one server is unreachable",
+    "Run: ping -n 20 <host> — expected result: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Run: tracert -d -h 15 8.8.8.8 — expected result: Hops appear in order with reasonably increasing latency to the destination.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Match the abnormal result to the likely causes: That host NIC or cable is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.ping",
+    "shell": "cmd",
+    "syntax": "ping -n 20 <host>",
+    "purpose": {
+     "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+     "en": "Measures reachability, RTT and loss to a destination."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+     "en": "Twenty replies with stable RTT and no 'Request timed out'."
+    },
+    "error": {
+     "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+     "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+    },
+    "next": {
+     "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+     "en": "Test the gateway first, then the destination."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.tracert",
+    "shell": "cmd",
+    "syntax": "tracert -d -h 15 8.8.8.8",
+    "purpose": {
+     "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+     "en": "Traces the path hop by hop without name resolution."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+     "en": "Hops appear in order with reasonably increasing latency to the destination."
+    },
+    "error": {
+     "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+     "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+    },
+    "next": {
+     "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+     "en": "Use pathping for a per-hop loss analysis."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "routing",
+     "wan"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "کابل و کارت شبکه مقصد را بررسی کنید",
+    "ACL و فایروال مسیر را بازبینی کنید"
+   ],
+   "en": [
+    "Check the destination cable and NIC",
+    "Review the ACL and firewall on the path"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «ping -n 20 <host>» را اجرا و تأیید کنید: ۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: فقط یک سرور در دسترس نیست",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'ping -n 20 <host>' and confirm: Twenty replies with stable RTT and no 'Request timed out'.",
+    "Confirm the original symptom is gone: Only one server is unreachable",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "اگر پورت یا VLAN را تغییر دادید، پیکربندی قبلی را بازگردانید"
+   ],
+   "en": [
+    "If you changed a port or VLAN, restore the previous configuration"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از تغییر پورت، VLAN و وضعیت آن را ثبت کنید",
+    "از تست Cable Certification روی مسیرهای مشکوک استفاده کنید"
+   ],
+   "en": [
+    "Record the port, VLAN and state before changing them",
+    "Use cable certification on suspect runs"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر لایه ۱ و ۲ اثبات شد و مشکل باقی ماند، به تیم شبکه برای بررسی سوئیچ و Spanning Tree ارجاع دهید.",
+   "en": "If layers 1 and 2 are proven and the fault remains, escalate to the network team for switch and spanning-tree review."
+  },
+  "images": [
+   {
+    "file": "diagrams/vlan-routing.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با قطعی متناوب اتصال به یک هاست خاص",
+     "en": "Illustrative diagram for Intermittent connectivity to a single host"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows networking",
+    "url": "https://learn.microsoft.com/en-us/windows-server/networking/"
+   },
+   {
+    "title": "IEEE 802.1Q VLAN tagging",
+    "url": "https://www.ieee802.org/1/pages/802.1Q.html"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "intermittent",
+    "single host",
+    "packet loss",
+    "ACL"
+   ],
+   "en": [
+    "intermittent",
+    "single host",
+    "packet loss",
+    "ACL"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

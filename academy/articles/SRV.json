@@ -1,0 +1,4767 @@
+[
+ {
+  "id": "SRV-001",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "پاسخ سرور به Ping ولی بسته بودن پورت",
+   "en": "Server responds to ping but the port is closed"
+  },
+  "summary": {
+   "fa": "سرور به Ping پاسخ می‌دهد ولی پورت سرویس بسته است.",
+   "en": "The server answers ping but the service port is closed."
+  },
+  "symptoms": {
+   "fa": [
+    "پینگ موفق و اتصال سرویس Refused است",
+    "TCP پورت در حالت Listen نیست",
+    "سرویس روی سرور متوقف است"
+   ],
+   "en": [
+    "Ping succeeds and the service connection is refused",
+    "The TCP port is not listening",
+    "The service is stopped on the server"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرویس متوقف یا Disabled است",
+    "فایروال پورت را بلاک می‌کند"
+   ],
+   "en": [
+    "The service is stopped or disabled",
+    "The firewall blocks the port"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: پینگ موفق و اتصال سرویس Refused است",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: netstat -ano | findstr :443 — نتیجه مورد انتظار: خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرویس متوقف یا Disabled است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Ping succeeds and the service connection is refused",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: netstat -ano | findstr :443 — expected result: LISTENING/ESTABLISHED lines appear with the PID at the end.",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Match the abnormal result to the likely causes: The service is stopped or disabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_ano",
+    "shell": "cmd",
+    "syntax": "netstat -ano | findstr :443",
+    "purpose": {
+     "fa": "یافتن فرآیند صاحب یک پورت باز یا اتصال.",
+     "en": "Finds the process owning an open port or connection."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+     "en": "LISTENING/ESTABLISHED lines appear with the PID at the end."
+    },
+    "error": {
+     "fa": "پورت LISTENING بدون فرآیند شناخته‌شده نشانه سرویس ناشناس یا بدافزار است.",
+     "en": "A listening port with an unknown process indicates an unknown service or malware."
+    },
+    "next": {
+     "fa": "PID را با tasklist /svc یا Get-Process -Id تطبیق دهید.",
+     "en": "Match the PID with tasklist /svc or Get-Process -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "services.msc",
+   "wf.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "سرویس را شروع و نوع شروع را اصلاح کنید",
+    "قانون فایروال پورت را بررسی کنید"
+   ],
+   "en": [
+    "Start the service and fix the start type",
+    "Check the firewall rule for the port"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: پینگ موفق و اتصال سرویس Refused است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: Ping succeeds and the service connection is refused",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پاسخ سرور به Ping ولی بسته بودن پورت",
+     "en": "Illustrative diagram for Server responds to ping but the port is closed"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "port closed",
+    "service down",
+    "listen",
+    "firewall"
+   ],
+   "en": [
+    "port closed",
+    "service down",
+    "listen",
+    "firewall"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-002",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "استارت نشدن سرویس (وابستگی)",
+   "en": "Windows service fails to start (dependency)"
+  },
+  "summary": {
+   "fa": "سرویس با خطای 1068 یا 1053 شروع نمی‌شود چون وابستگی یا Timeout دارد.",
+   "en": "The service fails to start with error 1068 or 1053 because of a dependency or timeout."
+  },
+  "symptoms": {
+   "fa": [
+    "سرویس با خطای 1068 متوقف می‌شود",
+    "خطای 1053 در Event Log ثبت می‌شود",
+    "سرویس وابسته در حال اجرا نیست"
+   ],
+   "en": [
+    "The service stops with error 1068",
+    "Error 1053 appears in the event log",
+    "A dependent service is not running"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرویس وابسته متوقف است",
+    "حساب سرویس اجازه Log on as a service ندارد"
+   ],
+   "en": [
+    "A dependency is stopped",
+    "The account lacks log-on-as-service rights"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: سرویس با خطای 1068 متوقف می‌شود",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "اجرا کنید: sc query <service> & sc qc <service> — نتیجه مورد انتظار: STATE = 4 RUNNING و BINARY_PATH_NAME به فایل موجود اشاره می‌کند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرویس وابسته متوقف است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The service stops with error 1068",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Run: sc query <service> & sc qc <service> — expected result: STATE = 4 RUNNING and BINARY_PATH_NAME points to an existing file.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: A dependency is stopped",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.sc_query",
+    "shell": "cmd",
+    "syntax": "sc query <service> & sc qc <service>",
+    "purpose": {
+     "fa": "نمایش وضعیت و پیکربندی سرویس شامل مسیر فایل اجرایی.",
+     "en": "Shows service state and configuration including the binary path."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "STATE = 4 RUNNING و BINARY_PATH_NAME به فایل موجود اشاره می‌کند.",
+     "en": "STATE = 4 RUNNING and BINARY_PATH_NAME points to an existing file."
+    },
+    "error": {
+     "fa": "STATE = 1 STOPPED یا مسیر نامعتبر یعنی سرویس اجرا نمی‌شود.",
+     "en": "STATE = 1 STOPPED or an invalid path means the service cannot run."
+    },
+    "next": {
+     "fa": "خطای سرویس را در Event Viewer با Get-WinEvent بررسی کنید.",
+     "en": "Check the service error with Get-WinEvent."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "services.msc",
+   "eventvwr.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "وابستگی‌ها را به ترتیب شروع کنید",
+    "مجوز و رمز حساب سرویس را اصلاح کنید"
+   ],
+   "en": [
+    "Start dependencies in order",
+    "Fix the service account rights and password"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType» را اجرا و تأیید کنید: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: سرویس با خطای 1068 متوقف می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType' and confirm: Status = Running and StartType = Automatic for critical services.",
+    "Confirm the original symptom is gone: The service stops with error 1068",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با استارت نشدن سرویس (وابستگی)",
+     "en": "Illustrative diagram for Windows service fails to start (dependency)"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "1068",
+    "1053",
+    "dependency",
+    "service account"
+   ],
+   "en": [
+    "1068",
+    "1053",
+    "dependency",
+    "service account"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-003",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "منقضی شدن پسورد اکانت سرویس",
+   "en": "Service account password expired"
+  },
+  "summary": {
+   "fa": "پسورد حساب سرویس منقضی شده و سرویس‌ها بعد از تغییر سیاست رمز از کار می‌افتند.",
+   "en": "The service account password expired and services fail after a password policy change."
+  },
+  "symptoms": {
+   "fa": [
+    "چند سرویس هم‌زمان متوقف شده‌اند",
+    "رویداد logon failure برای حساب سرویس ثبت می‌شود",
+    "تغییر رمز حساب نزدیک حادثه بوده است"
+   ],
+   "en": [
+    "Several services stopped at once",
+    "Logon failure events appear for the service account",
+    "The account password changed near the incident"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سیاست انقضای رمز روی حساب سرویس اعمال شده است",
+    "رمز در سرویس‌ها به‌روز نشده است"
+   ],
+   "en": [
+    "Password expiry applies to the service account",
+    "The password was not updated in the services"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: چند سرویس هم‌زمان متوقف شده‌اند",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "اجرا کنید: sc query <service> & sc qc <service> — نتیجه مورد انتظار: STATE = 4 RUNNING و BINARY_PATH_NAME به فایل موجود اشاره می‌کند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سیاست انقضای رمز روی حساب سرویس اعمال شده است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Several services stopped at once",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Run: sc query <service> & sc qc <service> — expected result: STATE = 4 RUNNING and BINARY_PATH_NAME points to an existing file.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: Password expiry applies to the service account",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.sc_query",
+    "shell": "cmd",
+    "syntax": "sc query <service> & sc qc <service>",
+    "purpose": {
+     "fa": "نمایش وضعیت و پیکربندی سرویس شامل مسیر فایل اجرایی.",
+     "en": "Shows service state and configuration including the binary path."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "STATE = 4 RUNNING و BINARY_PATH_NAME به فایل موجود اشاره می‌کند.",
+     "en": "STATE = 4 RUNNING and BINARY_PATH_NAME points to an existing file."
+    },
+    "error": {
+     "fa": "STATE = 1 STOPPED یا مسیر نامعتبر یعنی سرویس اجرا نمی‌شود.",
+     "en": "STATE = 1 STOPPED or an invalid path means the service cannot run."
+    },
+    "next": {
+     "fa": "خطای سرویس را در Event Viewer با Get-WinEvent بررسی کنید.",
+     "en": "Check the service error with Get-WinEvent."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "services.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "رمز حساب را در همه سرویس‌ها به‌روز کنید",
+    "حساب سرویس را از انقضای رمز مستثنا کنید"
+   ],
+   "en": [
+    "Update the password in every service",
+    "Exempt the service account from expiry"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType» را اجرا و تأیید کنید: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: چند سرویس هم‌زمان متوقف شده‌اند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType' and confirm: Status = Running and StartType = Automatic for critical services.",
+    "Confirm the original symptom is gone: Several services stopped at once",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با منقضی شدن پسورد اکانت سرویس",
+     "en": "Illustrative diagram for Service account password expired"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "service account",
+    "password expiry",
+    "logon failure",
+    "1069"
+   ],
+   "en": [
+    "service account",
+    "password expiry",
+    "logon failure",
+    "1069"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-004",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "CPU بالای مداوم روی سرور",
+   "en": "Sustained high CPU on a server"
+  },
+  "summary": {
+   "fa": "CPU سرور به‌طور مداوم بالای ۹۰ درصد است و فرآیند مقصر مشخص نیست.",
+   "en": "Server CPU stays above 90% and the culprit is not obvious."
+  },
+  "symptoms": {
+   "fa": [
+    "CPU پیوسته بالای ۹۰٪ است",
+    "پاسخ سرویس‌ها کند شده است",
+    "Task Manager فرآیند مشخصی نشان نمی‌دهد"
+   ],
+   "en": [
+    "CPU stays above 90%",
+    "Service response is slow",
+    "Task Manager shows no obvious process"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرویس یا برنامه در لوپ است",
+    "کوئری یا Job سنگین در حال اجراست"
+   ],
+   "en": [
+    "A service or app is looping",
+    "A heavy query or job is running"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: CPU پیوسته بالای ۹۰٪ است",
+    "اجرا کنید: Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS — نتیجه مورد انتظار: فهرست فرآیندها با CPU و حافظه نزولی است.",
+    "اجرا کنید: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — نتیجه مورد انتظار: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "اجرا کنید: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — نتیجه مورد انتظار: فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرویس یا برنامه در لوپ است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: CPU stays above 90%",
+    "Run: Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS — expected result: Processes are listed by CPU and memory descending.",
+    "Run: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — expected result: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Run: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — expected result: The top 15 processes are listed by memory use.",
+    "Match the abnormal result to the likely causes: A service or app is looping",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-process",
+    "shell": "powershell",
+    "syntax": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS",
+    "purpose": {
+     "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس زمان CPU.",
+     "en": "Finds the top processes by CPU time."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست فرآیندها با CPU و حافظه نزولی است.",
+     "en": "Processes are listed by CPU and memory descending."
+    },
+    "error": {
+     "fa": "CPU تجمعی بالا در یک سرویس نشانه لوپ یا بار غیرعادی است.",
+     "en": "High cumulative CPU in one service indicates a loop or abnormal load."
+    },
+    "next": {
+     "fa": "برای نمونه‌گیری لحظه‌ای از Get-Counter استفاده کنید.",
+     "en": "Use Get-Counter for instantaneous sampling."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "cpu",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-counter",
+    "shell": "powershell",
+    "syntax": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5",
+    "purpose": {
+     "fa": "نمونه‌گیری کارایی CPU و حافظه در چند بازه.",
+     "en": "Samples CPU and memory performance over several intervals."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+     "en": "Five samples are stable and Available MBytes is above the warning threshold."
+    },
+    "error": {
+     "fa": "مقدار پیوسته ۱۰۰٪ CPU یا حافظه کمتر از ۵۰۰MB نیاز به بررسی فوری دارد.",
+     "en": "Sustained 100% CPU or under 500 MB free needs immediate review."
+    },
+    "next": {
+     "fa": "برای دیسک و شبکه نام کانتر مربوطه را اضافه کنید.",
+     "en": "Add disk and network counters as needed."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "cpu",
+     "memory"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-cim-process",
+    "shell": "powershell",
+    "syntax": "Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize",
+    "purpose": {
+     "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس حافظه کاری.",
+     "en": "Finds the top processes by working set."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+     "en": "The top 15 processes are listed by memory use."
+    },
+    "error": {
+     "fa": "یک فرآیند ناشناس با رشد مداوم حافظه نشانه نشتی یا بدافزار است.",
+     "en": "An unknown process with steadily growing memory indicates a leak or malware."
+    },
+    "next": {
+     "fa": "مسیر فایل اجرایی را با Select-Object ExecutablePath بررسی کنید.",
+     "en": "Check ExecutablePath with Select-Object ExecutablePath."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "cpu",
+     "memory",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "perfmon.msc",
+   "resmon.exe"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "فرآیند پرمصرف را با CPU تجمعی پیدا کنید",
+    "Job یا سرویس مقصر را محدود یا ری‌استارت کنید"
+   ],
+   "en": [
+    "Find the top process by cumulative CPU",
+    "Throttle or restart the culprit job or service"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS» را اجرا و تأیید کنید: فهرست فرآیندها با CPU و حافظه نزولی است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: CPU پیوسته بالای ۹۰٪ است",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS' and confirm: Processes are listed by CPU and memory descending.",
+    "Confirm the original symptom is gone: CPU stays above 90%",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با CPU بالای مداوم روی سرور",
+     "en": "Illustrative diagram for Sustained high CPU on a server"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "high CPU",
+    "processor time",
+    "runaway process",
+    "performance"
+   ],
+   "en": [
+    "high CPU",
+    "processor time",
+    "runaway process",
+    "performance"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-005",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "نشتی حافظه و کمبود RAM",
+   "en": "Memory leak and low available memory"
+  },
+  "summary": {
+   "fa": "حافظه آزاد سرور کاهش می‌یابد تا سیستم Swap کند و سرویس‌ها کند شوند.",
+   "en": "Free server memory falls until the system swaps and services slow down."
+  },
+  "symptoms": {
+   "fa": [
+    "Available MBytes پیوسته کاهش می‌یابد",
+    "Hard Faults و Page File بالا است",
+    "یک فرآیند مرتب رشد می‌کند"
+   ],
+   "en": [
+    "Available MBytes keeps falling",
+    "Hard faults and page file use are high",
+    "One process grows continuously"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "نشتی حافظه در سرویس یا برنامه",
+    "تعداد Session یا Cache بیش از ظرفیت است"
+   ],
+   "en": [
+    "A memory leak in a service or app",
+    "Sessions or cache exceed capacity"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Available MBytes پیوسته کاهش می‌یابد",
+    "اجرا کنید: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — نتیجه مورد انتظار: فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+    "اجرا کنید: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — نتیجه مورد انتظار: مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+    "اجرا کنید: Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS — نتیجه مورد انتظار: فهرست فرآیندها با CPU و حافظه نزولی است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: نشتی حافظه در سرویس یا برنامه",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Available MBytes keeps falling",
+    "Run: Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize — expected result: The top 15 processes are listed by memory use.",
+    "Run: Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5 — expected result: Five samples are stable and Available MBytes is above the warning threshold.",
+    "Run: Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS — expected result: Processes are listed by CPU and memory descending.",
+    "Match the abnormal result to the likely causes: A memory leak in a service or app",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-cim-process",
+    "shell": "powershell",
+    "syntax": "Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize",
+    "purpose": {
+     "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس حافظه کاری.",
+     "en": "Finds the top processes by working set."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+     "en": "The top 15 processes are listed by memory use."
+    },
+    "error": {
+     "fa": "یک فرآیند ناشناس با رشد مداوم حافظه نشانه نشتی یا بدافزار است.",
+     "en": "An unknown process with steadily growing memory indicates a leak or malware."
+    },
+    "next": {
+     "fa": "مسیر فایل اجرایی را با Select-Object ExecutablePath بررسی کنید.",
+     "en": "Check ExecutablePath with Select-Object ExecutablePath."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "cpu",
+     "memory",
+     "perf"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-counter",
+    "shell": "powershell",
+    "syntax": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5",
+    "purpose": {
+     "fa": "نمونه‌گیری کارایی CPU و حافظه در چند بازه.",
+     "en": "Samples CPU and memory performance over several intervals."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+     "en": "Five samples are stable and Available MBytes is above the warning threshold."
+    },
+    "error": {
+     "fa": "مقدار پیوسته ۱۰۰٪ CPU یا حافظه کمتر از ۵۰۰MB نیاز به بررسی فوری دارد.",
+     "en": "Sustained 100% CPU or under 500 MB free needs immediate review."
+    },
+    "next": {
+     "fa": "برای دیسک و شبکه نام کانتر مربوطه را اضافه کنید.",
+     "en": "Add disk and network counters as needed."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "perf",
+     "cpu",
+     "memory"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-process",
+    "shell": "powershell",
+    "syntax": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS",
+    "purpose": {
+     "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس زمان CPU.",
+     "en": "Finds the top processes by CPU time."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست فرآیندها با CPU و حافظه نزولی است.",
+     "en": "Processes are listed by CPU and memory descending."
+    },
+    "error": {
+     "fa": "CPU تجمعی بالا در یک سرویس نشانه لوپ یا بار غیرعادی است.",
+     "en": "High cumulative CPU in one service indicates a loop or abnormal load."
+    },
+    "next": {
+     "fa": "برای نمونه‌گیری لحظه‌ای از Get-Counter استفاده کنید.",
+     "en": "Use Get-Counter for instantaneous sampling."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "cpu",
+     "perf"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "perfmon.msc",
+   "resmon.exe"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "فرآیند با رشد پایدار Working Set را پیدا کنید",
+    "سرویس را ری‌استارت و نشتی را به سازنده گزارش کنید"
+   ],
+   "en": [
+    "Find the process with steadily growing working set",
+    "Restart the service and report the leak to the vendor"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize» را اجرا و تأیید کنید: فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Available MBytes پیوسته کاهش می‌یابد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize' and confirm: The top 15 processes are listed by memory use.",
+    "Confirm the original symptom is gone: Available MBytes keeps falling",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با نشتی حافظه و کمبود RAM",
+     "en": "Illustrative diagram for Memory leak and low available memory"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "memory leak",
+    "available memory",
+    "working set",
+    "paging"
+   ],
+   "en": [
+    "memory leak",
+    "available memory",
+    "working set",
+    "paging"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-006",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "beginner",
+  "title": {
+   "fa": "پر شدن درایو سیستم",
+   "en": "System volume is full"
+  },
+  "summary": {
+   "fa": "درایو سیستم پر شده و آپدیت‌ها و لاگ‌ها با خطا متوقف می‌شوند.",
+   "en": "The system volume is full and updates and logging fail."
+  },
+  "symptoms": {
+   "fa": [
+    "درایو C فضای آزاد ندارد",
+    "Windows Update با خطا متوقف می‌شود",
+    "هشدار Low Disk Space ثبت می‌شود"
+   ],
+   "en": [
+    "Drive C has no free space",
+    "Windows Update fails",
+    "A low disk space warning is logged"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فایل‌های لاگ یا Temp انباشته شده‌اند",
+    "WinSxS یا Update Cache بزرگ شده است"
+   ],
+   "en": [
+    "Log or temp files accumulated",
+    "WinSxS or the update cache grew"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: درایو C فضای آزاد ندارد",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "اجرا کنید: Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size — نتیجه مورد انتظار: OperationalStatus = Online و HealthStatus = Healthy.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فایل‌های لاگ یا Temp انباشته شده‌اند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Drive C has no free space",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Run: Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size — expected result: OperationalStatus = Online and HealthStatus = Healthy.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: Log or temp files accumulated",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-disk",
+    "shell": "powershell",
+    "syntax": "Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size",
+    "purpose": {
+     "fa": "نمایش دیسک‌های فیزیکی و وضعیت سلامت آن‌ها.",
+     "en": "Shows physical disks and their health."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OperationalStatus = Online و HealthStatus = Healthy.",
+     "en": "OperationalStatus = Online and HealthStatus = Healthy."
+    },
+    "error": {
+     "fa": "Offline یا Warning یعنی مشکل SAN، کابل یا دیسک.",
+     "en": "Offline or Warning means a SAN, cabling or disk problem."
+    },
+    "next": {
+     "fa": "برای جزئیات SMART از Get-PhysicalDisk | Get-StorageReliabilityCounter استفاده کنید.",
+     "en": "Use Get-PhysicalDisk | Get-StorageReliabilityCounter for SMART data."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "diskmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "فایل‌های Temp و لاگ قدیمی را پاک کنید",
+    "Cleanup و فشرده‌سازی Update Cache را اجرا کنید"
+   ],
+   "en": [
+    "Clear old temp and log files",
+    "Run cleanup and component store compaction"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}» را اجرا و تأیید کنید: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: درایو C فضای آزاد ندارد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}' and confirm: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Confirm the original symptom is gone: Drive C has no free space",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پر شدن درایو سیستم",
+     "en": "Illustrative diagram for System volume is full"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "disk full",
+    "C drive",
+    "low space",
+    "cleanup"
+   ],
+   "en": [
+    "disk full",
+    "C drive",
+    "low space",
+    "cleanup"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-007",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "خرابی سرویس Event Log",
+   "en": "Event Log service is corrupted"
+  },
+  "summary": {
+   "fa": "سرویس Event Log خراب است و Event Viewer باز نمی‌شود یا لاگ‌ها خالی‌اند.",
+   "en": "The Event Log service is corrupted and Event Viewer fails or logs are empty."
+  },
+  "symptoms": {
+   "fa": [
+    "Event Viewer خطای سرویس می‌دهد",
+    "لاگ‌های System و Application خالی‌اند",
+    "سرویس EventLog شروع نمی‌شود"
+   ],
+   "en": [
+    "Event Viewer reports a service error",
+    "System and Application logs are empty",
+    "The EventLog service does not start"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فایل لاگ یا کلید رجیستری خراب است",
+    "فضای دیسک یا مجوز فایل مشکل دارد"
+   ],
+   "en": [
+    "A log file or registry key is corrupt",
+    "Disk space or file permissions are wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Event Viewer خطای سرویس می‌دهد",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: wevtutil qe System /c:20 /rd:true /f:text — نتیجه مورد انتظار: فهرست رویدادها از جدید به قدیم با Event ID و Source دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فایل لاگ یا کلید رجیستری خراب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Event Viewer reports a service error",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: wevtutil qe System /c:20 /rd:true /f:text — expected result: Events are listed newest first with Event ID and Source.",
+    "Match the abnormal result to the likely causes: A log file or registry key is corrupt",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.wevtutil",
+    "shell": "cmd",
+    "syntax": "wevtutil qe System /c:20 /rd:true /f:text",
+    "purpose": {
+     "fa": "خواندن ۲۰ رویداد آخر System به‌صورت متن ساده.",
+     "en": "Reads the last 20 System events as plain text."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "فهرست رویدادها از جدید به قدیم با Event ID و Source دیده می‌شود.",
+     "en": "Events are listed newest first with Event ID and Source."
+    },
+    "error": {
+     "fa": "خطای access denied یعنی باید با دسترسی admin اجرا شود.",
+     "en": "'Access denied' means it must run elevated."
+    },
+    "next": {
+     "fa": "برای فیلتر دقیق‌تر از Get-WinEvent استفاده کنید.",
+     "en": "Use Get-WinEvent for precise filtering."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "eventvwr.msc",
+   "services.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "وضعیت سرویس و فضای دیسک را بررسی کنید",
+    "لاگ‌های خراب را با wevtutil بازسازی کنید"
+   ],
+   "en": [
+    "Check service state and disk space",
+    "Rebuild the corrupt logs with wevtutil"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType» را اجرا و تأیید کنید: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Event Viewer خطای سرویس می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType' and confirm: Status = Running and StartType = Automatic for critical services.",
+    "Confirm the original symptom is gone: Event Viewer reports a service error",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با خرابی سرویس Event Log",
+     "en": "Illustrative diagram for Event Log service is corrupted"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Event Log",
+    "eventvwr",
+    "corrupt log",
+    "wevtutil"
+   ],
+   "en": [
+    "Event Log",
+    "eventvwr",
+    "corrupt log",
+    "wevtutil"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-008",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "شکست Replication اکتیو دایرکتوری",
+   "en": "Active Directory replication fails"
+  },
+  "summary": {
+   "fa": "Replication اکتیو دایرکتوری بین DCها شکست می‌خورد و تغییرات منتشر نمی‌شوند.",
+   "en": "Active Directory replication fails between DCs and changes are not published."
+  },
+  "symptoms": {
+   "fa": [
+    "dcdiag خطای replication نشان می‌دهد",
+    "کاربر جدید روی بعضی DCها دیده نمی‌شود",
+    "خطای RPC یا 8524 در لاگ است"
+   ],
+   "en": [
+    "dcdiag reports replication errors",
+    "A new user is missing on some DCs",
+    "An RPC or 8524 error is logged"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "شبکه یا DNS بین DCها مشکل دارد",
+    "زمان DCها هم‌خوان نیست"
+   ],
+   "en": [
+    "Network or DNS between DCs is broken",
+    "DC clocks differ"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: dcdiag خطای replication نشان می‌دهد",
+    "اجرا کنید: repadmin /replsummary — نتیجه مورد انتظار: همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+    "اجرا کنید: dcdiag /test:dns /v — نتیجه مورد انتظار: همه تست‌ها PASS و رکوردهای SRV کامل است.",
+    "اجرا کنید: w32tm /query /status — نتیجه مورد انتظار: Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: شبکه یا DNS بین DCها مشکل دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: dcdiag reports replication errors",
+    "Run: repadmin /replsummary — expected result: All DCs show a small largest delta and zero failures.",
+    "Run: dcdiag /test:dns /v — expected result: All tests PASS and the SRV records are complete.",
+    "Run: w32tm /query /status — expected result: Source is a valid DC or NTP server and the offset is a few seconds at most.",
+    "Match the abnormal result to the likely causes: Network or DNS between DCs is broken",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.repadmin",
+    "shell": "cmd",
+    "syntax": "repadmin /replsummary",
+    "purpose": {
+     "fa": "خلاصه وضعیت Replication بین Domain Controllerها.",
+     "en": "Summarises replication health between domain controllers."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+     "en": "All DCs show a small largest delta and zero failures."
+    },
+    "error": {
+     "fa": "خطای 8524 یا RPC error یعنی شبکه، DNS یا زمان بین DCها مشکل دارد.",
+     "en": "Error 8524 or RPC errors point to network, DNS or time between DCs."
+    },
+    "next": {
+     "fa": "برای جزئیات از repadmin /showrepl استفاده کنید.",
+     "en": "Use repadmin /showrepl for detail."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "ad",
+     "replication"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.dcdiag",
+    "shell": "cmd",
+    "syntax": "dcdiag /test:dns /v",
+    "purpose": {
+     "fa": "اجرای تست‌های تشخیصی DNS روی Domain Controller.",
+     "en": "Runs DNS diagnostic tests on a domain controller."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "همه تست‌ها PASS و رکوردهای SRV کامل است.",
+     "en": "All tests PASS and the SRV records are complete."
+    },
+    "error": {
+     "fa": "FAIL در RegisterInDNS یا Missing SRV یعنی رکوردهای دامنه ناقص‌اند.",
+     "en": "FAIL in RegisterInDNS or missing SRV records means incomplete domain records."
+    },
+    "next": {
+     "fa": "سرویس Netlogon و زون _msdcs را بررسی کنید.",
+     "en": "Check the Netlogon service and the _msdcs zone."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "ad",
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.w32tm",
+    "shell": "cmd",
+    "syntax": "w32tm /query /status",
+    "purpose": {
+     "fa": "نمایش منبع زمان، آخرین همگام‌سازی و Offset ساعت.",
+     "en": "Shows the time source, last sync and clock offset."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+     "en": "Source is a valid DC or NTP server and the offset is a few seconds at most."
+    },
+    "error": {
+     "fa": "Offset بزرگ یا Source = Local CMOS Clock یعنی همگام‌سازی زمان قطع است.",
+     "en": "A large offset or Source = Local CMOS Clock means time sync is broken."
+    },
+    "next": {
+     "fa": "برای همگام‌سازی فوری w32tm /resync /force را اجرا کنید.",
+     "en": "Run w32tm /resync /force for an immediate sync."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "time",
+     "kerberos"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "Replication را با repadmin بررسی و اجبار کنید",
+    "DNS، زمان و پورت‌های RPC را اصلاح کنید"
+   ],
+   "en": [
+    "Check and force replication with repadmin",
+    "Fix DNS, time and RPC ports"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «repadmin /replsummary» را اجرا و تأیید کنید: همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: dcdiag خطای replication نشان می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'repadmin /replsummary' and confirm: All DCs show a small largest delta and zero failures.",
+    "Confirm the original symptom is gone: dcdiag reports replication errors",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست Replication اکتیو دایرکتوری",
+     "en": "Illustrative diagram for Active Directory replication fails"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "AD replication",
+    "repadmin",
+    "8524",
+    "RPC",
+    "DC"
+   ],
+   "en": [
+    "AD replication",
+    "repadmin",
+    "8524",
+    "RPC",
+    "DC"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-009",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "Share نشدن SYSVOL و NETLOGON",
+   "en": "SYSVOL and NETLOGON are not shared"
+  },
+  "summary": {
+   "fa": "SYSVOL و NETLOGON به اشتراک گذاشته نمی‌شوند و Group Policy اعمال نمی‌شود.",
+   "en": "SYSVOL and NETLOGON are not shared and Group Policy does not apply."
+  },
+  "symptoms": {
+   "fa": [
+    "gpresult هیچ GPOای نشان نمی‌دهد",
+    "کلاینت خطای دسترسی به SYSVOL می‌دهد",
+    "سرویس Netlogon متوقف است"
+   ],
+   "en": [
+    "gpresult shows no GPOs",
+    "Clients cannot access SYSVOL",
+    "The Netlogon service is stopped"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرویس Netlogon یا DFSR متوقف است",
+    "Replication SYSVOL شکست خورده است"
+   ],
+   "en": [
+    "Netlogon or DFSR is stopped",
+    "SYSVOL replication failed"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: gpresult هیچ GPOای نشان نمی‌دهد",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "اجرا کنید: gpresult /r /scope:computer — نتیجه مورد انتظار: GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+    "اجرا کنید: repadmin /replsummary — نتیجه مورد انتظار: همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرویس Netlogon یا DFSR متوقف است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: gpresult shows no GPOs",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Run: gpresult /r /scope:computer — expected result: The expected GPO appears under Applied Group Policy Objects.",
+    "Run: repadmin /replsummary — expected result: All DCs show a small largest delta and zero failures.",
+    "Match the abnormal result to the likely causes: Netlogon or DFSR is stopped",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.gpresult",
+    "shell": "cmd",
+    "syntax": "gpresult /r /scope:computer",
+    "purpose": {
+     "fa": "نمایش GPOهای اعمال‌شده و رد‌شده روی کامپیوتر.",
+     "en": "Shows applied and filtered GPOs for the computer."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+     "en": "The expected GPO appears under Applied Group Policy Objects."
+    },
+    "error": {
+     "fa": "GPO در Denied (Filtering) است یا کاربر در OU درست نیست.",
+     "en": "The GPO is Denied (filtered) or the object is in the wrong OU."
+    },
+    "next": {
+     "fa": "برای خروجی کامل HTML از gpresult /h report.html استفاده کنید.",
+     "en": "Use gpresult /h report.html for a full HTML report."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "gpo"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.repadmin",
+    "shell": "cmd",
+    "syntax": "repadmin /replsummary",
+    "purpose": {
+     "fa": "خلاصه وضعیت Replication بین Domain Controllerها.",
+     "en": "Summarises replication health between domain controllers."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+     "en": "All DCs show a small largest delta and zero failures."
+    },
+    "error": {
+     "fa": "خطای 8524 یا RPC error یعنی شبکه، DNS یا زمان بین DCها مشکل دارد.",
+     "en": "Error 8524 or RPC errors point to network, DNS or time between DCs."
+    },
+    "next": {
+     "fa": "برای جزئیات از repadmin /showrepl استفاده کنید.",
+     "en": "Use repadmin /showrepl for detail."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "ad",
+     "replication"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "services.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "سرویس Netlogon و DFSR را شروع کنید",
+    "Replication SYSVOL را بازیابی کنید"
+   ],
+   "en": [
+    "Start the Netlogon and DFSR services",
+    "Recover SYSVOL replication"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType» را اجرا و تأیید کنید: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: gpresult هیچ GPOای نشان نمی‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType' and confirm: Status = Running and StartType = Automatic for critical services.",
+    "Confirm the original symptom is gone: gpresult shows no GPOs",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با Share نشدن SYSVOL و NETLOGON",
+     "en": "Illustrative diagram for SYSVOL and NETLOGON are not shared"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "SYSVOL",
+    "NETLOGON",
+    "GPO",
+    "DFSR"
+   ],
+   "en": [
+    "SYSVOL",
+    "NETLOGON",
+    "GPO",
+    "DFSR"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-010",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "پاسخ ندادن DC به LDAP",
+   "en": "Domain controller does not answer LDAP"
+  },
+  "summary": {
+   "fa": "Domain Controller به LDAP پاسخ نمی‌دهد و Bindهای دامنه Timeout می‌شوند.",
+   "en": "The domain controller does not answer LDAP and domain binds time out."
+  },
+  "symptoms": {
+   "fa": [
+    "LDAP روی 389 یا 636 Timeout می‌شود",
+    "ورود دامنه کند یا ناموفق است",
+    "DC دیگر سالم است"
+   ],
+   "en": [
+    "LDAP on 389 or 636 times out",
+    "Domain logon is slow or fails",
+    "Another DC is healthy"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرویس NTDS یا LDAP متوقف است",
+    "گواهی LDAPS منقضی شده است"
+   ],
+   "en": [
+    "The NTDS or LDAP service is stopped",
+    "The LDAPS certificate expired"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: LDAP روی 389 یا 636 Timeout می‌شود",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: dcdiag /test:dns /v — نتیجه مورد انتظار: همه تست‌ها PASS و رکوردهای SRV کامل است.",
+    "اجرا کنید: klist — نتیجه مورد انتظار: Ticket krbtgt با زمان معتبر و بدون خطا دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرویس NTDS یا LDAP متوقف است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: LDAP on 389 or 636 times out",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: dcdiag /test:dns /v — expected result: All tests PASS and the SRV records are complete.",
+    "Run: klist — expected result: A krbtgt ticket appears valid and without errors.",
+    "Match the abnormal result to the likely causes: The NTDS or LDAP service is stopped",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.dcdiag",
+    "shell": "cmd",
+    "syntax": "dcdiag /test:dns /v",
+    "purpose": {
+     "fa": "اجرای تست‌های تشخیصی DNS روی Domain Controller.",
+     "en": "Runs DNS diagnostic tests on a domain controller."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "همه تست‌ها PASS و رکوردهای SRV کامل است.",
+     "en": "All tests PASS and the SRV records are complete."
+    },
+    "error": {
+     "fa": "FAIL در RegisterInDNS یا Missing SRV یعنی رکوردهای دامنه ناقص‌اند.",
+     "en": "FAIL in RegisterInDNS or missing SRV records means incomplete domain records."
+    },
+    "next": {
+     "fa": "سرویس Netlogon و زون _msdcs را بررسی کنید.",
+     "en": "Check the Netlogon service and the _msdcs zone."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "ad",
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.klist",
+    "shell": "cmd",
+    "syntax": "klist",
+    "purpose": {
+     "fa": "نمایش Ticketهای Kerberos و زمان انقضای آن‌ها.",
+     "en": "Shows Kerberos tickets and their expiry."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Ticket krbtgt با زمان معتبر و بدون خطا دیده می‌شود.",
+     "en": "A krbtgt ticket appears valid and without errors."
+    },
+    "error": {
+     "fa": "نبود Ticket یا خطای expired یعنی احراز هویت Kerberos کامل نشده است.",
+     "en": "No ticket or an expired ticket means Kerberos authentication did not complete."
+    },
+    "next": {
+     "fa": "برای پاک کردن Ticketها از klist purge استفاده کنید.",
+     "en": "Use klist purge to clear tickets."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ad",
+     "kerberos"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "سرویس NTDS و پورت‌های LDAP را بررسی کنید",
+    "گواهی LDAPS را تجدید کنید"
+   ],
+   "en": [
+    "Check the NTDS service and LDAP ports",
+    "Renew the LDAPS certificate"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed» را اجرا و تأیید کنید: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: LDAP روی 389 یا 636 Timeout می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed' and confirm: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Confirm the original symptom is gone: LDAP on 389 or 636 times out",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پاسخ ندادن DC به LDAP",
+     "en": "Illustrative diagram for Domain controller does not answer LDAP"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "LDAP",
+    "389",
+    "636",
+    "NTDS",
+    "LDAPS"
+   ],
+   "en": [
+    "LDAP",
+    "389",
+    "636",
+    "NTDS",
+    "LDAPS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-011",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "اختلاف زمان و شکست Kerberos",
+   "en": "Time skew breaks Kerberos"
+  },
+  "summary": {
+   "fa": "اختلاف زمان بین سرورها باعث شکست Kerberos و خطای clock skew می‌شود.",
+   "en": "Time skew between servers breaks Kerberos and raises clock-skew errors."
+  },
+  "symptoms": {
+   "fa": [
+    "ورود دامنه با خطای time skew شکست می‌خورد",
+    "w32tm اختلاف بزرگ نشان می‌دهد",
+    "Source روی Local CMOS Clock است"
+   ],
+   "en": [
+    "Domain logon fails with a time-skew error",
+    "w32tm shows a large offset",
+    "The source is Local CMOS Clock"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "همگام‌سازی NTP قطع است",
+    "DC به منبع زمان معتبر وصل نیست"
+   ],
+   "en": [
+    "NTP sync is broken",
+    "The DC is not using a valid time source"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: ورود دامنه با خطای time skew شکست می‌خورد",
+    "اجرا کنید: w32tm /query /status — نتیجه مورد انتظار: Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+    "اجرا کنید: w32tm /resync /force — نتیجه مورد انتظار: پیام The command completed successfully.",
+    "اجرا کنید: klist — نتیجه مورد انتظار: Ticket krbtgt با زمان معتبر و بدون خطا دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: همگام‌سازی NTP قطع است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Domain logon fails with a time-skew error",
+    "Run: w32tm /query /status — expected result: Source is a valid DC or NTP server and the offset is a few seconds at most.",
+    "Run: w32tm /resync /force — expected result: 'The command completed successfully'.",
+    "Run: klist — expected result: A krbtgt ticket appears valid and without errors.",
+    "Match the abnormal result to the likely causes: NTP sync is broken",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.w32tm",
+    "shell": "cmd",
+    "syntax": "w32tm /query /status",
+    "purpose": {
+     "fa": "نمایش منبع زمان، آخرین همگام‌سازی و Offset ساعت.",
+     "en": "Shows the time source, last sync and clock offset."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+     "en": "Source is a valid DC or NTP server and the offset is a few seconds at most."
+    },
+    "error": {
+     "fa": "Offset بزرگ یا Source = Local CMOS Clock یعنی همگام‌سازی زمان قطع است.",
+     "en": "A large offset or Source = Local CMOS Clock means time sync is broken."
+    },
+    "next": {
+     "fa": "برای همگام‌سازی فوری w32tm /resync /force را اجرا کنید.",
+     "en": "Run w32tm /resync /force for an immediate sync."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "time",
+     "kerberos"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.w32tm_resync",
+    "shell": "cmd",
+    "syntax": "w32tm /resync /force",
+    "purpose": {
+     "fa": "همگام‌سازی فوری ساعت با منبع زمان (تغییر وضعیت).",
+     "en": "Forces an immediate time sync with the source (state change)."
+    },
+    "privilege": "admin",
+    "risk": "low",
+    "where": "both",
+    "expected": {
+     "fa": "پیام The command completed successfully.",
+     "en": "'The command completed successfully'."
+    },
+    "error": {
+     "fa": "خطای The computer did not resync یعنی منبع زمان در دسترس نیست.",
+     "en": "'The computer did not resync' means the time source is unreachable."
+    },
+    "next": {
+     "fa": "پس از اجرا دوباره w32tm /query /status را بررسی کنید.",
+     "en": "Re-check w32tm /query /status afterwards."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "time"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "cmd.klist",
+    "shell": "cmd",
+    "syntax": "klist",
+    "purpose": {
+     "fa": "نمایش Ticketهای Kerberos و زمان انقضای آن‌ها.",
+     "en": "Shows Kerberos tickets and their expiry."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Ticket krbtgt با زمان معتبر و بدون خطا دیده می‌شود.",
+     "en": "A krbtgt ticket appears valid and without errors."
+    },
+    "error": {
+     "fa": "نبود Ticket یا خطای expired یعنی احراز هویت Kerberos کامل نشده است.",
+     "en": "No ticket or an expired ticket means Kerberos authentication did not complete."
+    },
+    "next": {
+     "fa": "برای پاک کردن Ticketها از klist purge استفاده کنید.",
+     "en": "Use klist purge to clear tickets."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "ad",
+     "kerberos"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "منبع زمان معتبر را روی DC تنظیم کنید",
+    "ساعت کلاینت‌ها را با دامنه همگام کنید"
+   ],
+   "en": [
+    "Configure a valid time source on the DC",
+    "Sync client clocks with the domain"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «w32tm /query /status» را اجرا و تأیید کنید: Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: ورود دامنه با خطای time skew شکست می‌خورد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'w32tm /query /status' and confirm: Source is a valid DC or NTP server and the offset is a few seconds at most.",
+    "Confirm the original symptom is gone: Domain logon fails with a time-skew error",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با اختلاف زمان و شکست Kerberos",
+     "en": "Illustrative diagram for Time skew breaks Kerberos"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "time skew",
+    "Kerberos",
+    "NTP",
+    "w32tm"
+   ],
+   "en": [
+    "time skew",
+    "Kerberos",
+    "NTP",
+    "w32tm"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-012",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "پیکربندی اشتباه DNS روی DC",
+   "en": "DNS is misconfigured on a domain controller"
+  },
+  "summary": {
+   "fa": "DNS روی Domain Controller اشتباه است و DCها به DNS خارجی اشاره می‌کنند.",
+   "en": "DNS on the domain controller is misconfigured and DCs point to external DNS."
+  },
+  "symptoms": {
+   "fa": [
+    "DC نام‌های دامنه را resolve نمی‌کند",
+    "dcdiag در تست DNS شکست می‌خورد",
+    "DNS کلاینت DC به سرور عمومی اشاره می‌کند"
+   ],
+   "en": [
+    "The DC cannot resolve domain names",
+    "dcdiag fails the DNS test",
+    "The DC client points to a public server"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "DNS آداپتور DC روی سرور خارجی است",
+    "Forwarder و زون داخلی اشتباه است"
+   ],
+   "en": [
+    "The DC adapter DNS is external",
+    "The forwarder or internal zone is wrong"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: DC نام‌های دامنه را resolve نمی‌کند",
+    "اجرا کنید: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — نتیجه مورد انتظار: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "اجرا کنید: dcdiag /test:dns /v — نتیجه مورد انتظار: همه تست‌ها PASS و رکوردهای SRV کامل است.",
+    "اجرا کنید: nslookup app.corp.local 10.0.0.10 — نتیجه مورد انتظار: پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: DNS آداپتور DC روی سرور خارجی است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The DC cannot resolve domain names",
+    "Run: Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses — expected result: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Run: dcdiag /test:dns /v — expected result: All tests PASS and the SRV records are complete.",
+    "Run: nslookup app.corp.local 10.0.0.10 — expected result: An authoritative answer with the expected address returns without a timeout.",
+    "Match the abnormal result to the likely causes: The DC adapter DNS is external",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-dnsclient",
+    "shell": "powershell",
+    "syntax": "Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses",
+    "purpose": {
+     "fa": "نمایش سرورهای DNS هر اینترفیس به‌صورت جدول.",
+     "en": "Shows DNS servers per interface as a table."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+     "en": "ServerAddresses lists the internal DNS first, then the secondary."
+    },
+    "error": {
+     "fa": "اگر سرور عمومی (8.8.8.8) اول باشد، نام‌های داخلی resolve نمی‌شوند.",
+     "en": "A public server (8.8.8.8) listed first breaks internal name resolution."
+    },
+    "next": {
+     "fa": "ترتیب را اصلاح کنید؛ DNS عمومی نباید روی کلاینت دامنه تنظیم شود.",
+     "en": "Fix the order; public DNS should not be set on domain clients."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.dcdiag",
+    "shell": "cmd",
+    "syntax": "dcdiag /test:dns /v",
+    "purpose": {
+     "fa": "اجرای تست‌های تشخیصی DNS روی Domain Controller.",
+     "en": "Runs DNS diagnostic tests on a domain controller."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "همه تست‌ها PASS و رکوردهای SRV کامل است.",
+     "en": "All tests PASS and the SRV records are complete."
+    },
+    "error": {
+     "fa": "FAIL در RegisterInDNS یا Missing SRV یعنی رکوردهای دامنه ناقص‌اند.",
+     "en": "FAIL in RegisterInDNS or missing SRV records means incomplete domain records."
+    },
+    "next": {
+     "fa": "سرویس Netlogon و زون _msdcs را بررسی کنید.",
+     "en": "Check the Netlogon service and the _msdcs zone."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "ad",
+     "dns"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.nslookup",
+    "shell": "cmd",
+    "syntax": "nslookup app.corp.local 10.0.0.10",
+    "purpose": {
+     "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+     "en": "Queries one name against a specific DNS server."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+     "en": "An authoritative answer with the expected address returns without a timeout."
+    },
+    "error": {
+     "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+     "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+    },
+    "next": {
+     "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+     "en": "If the internal server answers but the client does not, check client DNS settings."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "dns"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "DNS آداپتور DC را به DC دیگر یا خودش برگردانید",
+    "Forwarder را فقط برای نام‌های خارجی تنظیم کنید"
+   ],
+   "en": [
+    "Point the DC adapter to itself or another DC",
+    "Use forwarders only for external names"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses» را اجرا و تأیید کنید: ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: DC نام‌های دامنه را resolve نمی‌کند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses' and confirm: ServerAddresses lists the internal DNS first, then the secondary.",
+    "Confirm the original symptom is gone: The DC cannot resolve domain names",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با پیکربندی اشتباه DNS روی DC",
+     "en": "Illustrative diagram for DNS is misconfigured on a domain controller"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DC DNS",
+    "dcdiag",
+    "forwarder",
+    "SRV record"
+   ],
+   "en": [
+    "DC DNS",
+    "dcdiag",
+    "forwarder",
+    "SRV record"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-013",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "توقف سرویس DHCP Server",
+   "en": "DHCP Server service stopped"
+  },
+  "summary": {
+   "fa": "سرویس DHCP Server متوقف است و Scope پیکربندی شده ولی Lease صادر نمی‌شود.",
+   "en": "The DHCP Server service is stopped: the scope exists but no leases are issued."
+  },
+  "symptoms": {
+   "fa": [
+    "هیچ کلاینتی آدرس نمی‌گیرد",
+    "Scope در کنسول دیده می‌شود",
+    "سرویس DHCP Server متوقف است"
+   ],
+   "en": [
+    "No client gets an address",
+    "The scope is visible in the console",
+    "The DHCP Server service is stopped"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرویس DHCP Server متوقف یا Disabled است",
+    "حساب سرویس یا مجوز پایگاه داده مشکل دارد"
+   ],
+   "en": [
+    "The DHCP Server service is stopped or disabled",
+    "The service account or database permission is broken"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: هیچ کلاینتی آدرس نمی‌گیرد",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "اجرا کنید: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — نتیجه مورد انتظار: Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرویس DHCP Server متوقف یا Disabled است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: No client gets an address",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Run: Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State — expected result: The affected VLAN scope shows State = Active with the correct range.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: The DHCP Server service is stopped or disabled",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-dhcpscope",
+    "shell": "powershell",
+    "syntax": "Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State",
+    "purpose": {
+     "fa": "نمایش Scopeهای DHCP، محدوده و وضعیت فعال بودن.",
+     "en": "Lists DHCP scopes, ranges and activation state."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+     "en": "The affected VLAN scope shows State = Active with the correct range."
+    },
+    "error": {
+     "fa": "Scope = Inactive یا محدوده اشتباه یعنی کلاینت هرگز آدرس نمی‌گیرد.",
+     "en": "Scope = Inactive or a wrong range means clients never get an address."
+    },
+    "next": {
+     "fa": "برای بررسی آدرس‌های آزاد Get-DhcpServerv4ScopeStatistics را اجرا کنید.",
+     "en": "Run Get-DhcpServerv4ScopeStatistics to check free addresses."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "dhcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "services.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "سرویس را شروع و نوع شروع را Automatic کنید",
+    "مجوز پایگاه داده DHCP را بررسی کنید"
+   ],
+   "en": [
+    "Start the service and set it to Automatic",
+    "Check DHCP database permissions"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType» را اجرا و تأیید کنید: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: هیچ کلاینتی آدرس نمی‌گیرد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType' and confirm: Status = Running and StartType = Automatic for critical services.",
+    "Confirm the original symptom is gone: No client gets an address",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با توقف سرویس DHCP Server",
+     "en": "Illustrative diagram for DHCP Server service stopped"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "DHCP service",
+    "stopped",
+    "scope",
+    "lease"
+   ],
+   "en": [
+    "DHCP service",
+    "stopped",
+    "scope",
+    "lease"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-014",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "رد شدن دسترسی به Share",
+   "en": "File share access denied"
+  },
+  "summary": {
+   "fa": "دسترسی به Share با وجود مجوز NTFS صحیح رد می‌شود.",
+   "en": "Share access is denied despite correct NTFS permissions."
+  },
+  "symptoms": {
+   "fa": [
+    "Access Denied روی Share دیده می‌شود",
+    "مجوز NTFS درست است",
+    "فقط بعضی کاربران مشکل دارند"
+   ],
+   "en": [
+    "Access Denied appears on the share",
+    "NTFS permissions look correct",
+    "Only some users are affected"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "مجوز Share کمتر از NTFS است",
+    "گروه کاربر در توکن ورود نیست"
+   ],
+   "en": [
+    "Share permission is more restrictive than NTFS",
+    "The user's group is missing from the logon token"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Access Denied روی Share دیده می‌شود",
+    "اجرا کنید: icacls \"D:\\Share\" /T /C — نتیجه مورد انتظار: گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+    "اجرا کنید: Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession — نتیجه مورد انتظار: Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+    "اجرا کنید: whoami /groups — نتیجه مورد انتظار: گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: مجوز Share کمتر از NTFS است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Access Denied appears on the share",
+    "Run: icacls \"D:\\Share\" /T /C — expected result: The user group shows (OI)(CI)(RX) or equivalent.",
+    "Run: Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession — expected result: Shares show correct paths and sessions show ClientComputerName.",
+    "Run: whoami /groups — expected result: Expected groups (Domain Admins, Helpdesk) appear with Enabled.",
+    "Match the abnormal result to the likely causes: Share permission is more restrictive than NTFS",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.icacls",
+    "shell": "cmd",
+    "syntax": "icacls \"D:\\Share\" /T /C",
+    "purpose": {
+     "fa": "نمایش ACL فایل‌ها و پوشه‌ها برای عیب‌یابی Access Denied.",
+     "en": "Shows file and folder ACLs to troubleshoot Access Denied."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+     "en": "The user group shows (OI)(CI)(RX) or equivalent."
+    },
+    "error": {
+     "fa": "نبود گروه یا وجود (DENY) علت مستقیم Access Denied است.",
+     "en": "A missing group or a (DENY) entry directly explains Access Denied."
+    },
+    "next": {
+     "fa": "برای تست مؤثر از Effective Access در تب Security استفاده کنید.",
+     "en": "Use Effective Access on the Security tab for a definitive test."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "share"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-smbshare",
+    "shell": "powershell",
+    "syntax": "Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession",
+    "purpose": {
+     "fa": "نمایش Shareها و نشست‌های SMB فعال روی سرور.",
+     "en": "Shows SMB shares and active SMB sessions on the server."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+     "en": "Shares show correct paths and sessions show ClientComputerName."
+    },
+    "error": {
+     "fa": "نشست زیاد از یک کلاینت نشانه اسکریپت معیوب یا کرم است.",
+     "en": "Many sessions from one client indicate a faulty script or worm."
+    },
+    "next": {
+     "fa": "برای بستن نشست از Close-SmbSession استفاده کنید.",
+     "en": "Use Close-SmbSession to drop a session."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "smb"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.whoami",
+    "shell": "cmd",
+    "syntax": "whoami /groups",
+    "purpose": {
+     "fa": "نمایش گروه‌های مؤثر کاربر برای بررسی مجوزها.",
+     "en": "Shows effective user groups to verify permissions."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+     "en": "Expected groups (Domain Admins, Helpdesk) appear with Enabled."
+    },
+    "error": {
+     "fa": "گروه لازم Enabled نیست یا کاربر در گروه اشتباه است.",
+     "en": "The required group is not enabled or the user is in the wrong group."
+    },
+    "next": {
+     "fa": "برای دیدن مجوز فایل از icacls استفاده کنید.",
+     "en": "Use icacls to inspect file permissions."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "permission",
+     "ad"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "compmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "مجوز Share و NTFS را هم‌راستا کنید",
+    "کاربر را دوباره وارد کنید تا توکن به‌روز شود"
+   ],
+   "en": [
+    "Align share and NTFS permissions",
+    "Have the user sign in again to refresh the token"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «icacls \"D:\\Share\" /T /C» را اجرا و تأیید کنید: گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Access Denied روی Share دیده می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'icacls \"D:\\Share\" /T /C' and confirm: The user group shows (OI)(CI)(RX) or equivalent.",
+    "Confirm the original symptom is gone: Access Denied appears on the share",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با رد شدن دسترسی به Share",
+     "en": "Illustrative diagram for File share access denied"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "share permission",
+    "NTFS",
+    "access denied",
+    "ACL"
+   ],
+   "en": [
+    "share permission",
+    "NTFS",
+    "access denied",
+    "ACL"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-015",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "عدم تطابق SMB Signing یا نسخه",
+   "en": "SMB signing or version mismatch"
+  },
+  "summary": {
+   "fa": "SMB Signing یا نسخه SMB با دستگاه قدیمی سازگار نیست و اتصال برقرار نمی‌شود.",
+   "en": "SMB signing or version is incompatible with an old device and the connection fails."
+  },
+  "symptoms": {
+   "fa": [
+    "اسکنر یا NAS قدیمی به Share وصل نمی‌شود",
+    "کلاینت‌های جدید سالم‌اند",
+    "لاگ SMB negotiation failure نشان می‌دهد"
+   ],
+   "en": [
+    "An old scanner or NAS cannot reach the share",
+    "New clients are fine",
+    "The log shows an SMB negotiation failure"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "SMBv1 روی سرور غیرفعال است",
+    "SMB Signing اجباری است"
+   ],
+   "en": [
+    "SMBv1 is disabled on the server",
+    "SMB signing is enforced"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: اسکنر یا NAS قدیمی به Share وصل نمی‌شود",
+    "اجرا کنید: Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession — نتیجه مورد انتظار: Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+    "اجرا کنید: net use — نتیجه مورد انتظار: درایوها با وضعیت OK و مسیر \\\\server\\share دیده می‌شوند.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: SMBv1 روی سرور غیرفعال است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: An old scanner or NAS cannot reach the share",
+    "Run: Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession — expected result: Shares show correct paths and sessions show ClientComputerName.",
+    "Run: net use — expected result: Drives show status OK and the \\\\server\\share path.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: SMBv1 is disabled on the server",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-smbshare",
+    "shell": "powershell",
+    "syntax": "Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession",
+    "purpose": {
+     "fa": "نمایش Shareها و نشست‌های SMB فعال روی سرور.",
+     "en": "Shows SMB shares and active SMB sessions on the server."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+     "en": "Shares show correct paths and sessions show ClientComputerName."
+    },
+    "error": {
+     "fa": "نشست زیاد از یک کلاینت نشانه اسکریپت معیوب یا کرم است.",
+     "en": "Many sessions from one client indicate a faulty script or worm."
+    },
+    "next": {
+     "fa": "برای بستن نشست از Close-SmbSession استفاده کنید.",
+     "en": "Use Close-SmbSession to drop a session."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "smb"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.net_use",
+    "shell": "cmd",
+    "syntax": "net use",
+    "purpose": {
+     "fa": "نمایش درایوهای شبکه‌ای متصل و وضعیت هر اتصال.",
+     "en": "Shows mapped network drives and each connection state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "درایوها با وضعیت OK و مسیر \\\\server\\share دیده می‌شوند.",
+     "en": "Drives show status OK and the \\\\server\\share path."
+    },
+    "error": {
+     "fa": "وضعیت Unavailable یا Reconnecting یعنی SMB یا DNS مشکل دارد.",
+     "en": "Status Unavailable or Reconnecting means SMB or DNS is failing."
+    },
+    "next": {
+     "fa": "برای تست دسترسی از Test-Path \\\\server\\share استفاده کنید.",
+     "en": "Use Test-Path \\\\server\\share to test access."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "smb",
+     "share"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "در صورت امکان دستگاه قدیمی را به‌روز کنید",
+    "تنظیم SMB را فقط برای همان دستگاه به‌صورت کنترل‌شده تغییر دهید"
+   ],
+   "en": [
+    "Update the legacy device if possible",
+    "Adjust SMB for that device only, under control"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession» را اجرا و تأیید کنید: Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: اسکنر یا NAS قدیمی به Share وصل نمی‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession' and confirm: Shares show correct paths and sessions show ClientComputerName.",
+    "Confirm the original symptom is gone: An old scanner or NAS cannot reach the share",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با عدم تطابق SMB Signing یا نسخه",
+     "en": "Illustrative diagram for SMB signing or version mismatch"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "SMBv1",
+    "SMB signing",
+    "legacy device",
+    "NAS"
+   ],
+   "en": [
+    "SMBv1",
+    "SMB signing",
+    "legacy device",
+    "NAS"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-016",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "استارت نشدن ماشین مجازی Hyper-V",
+   "en": "Hyper-V virtual machine will not start"
+  },
+  "summary": {
+   "fa": "ماشین مجازی Hyper-V شروع نمی‌شود و در وضعیت Starting یا خطای Storage می‌ماند.",
+   "en": "The Hyper-V VM will not start and stays at Starting or fails with a storage error."
+  },
+  "symptoms": {
+   "fa": [
+    "VM در وضعیت Starting می‌ماند",
+    "خطای Storage یا VHD در لاگ است",
+    "هاست فضای کافی ندارد"
+   ],
+   "en": [
+    "The VM stays at Starting",
+    "A storage or VHD error is logged",
+    "The host lacks free space"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "فایل VHD یا مسیر آن در دسترس نیست",
+    "حافظه یا فضای هاست کافی نیست"
+   ],
+   "en": [
+    "The VHD file or path is unavailable",
+    "Host memory or disk is insufficient"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: VM در وضعیت Starting می‌ماند",
+    "اجرا کنید: Get-VM | Format-Table Name,State,Status,CPUUsage,MemoryAssigned,Uptime — نتیجه مورد انتظار: State = Running و Status = Operating normally.",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: فایل VHD یا مسیر آن در دسترس نیست",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The VM stays at Starting",
+    "Run: Get-VM | Format-Table Name,State,Status,CPUUsage,MemoryAssigned,Uptime — expected result: State = Running and Status = Operating normally.",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: The VHD file or path is unavailable",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-vm",
+    "shell": "powershell",
+    "syntax": "Get-VM | Format-Table Name,State,Status,CPUUsage,MemoryAssigned,Uptime",
+    "purpose": {
+     "fa": "نمایش وضعیت ماشین‌های مجازی Hyper-V.",
+     "en": "Shows Hyper-V virtual machine state."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "State = Running و Status = Operating normally.",
+     "en": "State = Running and Status = Operating normally."
+    },
+    "error": {
+     "fa": "State = Saved/Critical یا Status غیرعادی نشانه مشکل Storage یا Integration Services است.",
+     "en": "State = Saved/Critical or an abnormal status points to storage or integration services."
+    },
+    "next": {
+     "fa": "برای مشاهده رویداد VM از Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-VMMS-Admin' استفاده کنید.",
+     "en": "Use Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-VMMS-Admin'."
+    },
+    "windows": "Windows Server 2016+",
+    "tags": [
+     "hyperv",
+     "vm"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "مسیر VHD و فضای دیسک را بررسی کنید",
+    "VM را با حافظه کمتر یا دیسک آزاد شروع کنید"
+   ],
+   "en": [
+    "Check the VHD path and disk space",
+    "Start with less memory or free disk"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-VM | Format-Table Name,State,Status,CPUUsage,MemoryAssigned,Uptime» را اجرا و تأیید کنید: State = Running و Status = Operating normally.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: VM در وضعیت Starting می‌ماند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-VM | Format-Table Name,State,Status,CPUUsage,MemoryAssigned,Uptime' and confirm: State = Running and Status = Operating normally.",
+    "Confirm the original symptom is gone: The VM stays at Starting",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با استارت نشدن ماشین مجازی Hyper-V",
+     "en": "Illustrative diagram for Hyper-V virtual machine will not start"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Hyper-V",
+    "VM start",
+    "VHD",
+    "storage"
+   ],
+   "en": [
+    "Hyper-V",
+    "VM start",
+    "VHD",
+    "storage"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-017",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "قطع شدن iSCSI یا SAN",
+   "en": "iSCSI or SAN storage disconnects"
+  },
+  "summary": {
+   "fa": "اتصال iSCSI یا SAN قطع می‌شود و Volumeها Offline می‌شوند.",
+   "en": "The iSCSI or SAN link drops and volumes go offline."
+  },
+  "symptoms": {
+   "fa": [
+    "Volumeها Offline می‌شوند",
+    "دیسک‌ها Retry و Timeout نشان می‌دهند",
+    "لاگ iSCSI خطای session نشان می‌دهد"
+   ],
+   "en": [
+    "Volumes go offline",
+    "Disks show retries and timeouts",
+    "The iSCSI log shows a session error"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "شبکه Storage یا MTU مشکل دارد",
+    "Target یا Multipath در دسترس نیست"
+   ],
+   "en": [
+    "The storage network or MTU is faulty",
+    "The target or multipath is unavailable"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Volumeها Offline می‌شوند",
+    "اجرا کنید: Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size — نتیجه مورد انتظار: OperationalStatus = Online و HealthStatus = Healthy.",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: شبکه Storage یا MTU مشکل دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Volumes go offline",
+    "Run: Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size — expected result: OperationalStatus = Online and HealthStatus = Healthy.",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Match the abnormal result to the likely causes: The storage network or MTU is faulty",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-disk",
+    "shell": "powershell",
+    "syntax": "Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size",
+    "purpose": {
+     "fa": "نمایش دیسک‌های فیزیکی و وضعیت سلامت آن‌ها.",
+     "en": "Shows physical disks and their health."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "OperationalStatus = Online و HealthStatus = Healthy.",
+     "en": "OperationalStatus = Online and HealthStatus = Healthy."
+    },
+    "error": {
+     "fa": "Offline یا Warning یعنی مشکل SAN، کابل یا دیسک.",
+     "en": "Offline or Warning means a SAN, cabling or disk problem."
+    },
+    "next": {
+     "fa": "برای جزئیات SMART از Get-PhysicalDisk | Get-StorageReliabilityCounter استفاده کنید.",
+     "en": "Use Get-PhysicalDisk | Get-StorageReliabilityCounter for SMART data."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "diskmgmt.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "اتصال و Session iSCSI را بررسی کنید",
+    "MTU و Multipath را برای Storage تنظیم کنید"
+   ],
+   "en": [
+    "Check the iSCSI connection and session",
+    "Configure MTU and multipath for storage"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size» را اجرا و تأیید کنید: OperationalStatus = Online و HealthStatus = Healthy.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Volumeها Offline می‌شوند",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size' and confirm: OperationalStatus = Online and HealthStatus = Healthy.",
+    "Confirm the original symptom is gone: Volumes go offline",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با قطع شدن iSCSI یا SAN",
+     "en": "Illustrative diagram for iSCSI or SAN storage disconnects"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "iSCSI",
+    "SAN",
+    "volume offline",
+    "multipath"
+   ],
+   "en": [
+    "iSCSI",
+    "SAN",
+    "volume offline",
+    "multipath"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-018",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "advanced",
+  "title": {
+   "fa": "شکست Backup با خطای VSS",
+   "en": "Backup job fails with VSS errors"
+  },
+  "summary": {
+   "fa": "Backup با خطای VSS شکست می‌خورد و Snapshot ساخته نمی‌شود.",
+   "en": "The backup fails with VSS errors and no snapshot is created."
+  },
+  "symptoms": {
+   "fa": [
+    "Job بکاپ با خطای VSS متوقف می‌شود",
+    "رویداد 8194 یا 12293 ثبت می‌شود",
+    "فضای Shadow Storage کم است"
+   ],
+   "en": [
+    "The backup job stops with a VSS error",
+    "Event 8194 or 12293 is logged",
+    "Shadow storage space is low"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "سرویس VSS یا Writer مشکل دارد",
+    "فضای دیسک برای Shadow Copy کافی نیست"
+   ],
+   "en": [
+    "The VSS service or a writer is broken",
+    "Disk space for shadow copies is insufficient"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: Job بکاپ با خطای VSS متوقف می‌شود",
+    "اجرا کنید: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — نتیجه مورد انتظار: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "اجرا کنید: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — نتیجه مورد انتظار: HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+    "اجرا کنید: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — نتیجه مورد انتظار: Status = Running و StartType = Automatic برای سرویس حیاتی.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: سرویس VSS یا Writer مشکل دارد",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: The backup job stops with a VSS error",
+    "Run: Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName — expected result: Error/Critical events from the same window appear.",
+    "Run: Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}} — expected result: HealthStatus = Healthy and free space above 15% of the volume.",
+    "Run: Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType — expected result: Status = Running and StartType = Automatic for critical services.",
+    "Match the abnormal result to the likely causes: The VSS service or a writer is broken",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "ps.get-winevent",
+    "shell": "powershell",
+    "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+    "purpose": {
+     "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+     "en": "Reads recent System events with a time filter."
+    },
+    "privilege": "admin",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+     "en": "Error/Critical events from the same window appear."
+    },
+    "error": {
+     "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+     "en": "No related event means the fault is in another layer (network/application)."
+    },
+    "next": {
+     "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+     "en": "Run the same with LogName='Application' for app errors."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "eventlog",
+     "diagnostics"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-volume",
+    "shell": "powershell",
+    "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+    "purpose": {
+     "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+     "en": "Shows free space and health of each volume."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+     "en": "HealthStatus = Healthy and free space above 15% of the volume."
+    },
+    "error": {
+     "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+     "en": "Under 10% free causes update and logging failures."
+    },
+    "next": {
+     "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+     "en": "Find large folders with Get-ChildItem and Measure-Object."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "disk",
+     "storage"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.get-service",
+    "shell": "powershell",
+    "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+    "purpose": {
+     "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+     "en": "Shows service status and start type."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+     "en": "Status = Running and StartType = Automatic for critical services."
+    },
+    "error": {
+     "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+     "en": "A Stopped or Disabled service also breaks its dependents."
+    },
+    "next": {
+     "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+     "en": "Check dependencies with Get-Service -Name x -DependentServices."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "service"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "eventvwr.msc"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "وضعیت VSS Writer را با vssadmin بررسی کنید",
+    "فضای Shadow Storage را افزایش دهید"
+   ],
+   "en": [
+    "Check VSS writer state with vssadmin",
+    "Increase shadow storage space"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName» را اجرا و تأیید کنید: رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: Job بکاپ با خطای VSS متوقف می‌شود",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName' and confirm: Error/Critical events from the same window appear.",
+    "Confirm the original symptom is gone: The backup job stops with a VSS error",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست Backup با خطای VSS",
+     "en": "Illustrative diagram for Backup job fails with VSS errors"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "VSS",
+    "shadow copy",
+    "backup",
+    "8194"
+   ],
+   "en": [
+    "VSS",
+    "shadow copy",
+    "backup",
+    "8194"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-019",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "رسیدن به محدودیت اتصال RDP",
+   "en": "RDP connection limit reached"
+  },
+  "summary": {
+   "fa": "محدودیت اتصال RDP پر شده و نشست‌های جدید رد می‌شوند.",
+   "en": "The RDP connection limit is reached and new sessions are refused."
+  },
+  "symptoms": {
+   "fa": [
+    "RDP پیام no more connections می‌دهد",
+    "نشست‌های Disc زیاد است",
+    "کاربران نمی‌توانند وارد شوند"
+   ],
+   "en": [
+    "RDP reports no more connections",
+    "Many sessions are disconnected",
+    "Users cannot sign in"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "نشست‌های رهاشده بسته نشده‌اند",
+    "محدودیت CAL یا سیاست تعداد نشست است"
+   ],
+   "en": [
+    "Abandoned sessions were not closed",
+    "A CAL limit or session policy applies"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: RDP پیام no more connections می‌دهد",
+    "اجرا کنید: qwinsta — نتیجه مورد انتظار: نشست‌ها با STATE = Active یا Disc و ID مشخص دیده می‌شوند.",
+    "اجرا کنید: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — نتیجه مورد انتظار: TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+    "اجرا کنید: netstat -ano | findstr :443 — نتیجه مورد انتظار: خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: نشست‌های رهاشده بسته نشده‌اند",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: RDP reports no more connections",
+    "Run: qwinsta — expected result: Sessions show STATE = Active or Disc with an ID.",
+    "Run: Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed — expected result: TcpTestSucceeded = True, PingSucceeded = True and a sane RTT.",
+    "Run: netstat -ano | findstr :443 — expected result: LISTENING/ESTABLISHED lines appear with the PID at the end.",
+    "Match the abnormal result to the likely causes: Abandoned sessions were not closed",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.query_session",
+    "shell": "cmd",
+    "syntax": "qwinsta",
+    "purpose": {
+     "fa": "نمایش نشست‌های RDP و کنسول و وضعیت هر نشست.",
+     "en": "Shows RDP and console sessions and their state."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "server",
+    "expected": {
+     "fa": "نشست‌ها با STATE = Active یا Disc و ID مشخص دیده می‌شوند.",
+     "en": "Sessions show STATE = Active or Disc with an ID."
+    },
+    "error": {
+     "fa": "تعداد زیاد نشست Active یا Disc یعنی محدودیت RDP یا نشست رهاشده.",
+     "en": "Many Active or Disc sessions indicate an RDP limit or abandoned sessions."
+    },
+    "next": {
+     "fa": "برای قطع نشست رهاشده از logoff <ID> استفاده کنید.",
+     "en": "Use logoff <ID> to clear an abandoned session."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "rdp",
+     "session"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "ps.test-netconnection",
+    "shell": "powershell",
+    "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+    "purpose": {
+     "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+     "en": "Tests ping, route, RTT and TCP port reachability together."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "client",
+    "expected": {
+     "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+     "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+    },
+    "error": {
+     "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+     "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+    },
+    "next": {
+     "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+     "en": "Repeat the test from another segment to isolate the path."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "net",
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   },
+   {
+    "id": "cmd.netstat_ano",
+    "shell": "cmd",
+    "syntax": "netstat -ano | findstr :443",
+    "purpose": {
+     "fa": "یافتن فرآیند صاحب یک پورت باز یا اتصال.",
+     "en": "Finds the process owning an open port or connection."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+     "en": "LISTENING/ESTABLISHED lines appear with the PID at the end."
+    },
+    "error": {
+     "fa": "پورت LISTENING بدون فرآیند شناخته‌شده نشانه سرویس ناشناس یا بدافزار است.",
+     "en": "A listening port with an unknown process indicates an unknown service or malware."
+    },
+    "next": {
+     "fa": "PID را با tasklist /svc یا Get-Process -Id تطبیق دهید.",
+     "en": "Match the PID with tasklist /svc or Get-Process -Id."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "port",
+     "tcp"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [
+   "sysdm.cpl"
+  ],
+  "resolution_steps": {
+   "fa": [
+    "نشست‌های Disc را ببندید",
+    "سیاست Timeout نشست را تنظیم کنید"
+   ],
+   "en": [
+    "Close disconnected sessions",
+    "Set a session timeout policy"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «qwinsta» را اجرا و تأیید کنید: نشست‌ها با STATE = Active یا Disc و ID مشخص دیده می‌شوند.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: RDP پیام no more connections می‌دهد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'qwinsta' and confirm: Sessions show STATE = Active or Disc with an ID.",
+    "Confirm the original symptom is gone: RDP reports no more connections",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/windows-troubleshooting.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با رسیدن به محدودیت اتصال RDP",
+     "en": "Illustrative diagram for RDP connection limit reached"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "RDP limit",
+    "session",
+    "qwinsta",
+    "3389"
+   ],
+   "en": [
+    "RDP limit",
+    "session",
+    "qwinsta",
+    "3389"
+   ]
+  },
+  "reading_minutes": 4
+ },
+ {
+  "id": "SRV-020",
+  "category_id": "SRV",
+  "status": "review",
+  "difficulty": "intermediate",
+  "title": {
+   "fa": "شکست Windows Update روی سرور",
+   "en": "Windows Update fails on a server"
+  },
+  "summary": {
+   "fa": "Windows Update روی سرور با خطای 0x800f081f یا 0x8024402c شکست می‌خورد.",
+   "en": "Windows Update on the server fails with 0x800f081f or 0x8024402c."
+  },
+  "symptoms": {
+   "fa": [
+    "آپدیت با کد 0x800f081f شکست می‌خورد",
+    "کد 0x8024402c برای WSUS دیده می‌شود",
+    "آپدیت‌ها در مرحله Download می‌مانند"
+   ],
+   "en": [
+    "Updates fail with 0x800f081f",
+    "0x8024402c appears for WSUS",
+    "Updates stay at Download"
+   ]
+  },
+  "possible_causes": {
+   "fa": [
+    "Component Store یا فایل منبع خراب است",
+    "ارتباط WSUS یا Proxy قطع است"
+   ],
+   "en": [
+    "The component store or source is corrupt",
+    "WSUS or proxy connectivity is broken"
+   ]
+  },
+  "prerequisites": {
+   "fa": [
+    "دسترسی Administrator به سرور",
+    "دسترسی به Event Log و کنسول سرویس"
+   ],
+   "en": [
+    "Administrator access to the server",
+    "Access to the event log and service console"
+   ]
+  },
+  "diagnostic_steps": {
+   "fa": [
+    "نشانه دقیق و زمان شروع را ثبت کنید: آپدیت با کد 0x800f081f شکست می‌خورد",
+    "اجرا کنید: DISM /Online /Cleanup-Image /RestoreHealth — نتیجه مورد انتظار: پیام The restore operation completed successfully.",
+    "اجرا کنید: sfc /scannow — نتیجه مورد انتظار: پیام Windows Resource Protection did not find any integrity violations.",
+    "اجرا کنید: Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID,Description,InstalledOn — نتیجه مورد انتظار: آخرین آپدیت‌ها با تاریخ نزدیک به Patch ماه جاری دیده می‌شوند.",
+    "نتیجه غیرعادی را با علت‌های محتمل تطبیق دهید: Component Store یا فایل منبع خراب است",
+    "تغییر را فقط پس از اثبات علت اعمال کنید و اثر آن را با همان فرمان اندازه بگیرید"
+   ],
+   "en": [
+    "Record the exact symptom and start time: Updates fail with 0x800f081f",
+    "Run: DISM /Online /Cleanup-Image /RestoreHealth — expected result: 'The restore operation completed successfully'.",
+    "Run: sfc /scannow — expected result: 'Windows Resource Protection did not find any integrity violations'.",
+    "Run: Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID,Description,InstalledOn — expected result: Recent updates show dates close to the current patch cycle.",
+    "Match the abnormal result to the likely causes: The component store or source is corrupt",
+    "Apply a change only after the cause is proven and measure the effect with the same command"
+   ]
+  },
+  "commands": [
+   {
+    "id": "cmd.dism",
+    "shell": "cmd",
+    "syntax": "DISM /Online /Cleanup-Image /RestoreHealth",
+    "purpose": {
+     "fa": "تعمیر Component Store ویندوز از منبع آنلاین.",
+     "en": "Repairs the Windows component store from an online source."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام The restore operation completed successfully.",
+     "en": "'The restore operation completed successfully'."
+    },
+    "error": {
+     "fa": "خطای 0x800f081f یعنی منبع تعمیر در دسترس نیست.",
+     "en": "Error 0x800f081f means the repair source is unavailable."
+    },
+    "next": {
+     "fa": "پس از موفقیت، sfc /scannow را دوباره اجرا کنید.",
+     "en": "After success, run sfc /scannow again."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "cmd.sfc",
+    "shell": "cmd",
+    "syntax": "sfc /scannow",
+    "purpose": {
+     "fa": "اسکن و تعمیر فایل‌های سیستمی محافظت‌شده ویندوز.",
+     "en": "Scans and repairs protected Windows system files."
+    },
+    "privilege": "admin",
+    "risk": "medium",
+    "where": "both",
+    "expected": {
+     "fa": "پیام Windows Resource Protection did not find any integrity violations.",
+     "en": "'Windows Resource Protection did not find any integrity violations'."
+    },
+    "error": {
+     "fa": "اگر فایل خراب تعمیر نشد، DISM /RestoreHealth را اجرا کنید.",
+     "en": "If corruption is not repaired, run DISM /RestoreHealth."
+    },
+    "next": {
+     "fa": "پس از تعمیر، رویداد CBS را در CBS.log بررسی کنید.",
+     "en": "Check CBS.log after the repair."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "repair",
+     "windows"
+    ],
+    "read_only": false
+   },
+   {
+    "id": "ps.get-hotfix",
+    "shell": "powershell",
+    "syntax": "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID,Description,InstalledOn",
+    "purpose": {
+     "fa": "نمایش آخرین آپدیت‌های نصب‌شده و تاریخ آن‌ها.",
+     "en": "Shows the latest installed updates and their dates."
+    },
+    "privilege": "user",
+    "risk": "read",
+    "where": "both",
+    "expected": {
+     "fa": "آخرین آپدیت‌ها با تاریخ نزدیک به Patch ماه جاری دیده می‌شوند.",
+     "en": "Recent updates show dates close to the current patch cycle."
+    },
+    "error": {
+     "fa": "نبود آپدیت چندماهه یعنی Windows Update کار نمی‌کند.",
+     "en": "No updates for months means Windows Update is not working."
+    },
+    "next": {
+     "fa": "برای عیب‌یابی آپدیت، سرویس wuauserv و پوشه SoftwareDistribution را بررسی کنید.",
+     "en": "For update faults check wuauserv and the SoftwareDistribution folder."
+    },
+    "windows": "Windows 10 / 11 and Server 2016+",
+    "tags": [
+     "update",
+     "inventory"
+    ],
+    "read_only": true
+   }
+  ],
+  "powershell_scripts": [],
+  "msc_tools": [],
+  "resolution_steps": {
+   "fa": [
+    "DISM و SFC را اجرا کنید",
+    "تنظیم WSUS و Proxy را بررسی کنید"
+   ],
+   "en": [
+    "Run DISM and SFC",
+    "Check WSUS and proxy settings"
+   ]
+  },
+  "verification": {
+   "fa": [
+    "دوباره «DISM /Online /Cleanup-Image /RestoreHealth» را اجرا و تأیید کنید: پیام The restore operation completed successfully.",
+    "تأیید کنید که نشانه اولیه برطرف شده است: آپدیت با کد 0x800f081f شکست می‌خورد",
+    "پانزده دقیقه پایش کنید تا نشانه بازنگردد"
+   ],
+   "en": [
+    "Re-run 'DISM /Online /Cleanup-Image /RestoreHealth' and confirm: 'The restore operation completed successfully'.",
+    "Confirm the original symptom is gone: Updates fail with 0x800f081f",
+    "Monitor for fifteen minutes to ensure the symptom does not return"
+   ]
+  },
+  "rollback": {
+   "fa": [
+    "سرویس یا تنظیم تغییریافته را به مقدار قبلی برگردانید"
+   ],
+   "en": [
+    "Restore any changed service or setting to its previous value"
+   ]
+  },
+  "precautions": {
+   "fa": [
+    "قبل از ری‌استارت سرویس، وابستگی‌ها را بررسی کنید",
+    "تغییرات را در پنجره نگهداری انجام دهید"
+   ],
+   "en": [
+    "Check dependencies before restarting a service",
+    "Make changes in a maintenance window"
+   ]
+  },
+  "escalation": {
+   "fa": "اگر مشکل به Active Directory، Storage یا مجازی‌سازی مربوط است، به تیم مربوطه ارجاع دهید.",
+   "en": "If the issue concerns Active Directory, storage or virtualisation, escalate to the owning team."
+  },
+  "images": [
+   {
+    "file": "diagrams/perf-baseline.svg",
+    "caption": {
+     "fa": "نمودار مفهومی مرتبط با شکست Windows Update روی سرور",
+     "en": "Illustrative diagram for Windows Update fails on a server"
+    },
+    "illustrative": true
+   }
+  ],
+  "references": [
+   {
+    "title": "Microsoft Learn - Windows Server",
+    "url": "https://learn.microsoft.com/en-us/windows-server/"
+   },
+   {
+    "title": "Microsoft Learn - PowerShell NetTCPIP",
+    "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+   }
+  ],
+  "search_keywords": {
+   "fa": [
+    "Windows Update",
+    "0x800f081f",
+    "0x8024402c",
+    "WSUS"
+   ],
+   "en": [
+    "Windows Update",
+    "0x800f081f",
+    "0x8024402c",
+    "WSUS"
+   ]
+  },
+  "reading_minutes": 4
+ }
+]

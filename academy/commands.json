@@ -1,0 +1,2447 @@
+[
+ {
+  "id": "cmd.ipconfig_all",
+  "shell": "cmd",
+  "syntax": "ipconfig /all",
+  "purpose": {
+   "fa": "نمایش کامل پیکربندی آداپتور: IP، ماسک، گیت‌وی، DNS، DHCP و MAC.",
+   "en": "Shows the full adapter configuration: IP, mask, gateway, DNS, DHCP and MAC."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "هر آداپتور فعال آدرس IPv4، ماسک، گیت‌وی و DNS معتبر نشان می‌دهد.",
+   "en": "Every active adapter shows a valid IPv4 address, mask, gateway and DNS servers."
+  },
+  "error": {
+   "fa": "Media disconnected یعنی لینک فیزیکی نیست؛ 169.254.x.x یعنی DHCP کامل نشده است.",
+   "en": "Media disconnected means no physical link; 169.254.x.x means DHCP never completed."
+  },
+  "next": {
+   "fa": "اگر لینک قطع است کابل و پورت را بررسی کنید؛ اگر APIPA است سراغ DHCP بروید.",
+   "en": "If the link is down check cable and port; if APIPA, move to DHCP."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "ip",
+   "dhcp"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.getmac",
+  "shell": "cmd",
+  "syntax": "getmac /v /fo list",
+  "purpose": {
+   "fa": "نمایش MAC هر آداپتور و شناسه اتصال برای ردیابی در سوئیچ.",
+   "en": "Lists each adapter MAC and connection name for switch-level tracing."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "برای هر آداپتور یک MAC با قالب AA-BB-CC-DD-EE-FF نمایش داده می‌شود.",
+   "en": "Each adapter shows a MAC in AA-BB-CC-DD-EE-FF form."
+  },
+  "error": {
+   "fa": "اگر آداپتور لیست نشود یا MAC تکراری باشد، مشکل درایور یا جعل MAC است.",
+   "en": "A missing adapter or duplicated MAC points to a driver problem or MAC spoofing."
+  },
+  "next": {
+   "fa": "MAC را با جدول MAC سوئیچ مقایسه کنید.",
+   "en": "Compare the MAC with the switch MAC address table."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "layer2",
+   "mac"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netsh_int_show",
+  "shell": "cmd",
+  "syntax": "netsh interface show interface",
+  "purpose": {
+   "fa": "نمایش وضعیت اتصال و فعال/غیرفعال بودن هر اینترفیس.",
+   "en": "Shows connectivity state and administrative enable/disable state per interface."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "اینترفیس فعال با وضعیت Connected و Admin State = Enabled دیده می‌شود.",
+   "en": "An active interface shows Connected and Admin State = Enabled."
+  },
+  "error": {
+   "fa": "Admin State = Disabled یعنی آداپتور به‌صورت دستی خاموش شده است.",
+   "en": "Admin State = Disabled means the adapter was disabled manually."
+  },
+  "next": {
+   "fa": "اگر Disabled است آن را از ncpa.cpl فعال کنید.",
+   "en": "If Disabled, enable it from ncpa.cpl."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "adapter"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-netadapter",
+  "shell": "powershell",
+  "syntax": "Get-NetAdapter | Format-Table Name,Status,LinkSpeed,MacAddress",
+  "purpose": {
+   "fa": "فهرست آداپتورها با سرعت لینک و وضعیت — معادل PowerShell دستور قبلی.",
+   "en": "Lists adapters with link speed and status."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "Status = Up و LinkSpeed مطابق انتظار (1 Gbps یا 10 Gbps) است.",
+   "en": "Status = Up and LinkSpeed matches the expected 1 or 10 Gbps."
+  },
+  "error": {
+   "fa": "Status = Disconnected یا LinkSpeed = 0 یعنی لینک فیزیکی برقرار نیست.",
+   "en": "Status = Disconnected or LinkSpeed = 0 means the physical link is down."
+  },
+  "next": {
+   "fa": "برای جزئیات بیشتر Get-NetAdapterAdvancedProperty را اجرا کنید.",
+   "en": "Run Get-NetAdapterAdvancedProperty for speed/duplex details."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "adapter"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-netadapter-stats",
+  "shell": "powershell",
+  "syntax": "Get-NetAdapterStatistics",
+  "purpose": {
+   "fa": "خواندن شمارنده بایت، خطا و Discard هر آداپتور.",
+   "en": "Reads bytes, errors and discards per adapter."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "ReceivedDiscardedPackets و OutboundDiscardedPackets نزدیک صفر است.",
+   "en": "ReceivedDiscardedPackets and OutboundDiscardedPackets stay near zero."
+  },
+  "error": {
+   "fa": "رشد مداوم خطا یا Discard نشانه کابل، Duplex یا Buffer کم است.",
+   "en": "Steady growth in errors or discards points to cabling, duplex or buffers."
+  },
+  "next": {
+   "fa": "شمارنده را دو بار با فاصله چند دقیقه مقایسه کنید.",
+   "en": "Sample the counters twice a few minutes apart."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "errors",
+   "perf"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.arp",
+  "shell": "cmd",
+  "syntax": "arp -a",
+  "purpose": {
+   "fa": "نمایش جدول ARP برای تشخیص IP تکراری و MAC اشتباه.",
+   "en": "Shows the ARP table to detect duplicate IPs and wrong MAC mappings."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "هر IP یک MAC یکتا و مربوط به همان دستگاه دارد.",
+   "en": "Each IP maps to one unique MAC belonging to that device."
+  },
+  "error": {
+   "fa": "اگر یک IP با دو MAC دیده شود یا MAC گیت‌وی عوض شده باشد، ARP poisoning یا IP conflict است.",
+   "en": "An IP with two MACs, or a changed gateway MAC, means ARP poisoning or an IP conflict."
+  },
+  "next": {
+   "fa": "ARP را پاک کنید (netsh interface ip delete arpcache) و دوباره بررسی کنید.",
+   "en": "Clear the cache (netsh interface ip delete arpcache) and re-check."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "arp",
+   "layer2"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netsh_wlan_iface",
+  "shell": "cmd",
+  "syntax": "netsh wlan show interfaces",
+  "purpose": {
+   "fa": "نمایش SSID، BSSID، کانال، باند، توان سیگنال و روش احراز هویت اتصال بی‌سیم.",
+   "en": "Shows SSID, BSSID, channel, band, signal strength and authentication of the wireless link."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "Signal بین ۰ تا ۱۰۰ درصد و Receive rate مطابق انتظار است؛ Signal بالای ۷۰٪ مطلوب است.",
+   "en": "Signal is 0-100% and the receive rate is expected; above 70% is healthy."
+  },
+  "error": {
+   "fa": "Signal زیر ۴۰٪ یا Rate پایین نشانه فاصله، تداخل یا آنتن است.",
+   "en": "Signal below 40% or a low rate indicates distance, interference or antenna issues."
+  },
+  "next": {
+   "fa": "کانال و BSSID را با پلن فرکانسی مقایسه کنید.",
+   "en": "Compare channel and BSSID with the RF plan."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "wifi",
+   "signal"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netsh_wlan_profiles",
+  "shell": "cmd",
+  "syntax": "netsh wlan show profiles",
+  "purpose": {
+   "fa": "فهرست پروفایل‌های بی‌سیم ذخیره‌شده روی کلاینت.",
+   "en": "Lists the wireless profiles saved on the client."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "پروفایل شبکه سازمان با نام دقیق SSID در لیست است.",
+   "en": "The corporate profile appears with the exact SSID."
+  },
+  "error": {
+   "fa": "نبود پروفایل یعنی دستگاه هرگز به آن SSID وصل نشده یا پروفایل حذف شده است.",
+   "en": "A missing profile means the device never joined that SSID or the profile was removed."
+  },
+  "next": {
+   "fa": "اگر پروفایل قدیمی است با netsh wlan delete profile حذف و دوباره وصل شوید.",
+   "en": "If stale, delete it with netsh wlan delete profile and reconnect."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "wifi",
+   "profile"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netsh_wlan_key",
+  "shell": "cmd",
+  "syntax": "netsh wlan show profile name=\"CorpWiFi\" key=clear",
+  "purpose": {
+   "fa": "نمایش کلید PSK پروفایل ذخیره‌شده برای بررسی هم‌خوانی پسورد.",
+   "en": "Reveals the stored PSK of a profile to verify the password."
+  },
+  "privilege": "admin",
+  "risk": "medium",
+  "where": "client",
+  "expected": {
+   "fa": "در بخش Security settings مقدار Key Content با پسورد جدید مطابقت دارد.",
+   "en": "Under Security settings, Key Content matches the new password."
+  },
+  "error": {
+   "fa": "Key Content قدیمی است یا پروفایل با روش احراز هویت اشتباه ذخیره شده است.",
+   "en": "Key Content is stale or the profile stored the wrong authentication method."
+  },
+  "next": {
+   "fa": "پروفایل را حذف و با پسورد صحیح دوباره بسازید.",
+   "en": "Delete the profile and recreate it with the correct password."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "wifi",
+   "psk",
+   "security"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-netconnectionprofile",
+  "shell": "powershell",
+  "syntax": "Get-NetConnectionProfile",
+  "purpose": {
+   "fa": "نمایش نام شبکه، دسته (Public/Private) و وضعیت اینترنت اتصال فعال.",
+   "en": "Shows the network name, category (Public/Private) and internet status."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "NetworkCategory با طراحی مطابقت دارد (شبکه داخلی = Private/Domain).",
+   "en": "NetworkCategory matches the design (internal network = Private/Domain)."
+  },
+  "error": {
+   "fa": "Public بودن شبکه داخلی باعث بلاک شدن اشتراک و کشف می‌شود.",
+   "en": "A Public category on an internal network blocks sharing and discovery."
+  },
+  "next": {
+   "fa": "دسته را با Set-NetConnectionProfile اصلاح کنید.",
+   "en": "Fix the category with Set-NetConnectionProfile."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "profile"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.ipconfig_renew",
+  "shell": "cmd",
+  "syntax": "ipconfig /renew",
+  "purpose": {
+   "fa": "درخواست Lease جدید از DHCP برای همه یا یک آداپتور.",
+   "en": "Requests a new DHCP lease for all adapters or one adapter."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "client",
+  "expected": {
+   "fa": "پیام Successfully renewed یا آدرس جدید در خروجی دیده می‌شود.",
+   "en": "A 'successfully renewed' message or a new address appears."
+  },
+  "error": {
+   "fa": "اگر Timeout رخ دهد سراغ Relay، Scope و سرویس DHCP بروید.",
+   "en": "A timeout points to the relay, the scope or the DHCP service."
+  },
+  "next": {
+   "fa": "پس از تمدید، ipconfig /all را برای تأیید DNS و گیت‌وی اجرا کنید.",
+   "en": "After renewal run ipconfig /all to confirm DNS and gateway."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dhcp",
+   "ip"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.ipconfig_release",
+  "shell": "cmd",
+  "syntax": "ipconfig /release",
+  "purpose": {
+   "fa": "آزادسازی Lease فعلی برای دریافت آدرس تازه.",
+   "en": "Releases the current lease so a fresh address can be obtained."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "client",
+  "expected": {
+   "fa": "آدرس IPv4 آداپتور خالی یا 0.0.0.0 می‌شود.",
+   "en": "The adapter IPv4 address becomes empty or 0.0.0.0."
+  },
+  "error": {
+   "fa": "اگر آدرس استاتیک باشد Release اثری ندارد.",
+   "en": "Release has no effect on a static address."
+  },
+  "next": {
+   "fa": "بلافاصله ipconfig /renew را اجرا کنید.",
+   "en": "Immediately run ipconfig /renew."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dhcp",
+   "ip"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-netipconfig",
+  "shell": "powershell",
+  "syntax": "Get-NetIPConfiguration -Detailed",
+  "purpose": {
+   "fa": "نمایش هم‌زمان آداپتور، IPv4/IPv6، گیت‌وی و DNS در یک خروجی.",
+   "en": "Shows adapter, IPv4/IPv6, gateway and DNS in a single view."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "IPv4Address، IPv4DefaultGateway و DNSServer همه مقدار دارند.",
+   "en": "IPv4Address, IPv4DefaultGateway and DNSServer all have values."
+  },
+  "error": {
+   "fa": "نبود گیت‌وی یا DNS یعنی DHCP ناقص یا پیکربندی دستی اشتباه است.",
+   "en": "A missing gateway or DNS means incomplete DHCP or a wrong static config."
+  },
+  "next": {
+   "fa": "برای دیدن جزئیات Lease از -Detailed استفاده کنید.",
+   "en": "Use -Detailed to inspect lease details."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "ip",
+   "dhcp",
+   "dns"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-netipaddress",
+  "shell": "powershell",
+  "syntax": "Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin",
+  "purpose": {
+   "fa": "نمایش منبع آدرس (DHCP یا Manual) و طول پیشوند هر آدرس.",
+   "en": "Shows the address origin (DHCP or Manual) and prefix length."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "PrefixOrigin برای کلاینت‌های DHCP مقدار Dhcp دارد.",
+   "en": "PrefixOrigin shows Dhcp for DHCP clients."
+  },
+  "error": {
+   "fa": "Manual بودن ناخواسته یعنی آدرس استاتیک داخل محدوده DHCP ثبت شده است.",
+   "en": "An unexpected Manual origin means a static address sits inside the DHCP range."
+  },
+  "next": {
+   "fa": "آدرس‌های Manual را با رزروشکنی یا خارج کردن از محدوده اصلاح کنید.",
+   "en": "Fix manual addresses with a reservation or by moving them out of the range."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "ip",
+   "dhcp"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.set-dns",
+  "shell": "powershell",
+  "syntax": "Set-DnsClientServerAddress -InterfaceAlias \"Ethernet\" -ServerAddresses 10.0.0.10,10.0.0.11",
+  "purpose": {
+   "fa": "تنظیم DNS دستی روی یک آداپتور (تغییر پیکربندی).",
+   "en": "Sets manual DNS servers on one adapter (configuration change)."
+  },
+  "privilege": "admin",
+  "risk": "medium",
+  "where": "client",
+  "expected": {
+   "fa": "Get-DnsClientServerAddress آدرس‌های جدید را نشان می‌دهد.",
+   "en": "Get-DnsClientServerAddress shows the new addresses."
+  },
+  "error": {
+   "fa": "اگر نام اینترفیس اشتباه باشد خطای InterfaceAlias رخ می‌دهد.",
+   "en": "A wrong alias raises an InterfaceAlias error."
+  },
+  "next": {
+   "fa": "پس از تغییر، ipconfig /flushdns و Resolve-DnsName اجرا کنید.",
+   "en": "After the change run ipconfig /flushdns and Resolve-DnsName."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dns",
+   "ip"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "cmd.netsh_dns_show",
+  "shell": "cmd",
+  "syntax": "netsh interface ip show dnsservers",
+  "purpose": {
+   "fa": "نمایش DNS سرورهای پیکربندی‌شده هر اینترفیس.",
+   "en": "Shows the configured DNS servers per interface."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "Statically Configured یا DHCP Configured با آدرس‌های مورد انتظار دیده می‌شود.",
+   "en": "Statically Configured or DHCP Configured appears with the expected addresses."
+  },
+  "error": {
+   "fa": "آدرس اشتباه یا خالی یعنی کلاینت به DNS داخلی وصل نیست.",
+   "en": "A wrong or empty address means the client is not using internal DNS."
+  },
+  "next": {
+   "fa": "اگر DHCP است، Option 006 سرور DHCP را بررسی کنید.",
+   "en": "If DHCP is used, check DHCP option 006."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dns",
+   "ip"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-dhcpscope",
+  "shell": "powershell",
+  "syntax": "Get-DhcpServerv4Scope -ComputerName dhcp01 | Format-Table ScopeId,Name,SubnetMask,StartRange,EndRange,State",
+  "purpose": {
+   "fa": "نمایش Scopeهای DHCP، محدوده و وضعیت فعال بودن.",
+   "en": "Lists DHCP scopes, ranges and activation state."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "Scope مربوط به VLAN مشکل‌دار با State = Active و محدوده درست دیده می‌شود.",
+   "en": "The affected VLAN scope shows State = Active with the correct range."
+  },
+  "error": {
+   "fa": "Scope = Inactive یا محدوده اشتباه یعنی کلاینت هرگز آدرس نمی‌گیرد.",
+   "en": "Scope = Inactive or a wrong range means clients never get an address."
+  },
+  "next": {
+   "fa": "برای بررسی آدرس‌های آزاد Get-DhcpServerv4ScopeStatistics را اجرا کنید.",
+   "en": "Run Get-DhcpServerv4ScopeStatistics to check free addresses."
+  },
+  "windows": "Windows Server 2016+",
+  "tags": [
+   "dhcp"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-dhcplease",
+  "shell": "powershell",
+  "syntax": "Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.0.0.0 | Format-Table IPAddress,ClientId,HostName,AddressState",
+  "purpose": {
+   "fa": "نمایش Leaseهای فعال و وضعیت هر آدرس در Scope.",
+   "en": "Lists active leases and each address state in a scope."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "آدرس مشکل‌دار یا Lease فعال دارد یا Active/Free مشخص است.",
+   "en": "The problem address is either leased (Active) or clearly Free."
+  },
+  "error": {
+   "fa": "Lease تکراری یا AddressState = Declined نشانه تعارض یا کلاینت معیوب است.",
+   "en": "A duplicate lease or Declined state indicates a conflict or faulty client."
+  },
+  "next": {
+   "fa": "Lease معیوب را با Remove-DhcpServerv4Lease آزاد کنید.",
+   "en": "Release the bad lease with Remove-DhcpServerv4Lease."
+  },
+  "windows": "Windows Server 2016+",
+  "tags": [
+   "dhcp"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-dhcpreservation",
+  "shell": "powershell",
+  "syntax": "Get-DhcpServerv4Reservation -ComputerName dhcp01 -ScopeId 10.0.0.0",
+  "purpose": {
+   "fa": "نمایش رزروهای MAC به IP برای بررسی اعمال شدن رزرو.",
+   "en": "Lists MAC-to-IP reservations to verify they are applied."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "رزرو با MAC صحیح دستگاه و IP مورد انتظار دیده می‌شود.",
+   "en": "The reservation shows the correct device MAC and expected IP."
+  },
+  "error": {
+   "fa": "MAC اشتباه (مثلاً MAC وای‌فای به‌جای اترنت) باعث بی‌اثر بودن رزرو می‌شود.",
+   "en": "A wrong MAC (Wi-Fi instead of Ethernet) makes the reservation useless."
+  },
+  "next": {
+   "fa": "MAC را با getmac /v روی خود دستگاه تأیید کنید.",
+   "en": "Confirm the MAC with getmac /v on the device."
+  },
+  "windows": "Windows Server 2016+",
+  "tags": [
+   "dhcp",
+   "reservation"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.nslookup",
+  "shell": "cmd",
+  "syntax": "nslookup app.corp.local 10.0.0.10",
+  "purpose": {
+   "fa": "کوئری مستقیم یک نام از یک DNS سرور مشخص.",
+   "en": "Queries one name against a specific DNS server."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "پاسخ Authoritative با آدرس مورد انتظار و بدون timeout برمی‌گردد.",
+   "en": "An authoritative answer with the expected address returns without a timeout."
+  },
+  "error": {
+   "fa": "NXDOMAIN یعنی رکورد نیست؛ timeout یعنی سرور یا UDP/53 در دسترس نیست.",
+   "en": "NXDOMAIN means the record is missing; a timeout means the server or UDP/53 is unreachable."
+  },
+  "next": {
+   "fa": "اگر سرور داخلی پاسخ داد ولی کلاینت نه، DNS کلاینت را بررسی کنید.",
+   "en": "If the internal server answers but the client does not, check client DNS settings."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dns"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.resolve-dnsname",
+  "shell": "powershell",
+  "syntax": "Resolve-DnsName app.corp.local -Type A -Server 10.0.0.10 -DnsOnly",
+  "purpose": {
+   "fa": "کوئری ساختاریافته رکورد A/AAAA/CNAME/PTR با جزئیات TTL.",
+   "en": "Structured A/AAAA/CNAME/PTR query with TTL details."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "Name، Type، TTL و IPAddress در خروجی مشخص است.",
+   "en": "Name, Type, TTL and IPAddress are clearly shown."
+  },
+  "error": {
+   "fa": "خطای DNS name does not exist یا server failure علت را مشخص می‌کند.",
+   "en": "A 'DNS name does not exist' or 'server failure' error identifies the cause."
+  },
+  "next": {
+   "fa": "برای PTR از -Type PTR و برای MX از -Type MX استفاده کنید.",
+   "en": "Use -Type PTR for reverse and -Type MX for mail records."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dns"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.ipconfig_flushdns",
+  "shell": "cmd",
+  "syntax": "ipconfig /flushdns",
+  "purpose": {
+   "fa": "پاک کردن کش Resolver ویندوز برای حذف رکورد قدیمی.",
+   "en": "Clears the Windows resolver cache to drop stale records."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "client",
+  "expected": {
+   "fa": "پیام Successfully flushed the DNS Resolver Cache نمایش داده می‌شود.",
+   "en": "The 'Successfully flushed the DNS Resolver Cache' message appears."
+  },
+  "error": {
+   "fa": "اگر خطا دهد سرویس DNS Client متوقف است.",
+   "en": "An error means the DNS Client service is stopped."
+  },
+  "next": {
+   "fa": "سپس دوباره نام را resolve کنید و TTL را بررسی کنید.",
+   "en": "Resolve the name again and check the TTL."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dns",
+   "cache"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "cmd.ipconfig_displaydns",
+  "shell": "cmd",
+  "syntax": "ipconfig /displaydns",
+  "purpose": {
+   "fa": "نمایش رکوردهای کش‌شده و TTL باقی‌مانده.",
+   "en": "Shows cached records and remaining TTL."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "رکورد مورد نظر با Record Name و TTL باقی‌مانده دیده می‌شود.",
+   "en": "The record appears with Record Name and remaining TTL."
+  },
+  "error": {
+   "fa": "اگر رکورد قدیمی با TTL بالا کش شده باشد، مهاجرت DNS انجام نشده است.",
+   "en": "A stale record with a high TTL means the DNS migration is incomplete."
+  },
+  "next": {
+   "fa": "کش را پاک کنید و مقدار TTL رکورد را در زون کاهش دهید.",
+   "en": "Flush the cache and lower the record TTL in the zone."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dns",
+   "cache"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-dnsclient",
+  "shell": "powershell",
+  "syntax": "Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses",
+  "purpose": {
+   "fa": "نمایش سرورهای DNS هر اینترفیس به‌صورت جدول.",
+   "en": "Shows DNS servers per interface as a table."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "ServerAddresses شامل DNS داخلی و سپس سرور ثانویه است.",
+   "en": "ServerAddresses lists the internal DNS first, then the secondary."
+  },
+  "error": {
+   "fa": "اگر سرور عمومی (8.8.8.8) اول باشد، نام‌های داخلی resolve نمی‌شوند.",
+   "en": "A public server (8.8.8.8) listed first breaks internal name resolution."
+  },
+  "next": {
+   "fa": "ترتیب را اصلاح کنید؛ DNS عمومی نباید روی کلاینت دامنه تنظیم شود.",
+   "en": "Fix the order; public DNS should not be set on domain clients."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "dns"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netsh_int_show_config",
+  "shell": "cmd",
+  "syntax": "netsh interface ip show config name=\"Ethernet\"",
+  "purpose": {
+   "fa": "نمایش پیکربندی کامل یک اینترفیس شامل DNS و DHCP.",
+   "en": "Shows the complete configuration of one interface including DNS and DHCP."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "DHCP enabled = Yes و DNS servers با آدرس داخلی دیده می‌شود.",
+   "en": "DHCP enabled = Yes and DNS servers show internal addresses."
+  },
+  "error": {
+   "fa": "DHCP enabled = No یعنی آدرس استاتیک است و باید مستند باشد.",
+   "en": "DHCP enabled = No means a static address that must be documented."
+  },
+  "next": {
+   "fa": "برای تغییر به DHCP از netsh interface ip set address name=\"Ethernet\" dhcp استفاده کنید.",
+   "en": "To switch to DHCP use netsh interface ip set address name=\"Ethernet\" dhcp."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "ip",
+   "dns"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.route_print",
+  "shell": "cmd",
+  "syntax": "route print -4",
+  "purpose": {
+   "fa": "نمایش جدول مسیریابی IPv4 شامل مسیر پیش‌فرض و متریک.",
+   "en": "Shows the IPv4 routing table including default route and metrics."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "یک مسیر 0.0.0.0/0 با گیت‌وی درست و متریک کم وجود دارد.",
+   "en": "Exactly one 0.0.0.0/0 route exists with the right gateway and a low metric."
+  },
+  "error": {
+   "fa": "دو مسیر پیش‌فرض با متریک نزدیک یا نبود مسیر پیش‌فرض باعث خروج اشتباه ترافیک می‌شود.",
+   "en": "Two default routes with close metrics, or none, send traffic the wrong way."
+  },
+  "next": {
+   "fa": "برای دیدن مسیر یک مقصد خاص از Find-NetRoute استفاده کنید.",
+   "en": "Use Find-NetRoute to see the route chosen for a specific destination."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "routing",
+   "ip"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-netroute",
+  "shell": "powershell",
+  "syntax": "Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,RouteMetric,ifIndex",
+  "purpose": {
+   "fa": "نمایش مسیرها به ترتیب متریک برای تشخیص مسیر غالب.",
+   "en": "Lists routes ordered by metric to identify the preferred path."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "مسیر مقصد با کمترین RouteMetric انتخاب می‌شود.",
+   "en": "The destination route with the lowest RouteMetric is selected."
+  },
+  "error": {
+   "fa": "متریک برابر روی دو اینترفیس باعث انتخاب تصادفی و نوسان می‌شود.",
+   "en": "Equal metrics on two interfaces cause random selection and flapping."
+  },
+  "next": {
+   "fa": "برای تست مسیر دقیق از Find-NetRoute -RemoteIPAddress استفاده کنید.",
+   "en": "Use Find-NetRoute -RemoteIPAddress to test the exact path."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "routing"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.tracert",
+  "shell": "cmd",
+  "syntax": "tracert -d -h 15 8.8.8.8",
+  "purpose": {
+   "fa": "ردیابی گام‌به‌گام مسیر و زمان هر Hop بدون resolve نام.",
+   "en": "Traces the path hop by hop without name resolution."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "Hopها به ترتیب و با زمان افزایشی معقول تا مقصد دیده می‌شوند.",
+   "en": "Hops appear in order with reasonably increasing latency to the destination."
+  },
+  "error": {
+   "fa": "ستاره‌های پیوسته در یک Hop یا تکرار یک IP نشانه فیلتر ICMP یا لوپ است.",
+   "en": "Continuous stars at one hop or a repeated IP indicate ICMP filtering or a loop."
+  },
+  "next": {
+   "fa": "برای تحلیل دقیق‌تر Loss از pathping استفاده کنید.",
+   "en": "Use pathping for a per-hop loss analysis."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "routing",
+   "wan"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.pathping",
+  "shell": "cmd",
+  "syntax": "pathping -n -q 50 10.20.30.40",
+  "purpose": {
+   "fa": "محاسبه نرخ Loss و Latency هر Hop (اجرای طولانی).",
+   "en": "Computes loss and latency per hop (long running)."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "Loss در Hopهای اولیه صفر و افزایش ناگهانی در یک Hop دیده می‌شود.",
+   "en": "Loss is zero on early hops and jumps at one specific hop."
+  },
+  "error": {
+   "fa": "Loss بالا در Hop آخر ولی صفر در قبل، مشکل مقصد یا QoS است.",
+   "en": "High loss at the last hop but zero before it points to the destination or QoS."
+  },
+  "next": {
+   "fa": "نتیجه را با تست هم‌زمان از سمت مقابل مقایسه کنید.",
+   "en": "Compare with a simultaneous test from the far side."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "perf",
+   "loss"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.ping",
+  "shell": "cmd",
+  "syntax": "ping -n 20 <host>",
+  "purpose": {
+   "fa": "سنجش دسترس‌پذیری، RTT و Loss به یک مقصد.",
+   "en": "Measures reachability, RTT and loss to a destination."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "۲۰ پاسخ متوالی با RTT پایدار و بدون Request timed out.",
+   "en": "Twenty replies with stable RTT and no 'Request timed out'."
+  },
+  "error": {
+   "fa": "Destination host unreachable یعنی مسیر نیست؛ timeout یعنی فیلتر یا مقصد خاموش.",
+   "en": "'Destination host unreachable' means no route; a timeout means filtering or a down host."
+  },
+  "next": {
+   "fa": "پینگ گیت‌وی و سپس مقصد را جدا تست کنید.",
+   "en": "Test the gateway first, then the destination."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "perf"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.ping_mtu",
+  "shell": "cmd",
+  "syntax": "ping -f -l 1472 <host>",
+  "purpose": {
+   "fa": "تست MTU با بیت DF؛ ۱۴۷۲ + ۲۸ = ۱۵۰۰ بایت.",
+   "en": "MTU probe with the DF bit; 1472 + 28 = 1500 bytes."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "پاسخ موفق یعنی مسیر بسته ۱۵۰۰ بایتی را بدون Fragment عبور می‌دهد.",
+   "en": "A successful reply means the path carries 1500-byte packets unfragmented."
+  },
+  "error": {
+   "fa": "خطای Packet needs to be fragmented یعنی MTU مسیر کوچک‌تر است (PPPoE/VPN).",
+   "en": "'Packet needs to be fragmented' means the path MTU is smaller (PPPoE/VPN)."
+  },
+  "next": {
+   "fa": "اندازه را پله‌ای کم کنید تا MTU واقعی مسیر پیدا شود.",
+   "en": "Reduce the size stepwise until the real path MTU is found."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "mtu",
+   "wan",
+   "vpn"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.test-netconnection",
+  "shell": "powershell",
+  "syntax": "Test-NetConnection -ComputerName app01 -Port 443 -InformationLevel Detailed",
+  "purpose": {
+   "fa": "تست هم‌زمان Ping، مسیر، RTT و باز بودن پورت TCP.",
+   "en": "Tests ping, route, RTT and TCP port reachability together."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "TcpTestSucceeded = True و PingSucceeded = True با RTT معقول.",
+   "en": "TcpTestSucceeded = True, PingSucceeded = True and a sane RTT."
+  },
+  "error": {
+   "fa": "Ping موفق ولی TcpTestSucceeded = False یعنی فایروال یا سرویس مقصد مشکل دارد.",
+   "en": "Ping succeeds but TcpTestSucceeded = False means a firewall or the target service."
+  },
+  "next": {
+   "fa": "همین تست را از سگمنت دیگر تکرار کنید تا مسیر مشکل‌دار مشخص شود.",
+   "en": "Repeat the test from another segment to isolate the path."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "net",
+   "port",
+   "tcp"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.curl_head",
+  "shell": "cmd",
+  "syntax": "curl.exe -I --max-time 10 https://app.corp.local",
+  "purpose": {
+   "fa": "بررسی پاسخ HTTP، کد وضعیت و اعتبار گواهی TLS.",
+   "en": "Checks the HTTP response, status code and TLS certificate."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "خط HTTP/1.1 200 یا 302 و گواهی معتبر بدون خطای TLS دیده می‌شود.",
+   "en": "HTTP/1.1 200 or 302 and a valid certificate without TLS errors."
+  },
+  "error": {
+   "fa": "خطای schannel یا کد 502 نشانه گواهی، پروکسی یا سرویس Backend است.",
+   "en": "A schannel error or 502 points to the certificate, proxy or backend service."
+  },
+  "next": {
+   "fa": "برای دیدن گواهی از openssl s_client یا مرورگر استفاده کنید.",
+   "en": "Inspect the certificate with a browser or openssl s_client."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "http",
+   "tls",
+   "wan"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netsh_winsock",
+  "shell": "cmd",
+  "syntax": "netsh winsock reset",
+  "purpose": {
+   "fa": "بازنشانی پشته Winsock برای رفع خرابی ناشی از LSP معیوب (نیازمند ری‌استارت).",
+   "en": "Resets the Winsock stack to fix a broken LSP (reboot required)."
+  },
+  "privilege": "admin",
+  "risk": "medium",
+  "where": "client",
+  "expected": {
+   "fa": "پیام Successfully reset the Winsock Catalog نمایش داده می‌شود.",
+   "en": "The 'Successfully reset the Winsock Catalog' message appears."
+  },
+  "error": {
+   "fa": "اگر پس از ری‌استارت مشکل باقی بود، درایور فیلتر یا VPN client را حذف کنید.",
+   "en": "If the problem persists after reboot, remove filter drivers or VPN clients."
+  },
+  "next": {
+   "fa": "قبل از اجرا نقطه بازگردانی بسازید.",
+   "en": "Create a restore point before running it."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "winsock",
+   "repair"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "cmd.netsh_ip_reset",
+  "shell": "cmd",
+  "syntax": "netsh int ip reset",
+  "purpose": {
+   "fa": "بازنشانی پشته TCP/IP به تنظیمات پیش‌فرض (نیازمند ری‌استارت).",
+   "en": "Resets the TCP/IP stack to defaults (reboot required)."
+  },
+  "privilege": "admin",
+  "risk": "medium",
+  "where": "client",
+  "expected": {
+   "fa": "پیام Resetting, OK و سپس Failed = 0 نمایش داده می‌شود.",
+   "en": "'Resetting, OK' then 'Failed = 0' is printed."
+  },
+  "error": {
+   "fa": "اگر Failed بزرگ‌تر از صفر باشد برخی کلیدها قابل نوشتن نیستند.",
+   "en": "A non-zero Failed count means some keys could not be written."
+  },
+  "next": {
+   "fa": "پس از ری‌استارت آدرس و DNS را دوباره تنظیم کنید.",
+   "en": "Re-apply address and DNS settings after the reboot."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "tcpip",
+   "repair"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "cmd.netsh_fw_show",
+  "shell": "cmd",
+  "syntax": "netsh advfirewall show allprofiles",
+  "purpose": {
+   "fa": "نمایش وضعیت فایروال ویندوز در پروفایل‌های Domain/Private/Public.",
+   "en": "Shows Windows Firewall state for Domain/Private/Public profiles."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "State = ON و Inbound = Block (default) برای همه پروفایل‌ها.",
+   "en": "State = ON and Inbound = Block (default) for all profiles."
+  },
+  "error": {
+   "fa": "خاموش بودن فایروال یا پروفایل اشتباه فعال، علت باز شدن یا بسته شدن پورت است.",
+   "en": "A disabled firewall or the wrong active profile explains open or closed ports."
+  },
+  "next": {
+   "fa": "پروفایل فعال را با Get-NetConnectionProfile تطبیق دهید.",
+   "en": "Match the active profile with Get-NetConnectionProfile."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "firewall"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netsh_fw_rules",
+  "shell": "cmd",
+  "syntax": "netsh advfirewall firewall show rule name=all dir=in",
+  "purpose": {
+   "fa": "فهرست قوانین ورودی و شماره پورت هر قانون.",
+   "en": "Lists inbound rules and their ports."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "قانون Allow برای پورت سرویس با Enabled = Yes دیده می‌شود.",
+   "en": "An Allow rule for the service port shows Enabled = Yes."
+  },
+  "error": {
+   "fa": "قانون Block بالاتر از Allow همان پورت را می‌بندد.",
+   "en": "A Block rule above the Allow rule closes the same port."
+  },
+  "next": {
+   "fa": "برای دیدن قوانین مؤثر از Get-NetFirewallRule با فیلتر Action استفاده کنید.",
+   "en": "Use Get-NetFirewallRule filtered by Action for effective rules."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "firewall"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-netfirewallrule",
+  "shell": "powershell",
+  "syntax": "Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object Action -eq Block | Select-Object DisplayName,Profile",
+  "purpose": {
+   "fa": "فهرست قوانین Block فعال که ممکن است ترافیک لازم را ببندند.",
+   "en": "Lists active Block rules that may close required traffic."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "قوانین Block فقط روی پورت‌ها و برنامه‌های غیرلازم اعمال شده‌اند.",
+   "en": "Block rules apply only to unneeded ports and programs."
+  },
+  "error": {
+   "fa": "وجود Block روی پورت سرویس سازمان علت قطعی است.",
+   "en": "A Block rule on a corporate service port explains the outage."
+  },
+  "next": {
+   "fa": "قانون را با Disable-NetFirewallRule موقتاً غیرفعال و تست کنید.",
+   "en": "Temporarily disable it with Disable-NetFirewallRule and test."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "firewall"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-netfirewallprofile",
+  "shell": "powershell",
+  "syntax": "Get-NetFirewallProfile | Format-Table Name,Enabled,DefaultInboundAction,DefaultOutboundAction",
+  "purpose": {
+   "fa": "نمایش رفتار پیش‌فرض فایروال در هر پروفایل.",
+   "en": "Shows the default firewall behaviour per profile."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "DefaultInboundAction = Block و DefaultOutboundAction = Allow.",
+   "en": "DefaultInboundAction = Block and DefaultOutboundAction = Allow."
+  },
+  "error": {
+   "fa": "Allow بودن ورودی پیش‌فرض یک ریسک امنیتی و علت باز بودن پورت‌ها است.",
+   "en": "An Allow inbound default is a security risk and explains open ports."
+  },
+  "next": {
+   "fa": "پس از اصلاح، قوانین صریح Allow را برای سرویس‌های لازم اضافه کنید.",
+   "en": "After fixing, add explicit Allow rules for required services."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "firewall",
+   "security"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.new-netfirewallrule",
+  "shell": "powershell",
+  "syntax": "New-NetFirewallRule -DisplayName \"NetOps App 443\" -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow -Profile Domain,Private",
+  "purpose": {
+   "fa": "ایجاد قانون Allow محدود به پورت و پروفایل مشخص (تغییر پیکربندی).",
+   "en": "Creates a scoped Allow rule for one port and profile (configuration change)."
+  },
+  "privilege": "admin",
+  "risk": "medium",
+  "where": "client",
+  "expected": {
+   "fa": "قانون جدید در Get-NetFirewallRule با Enabled = True دیده می‌شود.",
+   "en": "The new rule appears in Get-NetFirewallRule with Enabled = True."
+  },
+  "error": {
+   "fa": "اگر پروفایل اشتباه انتخاب شود، ترافیک در شبکه داخلی باز نمی‌شود.",
+   "en": "A wrong profile means traffic stays blocked on the internal network."
+  },
+  "next": {
+   "fa": "برای بازگردانی قانون را با Remove-NetFirewallRule حذف کنید.",
+   "en": "Roll back with Remove-NetFirewallRule."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "firewall"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "ps.get-vpnconnection",
+  "shell": "powershell",
+  "syntax": "Get-VpnConnection -AllUserConnection | Format-List Name,ServerAddress,TunnelType,AuthenticationMethod,ConnectionStatus",
+  "purpose": {
+   "fa": "نمایش پروفایل‌های VPN، نوع تونل و وضعیت اتصال.",
+   "en": "Shows VPN profiles, tunnel type and connection state."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "پروفایل با TunnelType درست (IKEv2/SSTP/L2TP) و ConnectionStatus = Disconnected.",
+   "en": "The profile shows the right TunnelType and ConnectionStatus = Disconnected."
+  },
+  "error": {
+   "fa": "TunnelType اشتباه یا نبود پروفایل علت خطای اتصال است.",
+   "en": "A wrong TunnelType or a missing profile explains the connection error."
+  },
+  "next": {
+   "fa": "برای تست تونل از Test-NetConnection به پورت VPN استفاده کنید.",
+   "en": "Use Test-NetConnection to the VPN port for reachability."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "vpn"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-service",
+  "shell": "powershell",
+  "syntax": "Get-Service -Name Spooler,DNSCache | Format-Table Name,Status,StartType",
+  "purpose": {
+   "fa": "نمایش وضعیت و نوع شروع سرویس‌ها.",
+   "en": "Shows service status and start type."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "Status = Running و StartType = Automatic برای سرویس حیاتی.",
+   "en": "Status = Running and StartType = Automatic for critical services."
+  },
+  "error": {
+   "fa": "Stopped یا Disabled بودن سرویس، سرویس وابسته را نیز از کار می‌اندازد.",
+   "en": "A Stopped or Disabled service also breaks its dependents."
+  },
+  "next": {
+   "fa": "وابستگی‌ها را با Get-Service -Name x -DependentServices ببینید.",
+   "en": "Check dependencies with Get-Service -Name x -DependentServices."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "service"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.sc_query",
+  "shell": "cmd",
+  "syntax": "sc query <service> & sc qc <service>",
+  "purpose": {
+   "fa": "نمایش وضعیت و پیکربندی سرویس شامل مسیر فایل اجرایی.",
+   "en": "Shows service state and configuration including the binary path."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "STATE = 4 RUNNING و BINARY_PATH_NAME به فایل موجود اشاره می‌کند.",
+   "en": "STATE = 4 RUNNING and BINARY_PATH_NAME points to an existing file."
+  },
+  "error": {
+   "fa": "STATE = 1 STOPPED یا مسیر نامعتبر یعنی سرویس اجرا نمی‌شود.",
+   "en": "STATE = 1 STOPPED or an invalid path means the service cannot run."
+  },
+  "next": {
+   "fa": "خطای سرویس را در Event Viewer با Get-WinEvent بررسی کنید.",
+   "en": "Check the service error with Get-WinEvent."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "service"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.net_start",
+  "shell": "cmd",
+  "syntax": "net start <service>",
+  "purpose": {
+   "fa": "شروع یک سرویس متوقف (تغییر وضعیت).",
+   "en": "Starts a stopped service (state change)."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "both",
+  "expected": {
+   "fa": "پیام The service was started successfully نمایش داده می‌شود.",
+   "en": "The service was started successfully."
+  },
+  "error": {
+   "fa": "خطای 1068 یعنی وابستگی متوقف است؛ 1053 یعنی Timeout شروع.",
+   "en": "Error 1068 means a dependency is stopped; 1053 means a start timeout."
+  },
+  "next": {
+   "fa": "وابستگی‌ها را به ترتیب شروع کنید و Event Log را بخوانید.",
+   "en": "Start dependencies in order and read the event log."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "service"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "ps.restart-spooler",
+  "shell": "powershell",
+  "syntax": "Restart-Service Spooler -Force",
+  "purpose": {
+   "fa": "ری‌استارت سرویس Spooler برای رفع صف قفل‌شده.",
+   "en": "Restarts the spooler to clear a stuck queue."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "both",
+  "expected": {
+   "fa": "سرویس با Status = Running برمی‌گردد و صف خالی می‌شود.",
+   "en": "The service returns to Running and the queue clears."
+  },
+  "error": {
+   "fa": "اگر سرویس بلافاصله متوقف شود، درایور چاپ معیوب است.",
+   "en": "If it stops again immediately, a print driver is faulty."
+  },
+  "next": {
+   "fa": "قبل از ری‌استارت، اگر کارهای چاپ مهم‌اند از پوشه Spool پشتیبان بگیرید.",
+   "en": "Back up the Spool folder first if pending jobs matter."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "print",
+   "service"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "ps.get-winevent",
+  "shell": "powershell",
+  "syntax": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-2)} -MaxEvents 50 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName",
+  "purpose": {
+   "fa": "خواندن رویدادهای اخیر System با فیلتر زمانی.",
+   "en": "Reads recent System events with a time filter."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "رویدادهای Error/Critical مربوط به همان بازه زمانی دیده می‌شود.",
+   "en": "Error/Critical events from the same window appear."
+  },
+  "error": {
+   "fa": "نبود رویداد مرتبط یعنی مشکل در لایه دیگری است (شبکه/برنامه).",
+   "en": "No related event means the fault is in another layer (network/application)."
+  },
+  "next": {
+   "fa": "برای Application log همین دستور را با LogName='Application' اجرا کنید.",
+   "en": "Run the same with LogName='Application' for app errors."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "eventlog",
+   "diagnostics"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.wevtutil",
+  "shell": "cmd",
+  "syntax": "wevtutil qe System /c:20 /rd:true /f:text",
+  "purpose": {
+   "fa": "خواندن ۲۰ رویداد آخر System به‌صورت متن ساده.",
+   "en": "Reads the last 20 System events as plain text."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "فهرست رویدادها از جدید به قدیم با Event ID و Source دیده می‌شود.",
+   "en": "Events are listed newest first with Event ID and Source."
+  },
+  "error": {
+   "fa": "خطای access denied یعنی باید با دسترسی admin اجرا شود.",
+   "en": "'Access denied' means it must run elevated."
+  },
+  "next": {
+   "fa": "برای فیلتر دقیق‌تر از Get-WinEvent استفاده کنید.",
+   "en": "Use Get-WinEvent for precise filtering."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "eventlog"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-cim-process",
+  "shell": "powershell",
+  "syntax": "Get-CimInstance Win32_Process | Sort-Object WorkingSetSize -Descending | Select-Object -First 15 Name,ProcessId,WorkingSetSize",
+  "purpose": {
+   "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس حافظه کاری.",
+   "en": "Finds the top processes by working set."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "فهرست ۱۵ فرآیند با مصرف حافظه نزولی نمایش داده می‌شود.",
+   "en": "The top 15 processes are listed by memory use."
+  },
+  "error": {
+   "fa": "یک فرآیند ناشناس با رشد مداوم حافظه نشانه نشتی یا بدافزار است.",
+   "en": "An unknown process with steadily growing memory indicates a leak or malware."
+  },
+  "next": {
+   "fa": "مسیر فایل اجرایی را با Select-Object ExecutablePath بررسی کنید.",
+   "en": "Check ExecutablePath with Select-Object ExecutablePath."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "cpu",
+   "memory",
+   "perf"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-process",
+  "shell": "powershell",
+  "syntax": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WS",
+  "purpose": {
+   "fa": "یافتن پرمصرف‌ترین فرآیندها بر اساس زمان CPU.",
+   "en": "Finds the top processes by CPU time."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "فهرست فرآیندها با CPU و حافظه نزولی است.",
+   "en": "Processes are listed by CPU and memory descending."
+  },
+  "error": {
+   "fa": "CPU تجمعی بالا در یک سرویس نشانه لوپ یا بار غیرعادی است.",
+   "en": "High cumulative CPU in one service indicates a loop or abnormal load."
+  },
+  "next": {
+   "fa": "برای نمونه‌گیری لحظه‌ای از Get-Counter استفاده کنید.",
+   "en": "Use Get-Counter for instantaneous sampling."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "cpu",
+   "perf"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-counter",
+  "shell": "powershell",
+  "syntax": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 2 -MaxSamples 5",
+  "purpose": {
+   "fa": "نمونه‌گیری کارایی CPU و حافظه در چند بازه.",
+   "en": "Samples CPU and memory performance over several intervals."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "مقادیر در ۵ نمونه پایدار و Available MBytes بالای حد هشدار است.",
+   "en": "Five samples are stable and Available MBytes is above the warning threshold."
+  },
+  "error": {
+   "fa": "مقدار پیوسته ۱۰۰٪ CPU یا حافظه کمتر از ۵۰۰MB نیاز به بررسی فوری دارد.",
+   "en": "Sustained 100% CPU or under 500 MB free needs immediate review."
+  },
+  "next": {
+   "fa": "برای دیسک و شبکه نام کانتر مربوطه را اضافه کنید.",
+   "en": "Add disk and network counters as needed."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "perf",
+   "cpu",
+   "memory"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netstat_e",
+  "shell": "cmd",
+  "syntax": "netstat -e -s",
+  "purpose": {
+   "fa": "نمایش آمار خطا، Discard و پروتکل‌های TCP/UDP.",
+   "en": "Shows error, discard and TCP/UDP statistics."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "Errors و Discards نزدیک صفر و Retransmission کم است.",
+   "en": "Errors and discards are near zero and retransmissions are low."
+  },
+  "error": {
+   "fa": "رشد سریع Errors نشانه لینک یا درایور معیوب است.",
+   "en": "Fast-growing errors indicate a faulty link or driver."
+  },
+  "next": {
+   "fa": "برای دیدن اتصال‌های فعال از netstat -ano استفاده کنید.",
+   "en": "Use netstat -ano for active connections."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "perf",
+   "tcp"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.netstat_ano",
+  "shell": "cmd",
+  "syntax": "netstat -ano | findstr :443",
+  "purpose": {
+   "fa": "یافتن فرآیند صاحب یک پورت باز یا اتصال.",
+   "en": "Finds the process owning an open port or connection."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "خطوط LISTENING/ESTABLISHED با PID در انتها نمایش داده می‌شود.",
+   "en": "LISTENING/ESTABLISHED lines appear with the PID at the end."
+  },
+  "error": {
+   "fa": "پورت LISTENING بدون فرآیند شناخته‌شده نشانه سرویس ناشناس یا بدافزار است.",
+   "en": "A listening port with an unknown process indicates an unknown service or malware."
+  },
+  "next": {
+   "fa": "PID را با tasklist /svc یا Get-Process -Id تطبیق دهید.",
+   "en": "Match the PID with tasklist /svc or Get-Process -Id."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "port",
+   "tcp"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.systeminfo",
+  "shell": "cmd",
+  "syntax": "systeminfo",
+  "purpose": {
+   "fa": "نمایش نسخه ویندوز، RAM، آخرین بوت و Hotfixهای نصب‌شده.",
+   "en": "Shows OS version, RAM, last boot and installed hotfixes."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "OS Name/Version، Total Physical Memory و Boot Time معقول است.",
+   "en": "OS name/version, total memory and boot time look normal."
+  },
+  "error": {
+   "fa": "Uptime بسیار طولانی یا نبود Hotfix امنیتی نیاز به Patch دارد.",
+   "en": "Very long uptime or missing security hotfixes require patching."
+  },
+  "next": {
+   "fa": "برای فهرست دقیق‌تر از Get-HotFix استفاده کنید.",
+   "en": "Use Get-HotFix for a precise list."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "inventory"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.whoami",
+  "shell": "cmd",
+  "syntax": "whoami /groups",
+  "purpose": {
+   "fa": "نمایش گروه‌های مؤثر کاربر برای بررسی مجوزها.",
+   "en": "Shows effective user groups to verify permissions."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "گروه‌های مورد انتظار (Domain Admins، Helpdesk) با Enabled دیده می‌شود.",
+   "en": "Expected groups (Domain Admins, Helpdesk) appear with Enabled."
+  },
+  "error": {
+   "fa": "گروه لازم Enabled نیست یا کاربر در گروه اشتباه است.",
+   "en": "The required group is not enabled or the user is in the wrong group."
+  },
+  "next": {
+   "fa": "برای دیدن مجوز فایل از icacls استفاده کنید.",
+   "en": "Use icacls to inspect file permissions."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "permission",
+   "ad"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.tasklist",
+  "shell": "cmd",
+  "syntax": "tasklist /svc /fi \"STATUS eq running\"",
+  "purpose": {
+   "fa": "فهرست فرآیندهای در حال اجرا و سرویس‌های میزبان هر فرآیند.",
+   "en": "Lists running processes and the services each hosts."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "هر PID با نام فرآیند و سرویس‌های میزبان مشخص است.",
+   "en": "Each PID shows its process name and hosted services."
+  },
+  "error": {
+   "fa": "فرآیند svchost با سرویس ناشناس یا CPU بالا نیاز به بررسی دارد.",
+   "en": "An svchost with an unknown service or high CPU needs review."
+  },
+  "next": {
+   "fa": "برای پایان فرآیند از taskkill /PID با احتیاط استفاده کنید.",
+   "en": "Use taskkill /PID carefully to end a process."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "process"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.gpresult",
+  "shell": "cmd",
+  "syntax": "gpresult /r /scope:computer",
+  "purpose": {
+   "fa": "نمایش GPOهای اعمال‌شده و رد‌شده روی کامپیوتر.",
+   "en": "Shows applied and filtered GPOs for the computer."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "GPO مورد انتظار در Applied Group Policy Objects دیده می‌شود.",
+   "en": "The expected GPO appears under Applied Group Policy Objects."
+  },
+  "error": {
+   "fa": "GPO در Denied (Filtering) است یا کاربر در OU درست نیست.",
+   "en": "The GPO is Denied (filtered) or the object is in the wrong OU."
+  },
+  "next": {
+   "fa": "برای خروجی کامل HTML از gpresult /h report.html استفاده کنید.",
+   "en": "Use gpresult /h report.html for a full HTML report."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "gpo"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.gpupdate",
+  "shell": "cmd",
+  "syntax": "gpupdate /force",
+  "purpose": {
+   "fa": "اعمال فوری سیاست‌های گروهی (تغییر وضعیت).",
+   "en": "Forces an immediate Group Policy refresh (state change)."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "both",
+  "expected": {
+   "fa": "پیام Computer Policy update has completed successfully.",
+   "en": "The 'Computer Policy update has completed successfully' message."
+  },
+  "error": {
+   "fa": "خطای access denied یا DC unreachable یعنی ارتباط با دامنه مشکل دارد.",
+   "en": "'Access denied' or 'DC unreachable' means domain connectivity is broken."
+  },
+  "next": {
+   "fa": "پس از اجرا gpresult /r را برای تأیید بررسی کنید.",
+   "en": "Verify with gpresult /r afterwards."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "gpo"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "cmd.repadmin",
+  "shell": "cmd",
+  "syntax": "repadmin /replsummary",
+  "purpose": {
+   "fa": "خلاصه وضعیت Replication بین Domain Controllerها.",
+   "en": "Summarises replication health between domain controllers."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "همه DCها با Largest Delta کم و Failures = 0 دیده می‌شوند.",
+   "en": "All DCs show a small largest delta and zero failures."
+  },
+  "error": {
+   "fa": "خطای 8524 یا RPC error یعنی شبکه، DNS یا زمان بین DCها مشکل دارد.",
+   "en": "Error 8524 or RPC errors point to network, DNS or time between DCs."
+  },
+  "next": {
+   "fa": "برای جزئیات از repadmin /showrepl استفاده کنید.",
+   "en": "Use repadmin /showrepl for detail."
+  },
+  "windows": "Windows Server 2016+",
+  "tags": [
+   "ad",
+   "replication"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.dcdiag",
+  "shell": "cmd",
+  "syntax": "dcdiag /test:dns /v",
+  "purpose": {
+   "fa": "اجرای تست‌های تشخیصی DNS روی Domain Controller.",
+   "en": "Runs DNS diagnostic tests on a domain controller."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "همه تست‌ها PASS و رکوردهای SRV کامل است.",
+   "en": "All tests PASS and the SRV records are complete."
+  },
+  "error": {
+   "fa": "FAIL در RegisterInDNS یا Missing SRV یعنی رکوردهای دامنه ناقص‌اند.",
+   "en": "FAIL in RegisterInDNS or missing SRV records means incomplete domain records."
+  },
+  "next": {
+   "fa": "سرویس Netlogon و زون _msdcs را بررسی کنید.",
+   "en": "Check the Netlogon service and the _msdcs zone."
+  },
+  "windows": "Windows Server 2016+",
+  "tags": [
+   "ad",
+   "dns"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.klist",
+  "shell": "cmd",
+  "syntax": "klist",
+  "purpose": {
+   "fa": "نمایش Ticketهای Kerberos و زمان انقضای آن‌ها.",
+   "en": "Shows Kerberos tickets and their expiry."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "Ticket krbtgt با زمان معتبر و بدون خطا دیده می‌شود.",
+   "en": "A krbtgt ticket appears valid and without errors."
+  },
+  "error": {
+   "fa": "نبود Ticket یا خطای expired یعنی احراز هویت Kerberos کامل نشده است.",
+   "en": "No ticket or an expired ticket means Kerberos authentication did not complete."
+  },
+  "next": {
+   "fa": "برای پاک کردن Ticketها از klist purge استفاده کنید.",
+   "en": "Use klist purge to clear tickets."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "ad",
+   "kerberos"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.w32tm",
+  "shell": "cmd",
+  "syntax": "w32tm /query /status",
+  "purpose": {
+   "fa": "نمایش منبع زمان، آخرین همگام‌سازی و Offset ساعت.",
+   "en": "Shows the time source, last sync and clock offset."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "Source یک DC یا NTP معتبر و Offset کمتر از چند ثانیه است.",
+   "en": "Source is a valid DC or NTP server and the offset is a few seconds at most."
+  },
+  "error": {
+   "fa": "Offset بزرگ یا Source = Local CMOS Clock یعنی همگام‌سازی زمان قطع است.",
+   "en": "A large offset or Source = Local CMOS Clock means time sync is broken."
+  },
+  "next": {
+   "fa": "برای همگام‌سازی فوری w32tm /resync /force را اجرا کنید.",
+   "en": "Run w32tm /resync /force for an immediate sync."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "time",
+   "kerberos"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.w32tm_resync",
+  "shell": "cmd",
+  "syntax": "w32tm /resync /force",
+  "purpose": {
+   "fa": "همگام‌سازی فوری ساعت با منبع زمان (تغییر وضعیت).",
+   "en": "Forces an immediate time sync with the source (state change)."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "both",
+  "expected": {
+   "fa": "پیام The command completed successfully.",
+   "en": "'The command completed successfully'."
+  },
+  "error": {
+   "fa": "خطای The computer did not resync یعنی منبع زمان در دسترس نیست.",
+   "en": "'The computer did not resync' means the time source is unreachable."
+  },
+  "next": {
+   "fa": "پس از اجرا دوباره w32tm /query /status را بررسی کنید.",
+   "en": "Re-check w32tm /query /status afterwards."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "time"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "cmd.sfc",
+  "shell": "cmd",
+  "syntax": "sfc /scannow",
+  "purpose": {
+   "fa": "اسکن و تعمیر فایل‌های سیستمی محافظت‌شده ویندوز.",
+   "en": "Scans and repairs protected Windows system files."
+  },
+  "privilege": "admin",
+  "risk": "medium",
+  "where": "both",
+  "expected": {
+   "fa": "پیام Windows Resource Protection did not find any integrity violations.",
+   "en": "'Windows Resource Protection did not find any integrity violations'."
+  },
+  "error": {
+   "fa": "اگر فایل خراب تعمیر نشد، DISM /RestoreHealth را اجرا کنید.",
+   "en": "If corruption is not repaired, run DISM /RestoreHealth."
+  },
+  "next": {
+   "fa": "پس از تعمیر، رویداد CBS را در CBS.log بررسی کنید.",
+   "en": "Check CBS.log after the repair."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "repair",
+   "windows"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "cmd.dism",
+  "shell": "cmd",
+  "syntax": "DISM /Online /Cleanup-Image /RestoreHealth",
+  "purpose": {
+   "fa": "تعمیر Component Store ویندوز از منبع آنلاین.",
+   "en": "Repairs the Windows component store from an online source."
+  },
+  "privilege": "admin",
+  "risk": "medium",
+  "where": "both",
+  "expected": {
+   "fa": "پیام The restore operation completed successfully.",
+   "en": "'The restore operation completed successfully'."
+  },
+  "error": {
+   "fa": "خطای 0x800f081f یعنی منبع تعمیر در دسترس نیست.",
+   "en": "Error 0x800f081f means the repair source is unavailable."
+  },
+  "next": {
+   "fa": "پس از موفقیت، sfc /scannow را دوباره اجرا کنید.",
+   "en": "After success, run sfc /scannow again."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "repair",
+   "windows"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "cmd.chkdsk",
+  "shell": "cmd",
+  "syntax": "chkdsk C: /scan",
+  "purpose": {
+   "fa": "اسکن آنلاین حجم برای خطای فایل‌سیستم بدون ری‌استارت.",
+   "en": "Online volume scan for file-system errors without a reboot."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "both",
+  "expected": {
+   "fa": "پیام Windows has scanned the file system and found no problems.",
+   "en": "'Windows has scanned the file system and found no problems'."
+  },
+  "error": {
+   "fa": "وجود خطا نیاز به chkdsk /spotfix در زمان بوت دارد.",
+   "en": "Errors require chkdsk /spotfix at boot time."
+  },
+  "next": {
+   "fa": "برای تعمیر، chkdsk C: /spotfix را در زمان مناسب اجرا کنید.",
+   "en": "Run chkdsk C: /spotfix in a maintenance window."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "disk",
+   "repair"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.pnputil_enum",
+  "shell": "cmd",
+  "syntax": "pnputil /enum-drivers",
+  "purpose": {
+   "fa": "فهرست درایورهای شخص ثالث نصب‌شده و نسخه آن‌ها.",
+   "en": "Lists installed third-party drivers and versions."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "هر بسته با Published Name (oemXX.inf)، Class و Version نمایش داده می‌شود.",
+   "en": "Each package shows Published Name (oemXX.inf), Class and Version."
+  },
+  "error": {
+   "fa": "درایور با تاریخ نصب اخیر و نسخه مشکوک، علت خرابی است.",
+   "en": "A driver with a recent install date and suspect version is the likely cause."
+  },
+  "next": {
+   "fa": "برای حذف، pnputil /delete-driver oemXX.inf /uninstall را اجرا کنید.",
+   "en": "Remove with pnputil /delete-driver oemXX.inf /uninstall."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "driver"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.driverquery",
+  "shell": "cmd",
+  "syntax": "driverquery /v /fo table",
+  "purpose": {
+   "fa": "فهرست درایورهای در حال اجرا با مسیر و وضعیت.",
+   "en": "Lists running drivers with path and state."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "درایورها با State = Running و مسیر سیستمی معتبر دیده می‌شوند.",
+   "en": "Drivers show State = Running and a valid system path."
+  },
+  "error": {
+   "fa": "درایور Stop Pending یا مسیر نامعتبر نشانه مشکل است.",
+   "en": "A 'Stop Pending' driver or an invalid path indicates a problem."
+  },
+  "next": {
+   "fa": "برای بررسی دستگاه‌ها از devmgmt.msc استفاده کنید.",
+   "en": "Use devmgmt.msc to inspect devices."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "driver"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-hotfix",
+  "shell": "powershell",
+  "syntax": "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID,Description,InstalledOn",
+  "purpose": {
+   "fa": "نمایش آخرین آپدیت‌های نصب‌شده و تاریخ آن‌ها.",
+   "en": "Shows the latest installed updates and their dates."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "آخرین آپدیت‌ها با تاریخ نزدیک به Patch ماه جاری دیده می‌شوند.",
+   "en": "Recent updates show dates close to the current patch cycle."
+  },
+  "error": {
+   "fa": "نبود آپدیت چندماهه یعنی Windows Update کار نمی‌کند.",
+   "en": "No updates for months means Windows Update is not working."
+  },
+  "next": {
+   "fa": "برای عیب‌یابی آپدیت، سرویس wuauserv و پوشه SoftwareDistribution را بررسی کنید.",
+   "en": "For update faults check wuauserv and the SoftwareDistribution folder."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "update",
+   "inventory"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-printer",
+  "shell": "powershell",
+  "syntax": "Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus,Shared",
+  "purpose": {
+   "fa": "نمایش پرینترها، درایور، پورت و وضعیت چاپگر.",
+   "en": "Shows printers, driver, port and printer status."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "PrinterStatus = Normal و PortName به IP یا WSD درست اشاره می‌کند.",
+   "en": "PrinterStatus = Normal and PortName points to the right IP or WSD."
+  },
+  "error": {
+   "fa": "PrinterStatus = Offline یا PortName قدیمی علت عدم چاپ است.",
+   "en": "PrinterStatus = Offline or a stale PortName explains the failure."
+  },
+  "next": {
+   "fa": "برای دیدن صف از Get-PrintJob استفاده کنید.",
+   "en": "Use Get-PrintJob to inspect the queue."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "print"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-printjob",
+  "shell": "powershell",
+  "syntax": "Get-PrintJob -PrinterName \"HP-LJ-01\" | Format-Table Id,DocumentName,JobStatus,SubmittedTime",
+  "purpose": {
+   "fa": "نمایش کارهای در صف و وضعیت هر کار.",
+   "en": "Lists queued jobs and each job state."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "کارها با JobStatus = Printing یا Normal و تعداد کم دیده می‌شوند.",
+   "en": "Jobs show JobStatus = Printing or Normal and the queue is short."
+  },
+  "error": {
+   "fa": "کار در حالت Error یا Spooling گیرکرده یعنی درایور یا پورت مشکل دارد.",
+   "en": "A job stuck in Error or Spooling points to the driver or port."
+  },
+  "next": {
+   "fa": "برای حذف کار از Remove-PrintJob -Id استفاده کنید.",
+   "en": "Remove a job with Remove-PrintJob -Id."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "print"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.net_use",
+  "shell": "cmd",
+  "syntax": "net use",
+  "purpose": {
+   "fa": "نمایش درایوهای شبکه‌ای متصل و وضعیت هر اتصال.",
+   "en": "Shows mapped network drives and each connection state."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "client",
+  "expected": {
+   "fa": "درایوها با وضعیت OK و مسیر \\\\server\\share دیده می‌شوند.",
+   "en": "Drives show status OK and the \\\\server\\share path."
+  },
+  "error": {
+   "fa": "وضعیت Unavailable یا Reconnecting یعنی SMB یا DNS مشکل دارد.",
+   "en": "Status Unavailable or Reconnecting means SMB or DNS is failing."
+  },
+  "next": {
+   "fa": "برای تست دسترسی از Test-Path \\\\server\\share استفاده کنید.",
+   "en": "Use Test-Path \\\\server\\share to test access."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "smb",
+   "share"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.net_share",
+  "shell": "cmd",
+  "syntax": "net share",
+  "purpose": {
+   "fa": "فهرست Shareهای منتشرشده روی سرور و مسیر هرکدام.",
+   "en": "Lists shares published on the server and their paths."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "Share مورد انتظار با مسیر درست و بدون علامت خطا دیده می‌شود.",
+   "en": "The expected share appears with the right path and no error marker."
+  },
+  "error": {
+   "fa": "نبود Share یعنی سرویس Server یا سیاست اشتراک مشکل دارد.",
+   "en": "A missing share means the Server service or sharing policy is broken."
+  },
+  "next": {
+   "fa": "برای مجوزها از Get-SmbShareAccess استفاده کنید.",
+   "en": "Use Get-SmbShareAccess for permissions."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "smb",
+   "share"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-smbshare",
+  "shell": "powershell",
+  "syntax": "Get-SmbShare | Format-Table Name,Path,Description; Get-SmbSession",
+  "purpose": {
+   "fa": "نمایش Shareها و نشست‌های SMB فعال روی سرور.",
+   "en": "Shows SMB shares and active SMB sessions on the server."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "Shareها با Path درست و نشست‌های فعال با ClientComputerName دیده می‌شوند.",
+   "en": "Shares show correct paths and sessions show ClientComputerName."
+  },
+  "error": {
+   "fa": "نشست زیاد از یک کلاینت نشانه اسکریپت معیوب یا کرم است.",
+   "en": "Many sessions from one client indicate a faulty script or worm."
+  },
+  "next": {
+   "fa": "برای بستن نشست از Close-SmbSession استفاده کنید.",
+   "en": "Use Close-SmbSession to drop a session."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "smb"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.icacls",
+  "shell": "cmd",
+  "syntax": "icacls \"D:\\Share\" /T /C",
+  "purpose": {
+   "fa": "نمایش ACL فایل‌ها و پوشه‌ها برای عیب‌یابی Access Denied.",
+   "en": "Shows file and folder ACLs to troubleshoot Access Denied."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "گروه کاربر با مجوز (OI)(CI)(RX) یا مشابه دیده می‌شود.",
+   "en": "The user group shows (OI)(CI)(RX) or equivalent."
+  },
+  "error": {
+   "fa": "نبود گروه یا وجود (DENY) علت مستقیم Access Denied است.",
+   "en": "A missing group or a (DENY) entry directly explains Access Denied."
+  },
+  "next": {
+   "fa": "برای تست مؤثر از Effective Access در تب Security استفاده کنید.",
+   "en": "Use Effective Access on the Security tab for a definitive test."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "permission",
+   "share"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-volume",
+  "shell": "powershell",
+  "syntax": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}",
+  "purpose": {
+   "fa": "نمایش فضای آزاد و سلامت هر Volume.",
+   "en": "Shows free space and health of each volume."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "HealthStatus = Healthy و فضای آزاد بیش از ۱۵٪ حجم است.",
+   "en": "HealthStatus = Healthy and free space above 15% of the volume."
+  },
+  "error": {
+   "fa": "فضای آزاد کمتر از ۱۰٪ باعث خطای Update و Log می‌شود.",
+   "en": "Under 10% free causes update and logging failures."
+  },
+  "next": {
+   "fa": "برای یافتن پوشه‌های بزرگ از Get-ChildItem با Measure-Object استفاده کنید.",
+   "en": "Find large folders with Get-ChildItem and Measure-Object."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "disk",
+   "storage"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-disk",
+  "shell": "powershell",
+  "syntax": "Get-Disk | Format-Table Number,FriendlyName,OperationalStatus,HealthStatus,PartitionStyle,Size",
+  "purpose": {
+   "fa": "نمایش دیسک‌های فیزیکی و وضعیت سلامت آن‌ها.",
+   "en": "Shows physical disks and their health."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "OperationalStatus = Online و HealthStatus = Healthy.",
+   "en": "OperationalStatus = Online and HealthStatus = Healthy."
+  },
+  "error": {
+   "fa": "Offline یا Warning یعنی مشکل SAN، کابل یا دیسک.",
+   "en": "Offline or Warning means a SAN, cabling or disk problem."
+  },
+  "next": {
+   "fa": "برای جزئیات SMART از Get-PhysicalDisk | Get-StorageReliabilityCounter استفاده کنید.",
+   "en": "Use Get-PhysicalDisk | Get-StorageReliabilityCounter for SMART data."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "disk",
+   "storage"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-vm",
+  "shell": "powershell",
+  "syntax": "Get-VM | Format-Table Name,State,Status,CPUUsage,MemoryAssigned,Uptime",
+  "purpose": {
+   "fa": "نمایش وضعیت ماشین‌های مجازی Hyper-V.",
+   "en": "Shows Hyper-V virtual machine state."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "State = Running و Status = Operating normally.",
+   "en": "State = Running and Status = Operating normally."
+  },
+  "error": {
+   "fa": "State = Saved/Critical یا Status غیرعادی نشانه مشکل Storage یا Integration Services است.",
+   "en": "State = Saved/Critical or an abnormal status points to storage or integration services."
+  },
+  "next": {
+   "fa": "برای مشاهده رویداد VM از Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-VMMS-Admin' استفاده کنید.",
+   "en": "Use Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-VMMS-Admin'."
+  },
+  "windows": "Windows Server 2016+",
+  "tags": [
+   "hyperv",
+   "vm"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.start-vm",
+  "shell": "powershell",
+  "syntax": "Start-VM -Name \"APP01\"",
+  "purpose": {
+   "fa": "روشن کردن یک ماشین مجازی (تغییر وضعیت).",
+   "en": "Starts a virtual machine (state change)."
+  },
+  "privilege": "admin",
+  "risk": "low",
+  "where": "server",
+  "expected": {
+   "fa": "State پس از اجرا به Running تغییر می‌کند.",
+   "en": "State changes to Running."
+  },
+  "error": {
+   "fa": "خطای not enough memory یا storage یعنی منبع کافی نیست.",
+   "en": "'Not enough memory' or storage errors mean resources are exhausted."
+  },
+  "next": {
+   "fa": "پس از شروع، Heartbeat را با Get-VMIntegrationService بررسی کنید.",
+   "en": "Check Heartbeat with Get-VMIntegrationService."
+  },
+  "windows": "Windows Server 2016+",
+  "tags": [
+   "hyperv"
+  ],
+  "read_only": false
+ },
+ {
+  "id": "ps.get-scheduledtask",
+  "shell": "powershell",
+  "syntax": "Get-ScheduledTask | Where-Object State -ne Ready | Format-Table TaskPath,TaskName,State",
+  "purpose": {
+   "fa": "یافتن Taskهای در حال اجرا یا خراب در Task Scheduler.",
+   "en": "Finds running or failed tasks in Task Scheduler."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "Taskهای حیاتی State = Ready و LastTaskResult = 0 دارند.",
+   "en": "Critical tasks show State = Ready and LastTaskResult = 0."
+  },
+  "error": {
+   "fa": "Task در حالت Running گیرکرده یا نتیجه غیرصفر دارد.",
+   "en": "A task stuck in Running or a non-zero result indicates failure."
+  },
+  "next": {
+   "fa": "جزئیات آخرین اجرا را با Get-ScheduledTaskInfo ببینید.",
+   "en": "Inspect the last run with Get-ScheduledTaskInfo."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "task",
+   "automation"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-localuser",
+  "shell": "powershell",
+  "syntax": "Get-LocalUser | Format-Table Name,Enabled,LastLogon,PasswordExpires",
+  "purpose": {
+   "fa": "نمایش کاربران محلی و وضعیت فعال بودن و انقضای پسورد.",
+   "en": "Shows local users, enabled state and password expiry."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "both",
+  "expected": {
+   "fa": "کاربران لازم Enabled = True و کاربران پیش‌فرض غیرفعال‌اند.",
+   "en": "Required accounts are Enabled and default accounts are disabled."
+  },
+  "error": {
+   "fa": "حساب ناشناس فعال یا Administrator بدون پسورد یک ریسک امنیتی است.",
+   "en": "An unknown enabled account or passwordless Administrator is a security risk."
+  },
+  "next": {
+   "fa": "برای گروه ادمین از Get-LocalGroupMember -Group Administrators استفاده کنید.",
+   "en": "Use Get-LocalGroupMember -Group Administrators."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "security",
+   "account"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "ps.get-gpo",
+  "shell": "powershell",
+  "syntax": "Get-GPO -All | Sort-Object ModificationTime -Descending | Select-Object -First 15 DisplayName,ModificationTime,GpoStatus",
+  "purpose": {
+   "fa": "فهرست GPOها بر اساس آخرین تغییر برای ردیابی تغییرات اخیر.",
+   "en": "Lists GPOs by last modification to trace recent changes."
+  },
+  "privilege": "admin",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "GPOهای اخیراً تغییرکرده با GpoStatus = AllSettingsEnabled هستند.",
+   "en": "Recently changed GPOs show GpoStatus = AllSettingsEnabled."
+  },
+  "error": {
+   "fa": "تغییر ناخواسته در GPO نزدیک زمان حادثه، علت اصلی است.",
+   "en": "An unexpected GPO change near the incident time is the likely cause."
+  },
+  "next": {
+   "fa": "برای گزارش کامل از Get-GPOReport -ReportType Html استفاده کنید.",
+   "en": "Use Get-GPOReport -ReportType Html for a full report."
+  },
+  "windows": "Windows Server 2016+",
+  "tags": [
+   "gpo",
+   "ad"
+  ],
+  "read_only": true
+ },
+ {
+  "id": "cmd.query_session",
+  "shell": "cmd",
+  "syntax": "qwinsta",
+  "purpose": {
+   "fa": "نمایش نشست‌های RDP و کنسول و وضعیت هر نشست.",
+   "en": "Shows RDP and console sessions and their state."
+  },
+  "privilege": "user",
+  "risk": "read",
+  "where": "server",
+  "expected": {
+   "fa": "نشست‌ها با STATE = Active یا Disc و ID مشخص دیده می‌شوند.",
+   "en": "Sessions show STATE = Active or Disc with an ID."
+  },
+  "error": {
+   "fa": "تعداد زیاد نشست Active یا Disc یعنی محدودیت RDP یا نشست رهاشده.",
+   "en": "Many Active or Disc sessions indicate an RDP limit or abandoned sessions."
+  },
+  "next": {
+   "fa": "برای قطع نشست رهاشده از logoff <ID> استفاده کنید.",
+   "en": "Use logoff <ID> to clear an abandoned session."
+  },
+  "windows": "Windows 10 / 11 and Server 2016+",
+  "tags": [
+   "rdp",
+   "session"
+  ],
+  "read_only": true
+ }
+]
