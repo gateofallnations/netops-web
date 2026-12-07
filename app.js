@@ -174,11 +174,11 @@ async function loadData() {
       catch (e) { return [name, state.data[name] || []]; }
     }));
     state.data = Object.fromEntries(entries);
-    try { state.refs = await (await fetch('./reference_library.json?v=144')).json(); } catch (e) {}
-    try { state.diagnostics = await (await fetch('./diagnostics.json?v=144')).json(); } catch (e) {}
-    try { state.course = await (await fetch('./netplus/lessons.json?v=144')).json(); } catch (e) {}
+    try { state.refs = await (await fetch('./reference_library.json?v=145')).json(); } catch (e) {}
+    try { state.diagnostics = await (await fetch('./diagnostics.json?v=145')).json(); } catch (e) {}
+    try { state.course = await (await fetch('./netplus/lessons.json?v=145')).json(); } catch (e) {}
     try {
-      const extra = await (await fetch('./cheats_extra_en.json?v=144')).json();
+      const extra = await (await fetch('./cheats_extra_en.json?v=145')).json();
       const norm = s => String(s || '')
         .replace(/[\u200c\u200d\u200e\u200f]/g, '')
         .replace(/\u00a0/g, ' ')
@@ -226,13 +226,35 @@ function matches(item, q) {
   const s = q.trim().toLowerCase();
   return Object.values(item).some(v => typeof v === 'string' && v.toLowerCase().includes(s));
 }
+/* Natural IPv4 order: 192.168.1.2 < 192.168.1.10 < 192.168.1.254. */
+function ipKey(value) {
+  if (value == null) return null;
+  const normalized = String(value)
+    .replace(/[\u06f0-\u06f9]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[\u0660-\u0669]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const m = normalized.match(/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})/);
+  if (!m) return null;
+  const o = m.slice(1).map(Number);
+  if (o.some(n => n > 255)) return null;
+  return o[0] * 16777216 + o[1] * 65536 + o[2] * 256 + o[3];
+}
+function byIp(field) {
+  return (a, b) => {
+    const ka = ipKey(a[field]);
+    const kb = ipKey(b[field]);
+    if (ka != null && kb != null && ka !== kb) return ka - kb;
+    if (ka != null && kb == null) return -1;
+    if (ka == null && kb != null) return 1;
+    return String(a[field] || '').localeCompare(String(b[field] || ''), undefined, { sensitivity: 'base' });
+  };
+}
 function catLabel(slug) {
   const c = CATEGORIES.find(x => x[0] === slug);
   return c ? t(c[1], c[2]) : slug;
 }
 
 /* ------------------------------------------------------------ IT Academy */
-const IT_ASSET_V = 144;
+const IT_ASSET_V = 145;
 
 function itPick(obj, fa) {
   if (!obj) return '';
@@ -818,7 +840,7 @@ function inventoryView() {
   const tabs = [[0, t('IP', 'IP')], [1, 'vCenter'], [2, 'Rahkaran']];
   const key = ['ips', 'vcenters', 'rahkaran'][tab];
   const q = state.q.inventory || '';
-  const items = (state.data[key] || []).filter(x => matches(x, q));
+  const items = (state.data[key] || []).filter(x => matches(x, q)).slice().sort(byIp('ip'));
   return `
     <div class="chips">${tabs.map(([i, label]) => `<button class="chip ${tab === i ? 'active' : ''}" data-act="tab" data-key="inventory" data-id="${i}">${label}</button>`).join('')}</div>
     ${searchInput('inventory', t('جستجو در موجودی…', 'Search inventory…'))}
