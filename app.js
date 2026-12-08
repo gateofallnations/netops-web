@@ -895,6 +895,7 @@ function vcenterHierarchyView(rows, query) {
           <span class="item-title">${esc(g.company || t('بدون شرکت', 'Unassigned'))}</span>
           <span class="item-sub">${g.servers.length} ESXi • ${g.count} ${t('ماشین مجازی', 'VMs')}</span>
         </div>
+        ${canAdminRole() ? `<button class="chip" data-act="vcenterAdd" data-company="${esc(g.company)}" data-server="" title="${t('افزودن ماشین مجازی', 'Add VM')}">+</button>` : ''}
         <span class="tag">${expandedVcenterCompany === g.company ? '▾' : '▸'}</span>
       </div>
       ${expandedVcenterCompany === g.company ? g.servers.map(h => `
@@ -903,6 +904,7 @@ function vcenterHierarchyView(rows, query) {
             <span class="primary mono vcenter-esxi-ip">${esc(h.ip || t('بدون ESXi', 'No ESXi host'))}</span>
             <span class="spacer"></span>
             <span class="muted">${h.machines.length} VM</span>
+            ${canAdminRole() ? `<button class="chip" data-act="vcenterAdd" data-company="${esc(g.company || '')}" data-server="${esc(h.server)}" title="${t('افزودن ماشین مجازی', 'Add VM')}">+</button>` : ''}
           </div>
           ${h.server && h.server !== h.ip ? `<div class="dim" style="font-size:10px">Excel: ${esc(h.server)}</div>` : ''}
           ${h.machines.map(vm => `
@@ -910,7 +912,8 @@ function vcenterHierarchyView(rows, query) {
               <span class="mono primary">${esc(vm.ip || '—')}</span>
               <span>${esc(vm.name || '')}</span>
               <span class="dim">${esc([vm.service, vm.rdpPort, vm.status].filter(x => x && x !== '-').join(' • '))}</span>
-              ${canAdminRole() ? `<button class="chip" data-act="openedit" data-key="vcenters" data-id="${esc(vm.id)}">${t('ویرایش', 'Edit')}</button>` : ''}
+              ${canAdminRole() ? `<button class="chip" data-act="openedit" data-key="vcenters" data-id="${esc(vm.id)}">${t('ویرایش', 'Edit')}</button>
+              <button class="chip" data-act="delitem" data-key="vcenters" data-id="${esc(vm.id)}">${t('حذف', 'Delete')}</button>` : ''}
             </div>`).join('')}
         </div>`).join('') : ''}
     </div>`).join('') +
@@ -1563,6 +1566,13 @@ document.addEventListener('click', async e => {
     case 'vcenterCompany':
       expandedVcenterCompany = expandedVcenterCompany === id ? null : id;
       render(); break;
+    case 'vcenterAdd': {
+      state.editTarget = { collection: 'vcenters', id: null, item: {} };
+      (EDIT_FIELDS.vcenters || []).forEach(f => { state.q['edit_' + f] = ''; });
+      state.q.edit_vcenter = el.dataset.company || '';
+      state.q.edit_server = el.dataset.server || '';
+      render(); break;
+    }
     case 'cat':
       state.category = id; render(); break;
     case 'favtab':
