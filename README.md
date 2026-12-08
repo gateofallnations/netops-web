@@ -1,14 +1,14 @@
 # NetOps Hub — نسخه وب
 
-نسخهی وبাসিতgid بر اساس نسخهی اندروید، **بدون Service Worker و بدون PWA** — بنابراین مشکل کش قدیمی وجود ندارد و هر بار نسخهی تازه از سرور میآید.
+نسخه‌ی وب بر اساس نسخه‌ی اندروید، **بدون Service Worker** — بنابراین مشکل کش قدیمی وجود ندارد و هر بار نسخه‌ی تازه از سرور می‌آید. روی iPhone با «Add to Home Screen» به‌صورت اپ تمام‌صفحه اجرا می‌شود.
 
 **آدرس:** https://gateofallnations.github.io/netops-web/
 
 ## چرا این نسخه؟
 
-- فاقد `sw.js` / manifest / Add to Home Screen است؛ صرفاً یک وب اپ ساده است.
-- از همان Worker امن اندروید/PWA استفاده میکند: `netops-pwa-api` with KV binding.
-- توکن کلودفلر و هش رمزها در مرورگر وجود ندارند.
+- فاقد `sw.js` است؛ عمداً کش آفلاین ندارد تا همیشه نسخه‌ی تازه بیاید.
+- روی iOS با متادیتای `apple-mobile-web-app-*`، آیکون ۱۸۰ پیکسلی و تصاویر Launch نصب می‌شود.
+- از همان Worker امن اندروید/PWA استفاده می‌کند: `netops-pwa-api` with KV binding.
 
 ## امکانات (معادل اندروید)
 
@@ -59,3 +59,17 @@ wallpaper.jpg       والپیپر APK
 ```
 
 > نکته: Data updates through the Cloudflare Worker; the website itself is static and always fresh.
+
+## نصب روی iPhone
+
+1. آدرس سایت را در **Safari** باز کن (Chrome روی iOS گزینه‌ی Add to Home Screen نمی‌دهد).
+2. دکمه‌ی Share → **Add to Home Screen** → نام «NetOps Hub» → Add.
+3. از آیکون صفحه‌ی خانه باز کن؛ تمام‌صفحه و بدون نوار آدرس اجرا می‌شود.
+
+آیکون‌ها در `icons/` و تصاویر Launch در `splash/` هستند. بازتولید آن‌ها:
+
+```powershell
+pwsh -File tools/make-ios-assets.ps1 -WebDir . -SourceIcon <path-to-icon.jpg>
+```
+
+راهنمای کامل iOS و عیب‌یابی در `README-IOS.md` بسته‌ی تحویل آمده است.
