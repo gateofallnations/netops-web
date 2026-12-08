@@ -835,15 +835,99 @@ function serversView() {
         ${canAdminRole() ? `<button class="chip" data-act="delitem" data-key="servers" data-id="${esc(x.id)}">${t('حذف', 'Delete')}</button>` : ''}
       </div>`).join('') : empty(t('سروری یافت نشد', 'No servers found'))}`;
 }
+
+/* ------------------------------------------------- vCenter hierarchy (Excel)
+   The spreadsheet writes Vcenter (company) and Server (ESXi) only on the first
+   row of each block. Fill them down, then group company -> ESXi -> machines. */
+let expandedVcenterCompany = null;
+
+function normaliseEsxiIp(raw) {
+  const v = String(raw || '').trim().replace(/^\.+|\.+$/g, '');
+  if (!v) return '';
+  const p = v.split('.').filter(x => x !== '');
+  if (p.length === 4) return p.join('.');
+  if (p.length === 3) return '192.' + p.join('.');
+  if (p.length === 2) return '192.168.' + p.join('.');
+  return v;
+}
+
+function vcenterTree(rows, query) {
+  const needle = String(query || '').trim().toLowerCase();
+  let company = '', server = '';
+  const companies = new Map();
+  for (const x of (rows || [])) {
+    if (String(x.vcenter || '').trim()) { company = String(x.vcenter).trim(); server = ''; }
+    if (String(x.server || '').trim()) server = String(x.server).trim();
+    const c = company || '';
+    const h = server || '';
+    if (!companies.has(c)) companies.set(c, new Map());
+    if (!companies.get(c).has(h)) companies.get(c).set(h, []);
+    companies.get(c).get(h).push({ ...x, vcenter: c, server: h });
+  }
+  return [...companies.entries()].map(([c, hosts]) => {
+    const companyHit = !needle || c.toLowerCase().includes(needle);
+    const servers = [...hosts.entries()].map(([h, machines]) => {
+      const ip = normaliseEsxiIp(h);
+      const hostHit = !needle || h.toLowerCase().includes(needle) || ip.includes(needle);
+      const visible = (companyHit || hostHit) ? machines : machines.filter(vm =>
+        [vm.name, vm.ip, vm.service, vm.rdpPort, vm.status, vm.date]
+          .some(v => String(v || '').toLowerCase().includes(needle)));
+      return { server: h, ip, machines: visible.sort(byIp('ip')) };
+    }).filter(g => g.machines.length);
+    return {
+      company: c,
+      servers,
+      count: servers.reduce((n, g) => n + g.machines.length, 0)
+    };
+  }).filter(g => g.servers.length);
+}
+
+function vcenterHierarchyView(rows, query) {
+  const groups = vcenterTree(rows, query);
+  const total = groups.reduce((n, g) => n + g.count, 0);
+  const hosts = groups.reduce((n, g) => n + g.servers.length, 0);
+  if (!groups.length) return empty(t('رکوردی یافت نشد', 'No records found'));
+  return groups.map((g, i) => `
+    <div class="glass card vcenter-company" style="--i:${i}">
+      <div class="list-item vcenter-company-head" data-act="vcenterCompany" data-id="${esc(g.company)}">
+        <div class="avatar">▣</div>
+        <div class="col" style="flex:1">
+          <span class="item-title">${esc(g.company || t('بدون شرکت', 'Unassigned'))}</span>
+          <span class="item-sub">${g.servers.length} ESXi • ${g.count} ${t('ماشین مجازی', 'VMs')}</span>
+        </div>
+        <span class="tag">${expandedVcenterCompany === g.company ? '▾' : '▸'}</span>
+      </div>
+      ${expandedVcenterCompany === g.company ? g.servers.map(h => `
+        <div class="vcenter-esxi">
+          <div class="row">
+            <span class="primary mono vcenter-esxi-ip">${esc(h.ip || t('بدون ESXi', 'No ESXi host'))}</span>
+            <span class="spacer"></span>
+            <span class="muted">${h.machines.length} VM</span>
+          </div>
+          ${h.server && h.server !== h.ip ? `<div class="dim" style="font-size:10px">Excel: ${esc(h.server)}</div>` : ''}
+          ${h.machines.map(vm => `
+            <div class="vcenter-vm" data-act="copy" data-id="${esc(vm.ip || '')}">
+              <span class="mono primary">${esc(vm.ip || '—')}</span>
+              <span>${esc(vm.name || '')}</span>
+              <span class="dim">${esc([vm.service, vm.rdpPort, vm.status].filter(x => x && x !== '-').join(' • '))}</span>
+              ${canAdminRole() ? `<button class="chip" data-act="openedit" data-key="vcenters" data-id="${esc(vm.id)}">${t('ویرایش', 'Edit')}</button>` : ''}
+            </div>`).join('')}
+        </div>`).join('') : ''}
+    </div>`).join('') +
+    `<div class="row"><div class="muted" style="flex:1">${groups.length} ${t('شرکت', 'companies')} • ${hosts} ESXi • ${total} ${t('ماشین مجازی', 'VMs')}</div></div>`;
+}
+
 function inventoryView() {
   const tab = state.tab.inventory || 0;
   const tabs = [[0, t('IP', 'IP')], [1, 'vCenter'], [2, 'Rahkaran']];
   const key = ['ips', 'vcenters', 'rahkaran'][tab];
   const q = state.q.inventory || '';
-  const items = (state.data[key] || []).filter(x => matches(x, q)).slice().sort(byIp('ip'));
+  const allRows = state.data[key] || [];
+  const items = allRows.filter(x => matches(x, q)).slice().sort(byIp('ip'));
   return `
     <div class="chips">${tabs.map(([i, label]) => `<button class="chip ${tab === i ? 'active' : ''}" data-act="tab" data-key="inventory" data-id="${i}">${label}</button>`).join('')}</div>
     ${searchInput('inventory', t('جستجو در موجودی…', 'Search inventory…'))}
+    ${tab === 1 ? vcenterHierarchyView(allRows, q) : `
     <div class="row"><div class="muted" style="flex:1">${num(items.length)} ${t('رکورد', 'records')}</div>
       ${canAdminRole() ? `<button class="btn" data-act="openedit" data-key="${key}">+ ${t('افزودن', 'Add')}</button>` : ''}</div>
     ${items.length ? items.slice(0, 300).map((x, i) => `
@@ -854,7 +938,7 @@ function inventoryView() {
         </div><span class="tag">${esc(x.type || x.status || '')}</span>
         ${canAdminRole() ? `<button class="chip" data-act="openedit" data-key="${key}" data-id="${esc(x.id)}">${t('ویرایش', 'Edit')}</button>
         <button class="chip" data-act="delitem" data-key="${key}" data-id="${esc(x.id)}">${t('حذف', 'Delete')}</button>` : ''}
-      </div>`).join('') : empty(t('رکوردی یافت نشد', 'No records found'))}`;
+      </div>`).join('') : empty(t('رکوردی یافت نشد', 'No records found'))}`}`;
 }
 function phoneView() {
   const q = state.q.phone || '';
@@ -1476,6 +1560,9 @@ document.addEventListener('click', async e => {
       state.lesson = null; render(); break;
     case 'tab':
       state.tab[el.dataset.key] = +id; render(); break;
+    case 'vcenterCompany':
+      expandedVcenterCompany = expandedVcenterCompany === id ? null : id;
+      render(); break;
     case 'cat':
       state.category = id; render(); break;
     case 'favtab':

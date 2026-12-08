@@ -249,3 +249,27 @@ textarea.field { min-height:90px; resize:vertical; }
   .field { line-height:1.35; }
 }
 
+
+/* ------------------------------------------------------------------
+   vCenter hierarchy (Excel): company -> ESXi host -> virtual machines
+   ------------------------------------------------------------------ */
+.vcenter-company { padding:8px 10px 10px; }
+.vcenter-company-head { margin:0; padding:4px 2px; border:0; background:none; }
+.vcenter-company-head:hover { transform:none; border-color:transparent; }
+.vcenter-esxi {
+  margin:8px 0 0 6px; padding:10px; border:1px solid var(--border);
+  border-radius:12px; background:rgba(0,0,0,.18);
+}
+.vcenter-esxi-ip { font-size:13px; font-weight:700; }
+.vcenter-vm {
+  display:grid; grid-template-columns:minmax(100px,auto) 1fr auto;
+  align-items:center; gap:6px; margin-top:6px; padding:7px 8px;
+  border-radius:10px; border:1px solid var(--border);
+  background:rgba(255,255,255,.035); font-size:11px; cursor:pointer;
+}
+.vcenter-vm .dim { font-size:10px; text-align:left; }
+.vcenter-vm .chip { padding:3px 8px; font-size:10px; }
+@media (max-width:480px) {
+  .vcenter-vm { grid-template-columns:1fr auto; }
+  .vcenter-vm .dim { grid-column:1 / -1; }
+}
