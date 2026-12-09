@@ -1,7 +1,7 @@
 /* NetOps Hub PWA — single-file app logic */
 const API = 'https://netops-pwa-api.gate-of-all-nations-2580.workers.dev';
 const COLLECTIONS = ['servers', 'phone', 'ips', 'vcenters', 'rahkaran', 'cheats',
-  'tickets', 'ticket_comments', 'ticket_activity', 'sla_policies', 'users', 'audit_log'];
+  'tickets', 'ticket_comments', 'ticket_activity', 'users', 'audit_log'];
 
 const $app = document.getElementById('app');
 const $toast = document.getElementById('toast');
@@ -39,29 +39,114 @@ const state = {
   itscript: null,
   ittool: null,
   itq: '',
-  itCode: []
+  itCode: [],
+  creatorTab: 'overview',
+  creatorAccessUser: null,
+  creatorAccess: null
 };
 
+/* ---------------------------------------------------------------- sound
+   Curated Soundstripe catalogue. NO copyrighted audio is bundled: see
+   web/SOUND-CATALOG.md for URLs, licence note and local filename slots.
+   If licensed files are later placed at those paths, register them in
+   sounds/manifest.json (or set autoDetect:true) and they are preferred;
+   otherwise a short, subtle Web Audio oscillator cue is generated. */
+const SOUND_CATALOG = [
+  { id: 'CLICK', name: 'SCI FI DEVICE UI Click Menu Mouse 01', url: 'https://www.soundstripe.com/library/sound-effects/114759', type: 'click', file: 'sounds/ui-click.wav' },
+  { id: 'SELECT', name: 'Click Positive Short Single 01', url: 'https://www.soundstripe.com/library/sound-effects/66861', type: 'select', file: 'sounds/ui-select.wav' },
+  { id: 'OPEN', name: 'SCI FI DEVICE Quick Menu Swipe Pitch Down Synthetic Whoosh 01', url: 'https://www.soundstripe.com/library/sound-effects/115090', type: 'navigate / open', file: 'sounds/ui-open.wav' },
+  { id: 'SUCCESS', name: 'Ring Bell Notification Success 01', url: 'https://www.soundstripe.com/library/sound-effects/62120', type: 'success / save', file: 'sounds/ui-success.wav' },
+  { id: 'NOTIFICATION', name: 'Celesta Notification High 01', url: 'https://www.soundstripe.com/library/sound-effects/72558', type: 'notification', file: 'sounds/ui-notification.wav' },
+  { id: 'ERROR', name: 'Digital Error Low 01', url: 'https://www.soundstripe.com/library/sound-effects/23182', type: 'error', file: 'sounds/ui-error.wav' },
+  { id: 'DENY', name: 'User Interface Deny 11', url: 'https://www.soundstripe.com/library/sound-effects/92962', type: 'deny / access blocked', file: 'sounds/ui-deny.wav' },
+  { id: 'ALERT', name: 'UI ALARM Airy Bell Positive 02', url: 'https://www.soundstripe.com/library/sound-effects/120152', type: 'alert', file: 'sounds/ui-alert.wav' },
+  { id: 'DELETE', name: 'Modern Error Percussive Neutral 01', url: 'https://www.soundstripe.com/library/sound-effects/71661', type: 'delete', file: 'sounds/ui-delete.wav' },
+  { id: 'LOGIN', name: 'Retro Computer Successful', url: 'https://www.soundstripe.com/library/sound-effects/33056', type: 'login', file: 'sounds/ui-login.wav' }
+];
+const SOUND_FILES = Object.fromEntries(SOUND_CATALOG.map(s => [s.id, s.file]));
+const SOUND_ALIASES = {
+  click: 'CLICK', select: 'SELECT', open: 'OPEN', navigate: 'OPEN',
+  success: 'SUCCESS', save: 'SUCCESS', error: 'ERROR', deny: 'DENY',
+  notification: 'NOTIFICATION', notify: 'NOTIFICATION', alert: 'ALERT',
+  delete: 'DELETE', login: 'LOGIN'
+};
+const SOUND_PATTERNS = {
+  CLICK: { wave: 'square', gain: 0.04, notes: [[1400, 0, 0.035]] },
+  SELECT: { wave: 'sine', gain: 0.045, notes: [[880, 0, 0.05], [1320, 0.05, 0.06]] },
+  OPEN: { wave: 'sine', gain: 0.045, sweep: [[900, 420, 0, 0.13]] },
+  SUCCESS: { wave: 'sine', gain: 0.05, notes: [[660, 0, 0.1], [990, 0.09, 0.16]] },
+  ERROR: { wave: 'sawtooth', gain: 0.03, notes: [[180, 0, 0.16], [150, 0.08, 0.14]] },
+  DENY: { wave: 'square', gain: 0.03, sweep: [[300, 140, 0, 0.17]] },
+  NOTIFICATION: { wave: 'sine', gain: 0.045, notes: [[1046, 0, 0.12], [1568, 0.07, 0.18]] },
+  ALERT: { wave: 'triangle', gain: 0.04, notes: [[740, 0, 0.08], [740, 0.12, 0.08], [740, 0.24, 0.12]] },
+  DELETE: { wave: 'triangle', gain: 0.035, sweep: [[420, 120, 0, 0.15]] },
+  LOGIN: { wave: 'sine', gain: 0.045, notes: [[523, 0, 0.1], [784, 0.1, 0.1], [1046, 0.2, 0.16]] }
+};
 let audioCtx = null;
-function beep(kind = 'click') {
+let soundManifestPromise = null;
+function soundEnabled() { return localStorage.getItem('netops.sound') !== '0'; }
+function unlockAudio() {
   try {
-    if (localStorage.getItem('netops.sound') === '0') return;
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const now = audioCtx.currentTime;
-    const notes = kind === 'success' ? [660, 990] : kind === 'error' ? [180] : [1200];
-    notes.forEach((freq, i) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, now + i * 0.09);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.09 + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.11);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.12);
-    });
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   } catch (e) { /* audio blocked until first gesture */ }
 }
+document.addEventListener('pointerdown', unlockAudio, { once: true });
+document.addEventListener('keydown', unlockAudio, { once: true });
+function soundManifest() {
+  if (!soundManifestPromise) {
+    soundManifestPromise = fetch('./sounds/manifest.json')
+      .then(r => r.ok ? r.json() : {})
+      .catch(() => ({}));
+  }
+  return soundManifestPromise;
+}
+async function localSoundFile(id) {
+  try {
+    const manifest = await soundManifest();
+    const files = manifest.files || {};
+    if (files[id]) return './' + String(files[id]).replace(/^\.?\//, '');
+    if (manifest.autoDetect && SOUND_FILES[id]) {
+      const path = './' + SOUND_FILES[id];
+      const res = await fetch(path, { method: 'HEAD' });
+      if (res.ok) return path;
+    }
+  } catch (e) { /* no local files — use oscillator */ }
+  return null;
+}
+function oscillatorSound(id) {
+  try {
+    unlockAudio();
+    if (!audioCtx) return;
+    const p = SOUND_PATTERNS[id] || SOUND_PATTERNS.CLICK;
+    const now = audioCtx.currentTime + 0.005;
+    const tone = (freq, offset, duration, endFreq) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = p.wave || 'sine';
+      osc.frequency.setValueAtTime(freq, now + offset);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + offset + duration);
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(p.gain || 0.04, now + offset + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + offset); osc.stop(now + offset + duration + 0.02);
+    };
+    (p.notes || []).forEach(n => tone(n[0], n[1], n[2]));
+    (p.sweep || []).forEach(s => tone(s[0], s[2], s[3], s[1]));
+  } catch (e) { /* audio blocked until first gesture */ }
+}
+async function playSound(kind = 'click') {
+  if (!soundEnabled()) return;
+  const id = SOUND_ALIASES[kind] || (SOUND_CATALOG.some(s => s.id === kind) ? kind : 'CLICK');
+  const file = await localSoundFile(id);
+  if (file) {
+    try { const audio = new Audio(file); audio.volume = 0.5; await audio.play(); return; }
+    catch (e) { /* licensed file unavailable — fall through to oscillator */ }
+  }
+  oscillatorSound(id);
+}
+function beep(kind = 'click') { return playSound(kind); }
 
 const PALETTES = [
   ['cyan', 'سایبر', 'Cyan'], ['purple', 'بنفش', 'Purple'],
@@ -85,6 +170,51 @@ const NAV = [
   ['helpdesk', '◉', 'هلپدسک', 'Helpdesk'],
   ['settings', '⚙', 'تنظیمات', 'Settings']
 ];
+const CREATOR_NAV = ['creator', '🛡', 'کنسول سازنده', 'Creator Console'];
+
+/* Android AppScreen names — kept identical so per-user access is portable. */
+const APP_SCREENS = [
+  ['DASHBOARD', 'داشبورد', 'Dashboard'], ['COMPANY', 'اطلاعات شرکت', 'Company'],
+  ['ACADEMY', 'آکادمی شبکه', 'Academy'], ['NETWORK_PLUS', 'دوره Network+', 'Network+'],
+  ['IT_ACADEMY', 'آکادمی IT', 'IT Academy'], ['TOOLS', 'ابزارهای مهندسی', 'Tools'],
+  ['PHONEBOOK', 'دفتر تلفن', 'Phonebook'], ['FAVORITES', 'علاقهمندیها', 'Favorites'],
+  ['SEARCH', 'جستجو', 'Search'], ['SERVERS', 'سرورها', 'Servers'],
+  ['RAHKARAN', 'راهکاران', 'Rahkaran'], ['HELPDESK', 'هلپدسک', 'Helpdesk'],
+  ['USERS', 'کاربران', 'Users'], ['AUDIT', 'لاگها', 'Audit'],
+  ['THEME', 'تنظیمات / پوسته', 'Settings / Theme'], ['CREATOR', 'کنسول سازنده', 'Creator']
+];
+const WEB_SCREEN_APP = {
+  dashboard: 'DASHBOARD', servers: 'SERVERS', inventory: 'COMPANY',
+  phonebook: 'PHONEBOOK', academy: 'ACADEMY', itacademy: 'IT_ACADEMY',
+  helpdesk: 'HELPDESK', favorites: 'FAVORITES', search: 'SEARCH',
+  tools: 'TOOLS', users: 'USERS', course: 'NETWORK_PLUS',
+  settings: 'THEME', creator: 'CREATOR', audit: 'AUDIT'
+};
+const USER_ROLES = ['CREATOR', 'ADMIN', 'EDITOR', 'VIEWER'];
+
+function isCreator() { return state.user?.role === 'CREATOR'; }
+function navItems() { return isCreator() ? [...NAV, CREATOR_NAV] : NAV; }
+/* null = inherit role, '' = explicitly no screens, otherwise CSV of AppScreen names. */
+function accessState(user) {
+  const raw = user?.allowedScreens;
+  if (raw === null || raw === undefined) return { mode: 'inherit', list: [] };
+  if (Array.isArray(raw)) {
+    const list = raw.map(x => String(x).trim()).filter(Boolean);
+    return list.length ? { mode: 'custom', list } : { mode: 'none', list: [] };
+  }
+  const value = String(raw);
+  if (!value.trim()) return { mode: 'none', list: [] };
+  return { mode: 'custom', list: value.split(',').map(x => x.trim()).filter(Boolean) };
+}
+function screenAllowed(screen) {
+  if (!state.user) return false;
+  if (isCreator()) return true; /* Creator can never be restricted */
+  if (screen === 'dashboard' || screen === 'settings') return true; /* no lockout */
+  const appScreen = WEB_SCREEN_APP[screen];
+  if (!appScreen) return true;
+  const access = accessState(state.user);
+  return access.mode === 'inherit' || access.list.includes(appScreen);
+}
 
 function t(fa, en) { return state.lang === 'fa' ? fa : en; }
 function esc(s) {
@@ -106,11 +236,12 @@ function ago(ms) {
   const h = Math.floor((Date.now() - ms) / 3600000);
   return h > 0 ? t(`${num(h)} ساعت پیش`, `${h}h ago`) : t('همین حالا', 'just now');
 }
-function toast(msg) {
+function toast(msg, soundKind) {
   $toast.textContent = msg;
   $toast.classList.add('show');
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => $toast.classList.remove('show'), 3200);
+  if (soundKind) playSound(soundKind);
 }
 function applyTheme() {
   document.documentElement.dataset.palette = state.palette;
@@ -158,9 +289,22 @@ async function writeCollection(name, op, item, id) {
       body: JSON.stringify({ collection: name, op, item, id })
     });
     toast(res.ok ? t('ذخیره شد و با تیم همگام شد', 'Saved and synced with the team') : (res.error || 'Error'));
-    beep(res.ok ? 'success' : 'error');
+    playSound(res.ok ? 'save' : 'error');
     if (res.ok) { state.editTarget = null; render(); loadData(); }
-  } catch (ex) { toast(ex.message); }
+  } catch (ex) { toast(ex.message); playSound('error'); }
+}
+
+/* Best-effort audit write (no toast / no blocking on the console actions). */
+function logAudit(action, target = '', detail = '') {
+  if (!state.user) return;
+  api('/write', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      collection: 'audit_log', op: 'create',
+      item: { action, actorId: state.user.username || '', target: String(target || ''),
+        detail: String(detail || ''), createdAt: Date.now() }
+    })
+  }).catch(() => {});
 }
 
 function canEditRole() { return ['CREATOR', 'ADMIN', 'EDITOR'].includes(state.user?.role); }
@@ -174,6 +318,12 @@ async function loadData() {
       catch (e) { return [name, state.data[name] || []]; }
     }));
     state.data = Object.fromEntries(entries);
+    // Keep the signed-in user's live flags (role, isActive, allowedScreens) in sync.
+    const me = (state.data.users || []).find(u => u.username === state.user?.username);
+    if (me) {
+      state.user = { ...state.user, ...me };
+      sessionStorage.setItem('netops.user', JSON.stringify(state.user));
+    }
     try { state.refs = await (await fetch('./reference_library.json?v=145')).json(); } catch (e) {}
     try { state.diagnostics = await (await fetch('./diagnostics.json?v=145')).json(); } catch (e) {}
     try { state.course = await (await fetch('./netplus/lessons.json?v=145')).json(); } catch (e) {}
@@ -706,9 +856,10 @@ function appView() {
   const content = (screen === 'course' && state.lesson != null ? lessonView : ({
     dashboard: dashboardView, servers: serversView, inventory: inventoryView,
     phonebook: phoneView, academy: academyView, itacademy: itAcademyView, helpdesk: helpdeskView,
-    favorites: favoritesView, search: searchView, settings: settingsView, tools: toolsView, users: usersView, course: courseView
+    favorites: favoritesView, search: searchView, settings: settingsView, tools: toolsView, users: usersView,
+    course: courseView, creator: () => creatorOnly(creatorConsoleView)
   }[screen] || dashboardView))();
-  $app.innerHTML = `<div class="app">${head}${content}${footer()}</div>${state.article ? articleModal() : ''}${state.ticket ? ticketModal() : ''}${usersModal()}${problemModal()}${editModal()}`;
+  $app.innerHTML = `<div class="app">${head}${content}${footer()}</div>${state.article ? articleModal() : ''}${state.ticket ? ticketModal() : ''}${usersModal()}${problemModal()}${editModal()}${creatorUserModal()}`;
 }
 
 function apkHeader(screen) {
@@ -723,7 +874,8 @@ function apkHeader(screen) {
     search: t('سرورها • سایتها • مقالات • مخاطبین', 'Servers • sites • guides • contacts'),
     settings: t('شخصیسازی • صدا • امنیت', 'Customization • sound • security'),
     tools: t('ماشینحسابهایnetwork', 'Network calculators'),
-    course: t('۳۱ درس • ۵۹ شکل از خود جزوه', '31 lessons • 59 figures from the course')
+    course: t('۳۱ درس • ۵۹ شکل از خود جزوه', '31 lessons • 59 figures from the course'),
+    creator: t('کاربران • دسترسی • نقشها • رویدادها', 'Users • access • roles • events')
   };
   return `<div class="apk-header">
     <button class="home-btn" data-act="go" data-id="dashboard" title="${t('داشبورد', 'Home')}">⌂</button>
@@ -742,11 +894,12 @@ function screenTitle(s) {
     search: t('جستجو', 'Search'), settings: t('تنظیمات', 'Settings'),
     tools: t('ابزارهای مهندسی', 'Engineering tools'),
     users: t('مدیریت کاربران', 'Users'),
-    course: t('دوره Network+', 'Network+ Course')
+    course: t('دوره Network+', 'Network+ Course'),
+    creator: t('کنسول سازنده', 'Creator Console')
   })[s] || t('داشبورد', 'Dashboard');
 }
 function navBar() {
-  return `<nav class="bottom-nav">${NAV.map(([id, ic, fa, en]) => `
+  return `<nav class="bottom-nav">${navItems().map(([id, ic, fa, en]) => `
     <button class="nav-btn ${state.screen === id ? 'active' : ''}" data-act="go" data-id="${id}">
       <span class="ic">${ic}</span><span>${t(fa, en)}</span>
     </button>`).join('')}</nav>`;
@@ -796,6 +949,7 @@ function dashboardView() {
     </div>
 
     <div class="quick-chips chips">
+      ${isCreator() ? `<button class="chip active" data-act="go" data-id="creator">🛡 ${t('کنسول سازنده', 'Creator Console')}</button>` : ''}
       <button class="chip" data-act="go" data-id="users">${t('کاربران', 'Users')}</button>
       <button class="chip" data-act="go" data-id="phonebook">${t('دفتر تلفن', 'Phonebook')}</button>
       <button class="chip" data-act="go" data-id="favorites">${t('علاقهمندیها', 'Favorites')}</button>
@@ -816,7 +970,16 @@ function dashboardView() {
           <div style="flex:1"><div class="feature-title">${title}</div><div class="feature-desc">${desc}</div></div>
         </div>
         <div class="feature-chips">${chips.map(c => `<button class="tag chip-action" data-act="go" data-id="${id}">${esc(c)}</button>`).join('')}</div>
-      </div>`).join('')}`;
+      </div>`).join('')}
+    ${isCreator() ? `
+      <div class="glass feature-card creator-entry" style="--i:${features.length}" data-act="go" data-id="creator">
+        <div class="feature-head"><div class="feature-icon">🛡</div>
+          <div style="flex:1"><div class="feature-title">${t('کنسول سازنده', 'Creator Console')}</div>
+            <div class="feature-desc">${t('مدیریت کامل کاربران، سطوح دسترسی، نقشها و مشاهده رویدادها', 'Full control of users, per-user access, roles and event logs')}</div></div></div>
+        <div class="feature-chips"><button class="tag chip-action" data-act="go" data-id="creator">${t('نمای کلی', 'Overview')}</button>
+          <button class="tag chip-action" data-act="go" data-id="creator">${t('دسترسیها', 'Access')}</button>
+          <button class="tag chip-action" data-act="go" data-id="creator">${t('رویدادها', 'Events')}</button></div>
+      </div>` : ''}`;
 }
 
 function serversView() {
@@ -1142,6 +1305,7 @@ function usersView() {
       <div class="hr"></div>
       <div class="muted">${t('رمز Creator برای عملیات روی سایر کاربران لازم است.', 'Creator password is required for actions on other users.')}</div>
       <input class="field" data-input="actorPass" type="password" value="${esc(state.q.actorPass || '')}" placeholder="${t('رمز Creator', 'Creator password')}">
+      ${isCreator() ? `<button class="btn solid" data-act="go" data-id="creator">🛡 ${t('کنسول سازنده', 'Open Creator Console')}</button>` : ''}
       <button class="btn" data-act="openusers">${t('مدیریت و لاگها', 'Manage & audit')}</button>
     </div>
     ${users.map((u, i) => `<div class="list-item" style="--i:${i}">
@@ -1281,6 +1445,7 @@ function settingsView() {
       <div class="row"><span class="muted">${t('جلوههای صوتی', 'Sound effects')}</span>
         <button class="chip ${localStorage.getItem('netops.sound') !== '0' ? 'active' : ''}" data-act="sound">${t('روشن', 'On')}</button>
         <button class="chip ${localStorage.getItem('netops.sound') === '0' ? 'active' : ''}" data-act="soundoff">${t('خاموش', 'Off')}</button></div>
+      <div class="dim" style="margin-top:-4px">${num(SOUND_CATALOG.length)} ${t('جلوهی منتخب Soundstripe (بدون فایل دارایی) — در غیاب فایل، صدا توسط Web Audio ساخته میشود.', 'curated Soundstripe entries (no bundled audio) — Web Audio cues are used until licensed files are installed.')}</div>
       <div class="hr"></div>
       <div class="row"><span class="muted">${t('شفافیت شیشه', 'Glass opacity')} ${Math.round(state.glass * 100)}%</span></div>
       <input type="range" min="10" max="95" value="${Math.round(state.glass * 100)}" data-input="glass" style="width:100%">
@@ -1289,7 +1454,8 @@ function settingsView() {
       <h2>${t('نسخه و دادهها', 'Version & data')}</h2>
       <button class="btn ghost" data-act="selfpass">🔑 ${t('تغییر پسورد من', 'Change my password')}</button>
       <div class="hr"></div>
-      ${state.user?.role === 'CREATOR' ? `<button class="btn" data-act="openusers">👤 ${t('مدیریت کاربران و لاگها', 'Users & audit log')}</button><div class="hr"></div>` : ''}
+      ${isCreator() ? `<button class="btn solid" data-act="go" data-id="creator">🛡 ${t('کنسول سازنده', 'Creator Console')}</button><div class="hr"></div>` : ''}
+      ${state.user?.role === 'ADMIN' ? `<button class="btn" data-act="openusers">👤 ${t('مدیریت کاربران', 'Users')}</button><div class="hr"></div>` : ''}
       <div class="muted">${t('نسخهی ابری', 'Cloud release')}: ${esc(state.release?.versionName || '—')} • ${esc(state.release?.notes || '')}</div>
       <div class="muted">${t('آخرین دریافت', 'Last sync')}: ${ago(JSON.parse(localStorage.getItem('netops.data') || '{}').ts)}</div>
       <div class="row wrap" style="margin-top:10px">
@@ -1396,10 +1562,398 @@ function usersModal() {
     </div></div>`;
 }
 
+/* ------------------------------------------------------- creator console */
+const CREATOR_TABS = [
+  ['overview', '⌁', 'نمای کلی', 'Overview'],
+  ['users', '👤', 'کاربران', 'Users'],
+  ['access', '🔐', 'دسترسیها', 'Access'],
+  ['roles', '▦', 'نقشها', 'Roles'],
+  ['events', '◷', 'رویدادها', 'Event Viewer']
+];
+function creatorDenied() {
+  return `<div class="glass card panel">
+    <h2>🔒 ${t('دسترسی محدود', 'Restricted')}</h2>
+    <div class="muted">${t('کنسول سازنده فقط برای نقش CREATOR قابل دسترسی است.', 'The Creator Console is available to the CREATOR role only.')}</div>
+    <div style="margin-top:12px"><button class="btn" data-act="go" data-id="dashboard">${t('بازگشت به داشبورد', 'Back to dashboard')}</button></div>
+  </div>`;
+}
+function creatorOnly(view) { return isCreator() ? view() : creatorDenied(); }
+function userDisplayName(u) {
+  return u?.display_name || u?.fullName || u?.name || u?.username || '—';
+}
+function isActiveUser(u) {
+  if (u?.isActive !== undefined) return !!u.isActive;
+  if (u?.is_active !== undefined) return !!u.is_active;
+  if (u?.active !== undefined) return !!u.active;
+  return true;
+}
+function isCreatorUser(u) { return u?.role === 'CREATOR' || u?.username === 'kourosh'; }
+function allUsers() {
+  return (state.data.users || []).slice()
+    .sort((a, b) => String(a.username || '').localeCompare(String(b.username || '')));
+}
+function accessLabel(u) {
+  const a = accessState(u);
+  if (a.mode === 'inherit') return t('ارثبری از نقش', 'Inherit role');
+  if (a.mode === 'none') return t('دسترسی صریح: هیچ', 'Custom: none');
+  return a.list.join(', ');
+}
+function auditEvents() {
+  return (state.data.audit_log || []).map(e => {
+    const raw = e.createdAt;
+    const ts = typeof raw === 'number' ? raw : Date.parse(raw || '');
+    return { ...e, ts: isNaN(ts) ? 0 : ts };
+  }).filter(e => e.ts).sort((a, b) => b.ts - a.ts);
+}
+function creatorConsoleView() {
+  if (!isCreator()) return creatorDenied();
+  const tab = CREATOR_TABS.some(x => x[0] === state.creatorTab) ? state.creatorTab : 'overview';
+  const panels = {
+    overview: creatorOverview, users: creatorUsersPanel, access: creatorAccessPanel,
+    roles: creatorRolesPanel, events: creatorEventsPanel
+  };
+  return `<div class="glass card creator-tabs">
+      <div class="chips">${CREATOR_TABS.map(([id, ic, fa, en]) => `
+        <button class="chip ${tab === id ? 'active' : ''}" data-act="creatortab" data-id="${id}">${ic} ${t(fa, en)}</button>`).join('')}</div>
+    </div>
+    ${(panels[tab] || creatorOverview)()}`;
+}
+function creatorOverview() {
+  const users = allUsers(), events = auditEvents();
+  const active = users.filter(isActiveUser).length;
+  const overridden = users.filter(u => accessState(u).mode !== 'inherit').length;
+  const roleCounts = Object.fromEntries(USER_ROLES.map(r => [r, users.filter(u => u.role === r).length]));
+  const maxRole = Math.max(1, ...Object.values(roleCounts));
+  return `<div class="glass card">
+      <h2>⌁ ${t('نمای کلی کنسول', 'Console overview')}</h2>
+      <div class="muted">${t('مدیریت متمرکز کاربران و سطح دسترسی و رویدادها', 'Central control of users, access levels and audit events')}</div>
+      <div class="kpis creator-kpis" style="margin-top:12px">
+        <div class="glass kpi" data-act="creatortab" data-id="users"><strong class="primary">${num(users.length)}</strong><span>${t('کاربر', 'Users')}</span></div>
+        <div class="glass kpi" data-act="creatortab" data-id="users"><strong class="ok">${num(active)}</strong><span>${t('فعال', 'Active')}</span></div>
+        <div class="glass kpi" data-act="creatortab" data-id="access"><strong class="warn">${num(overridden)}</strong><span>${t('دسترسی سفارشی', 'Access overrides')}</span></div>
+        <div class="glass kpi" data-act="creatortab" data-id="events"><strong class="primary">${num(events.length)}</strong><span>${t('رویداد', 'Events')}</span></div>
+      </div>
+      <div class="row wrap" style="margin-top:8px">
+        <button class="btn solid" data-act="creatorNew">+ ${t('کاربر جدید', 'New user')}</button>
+        <button class="btn" data-act="creatortab" data-id="access">🔐 ${t('ویرایش دسترسیها', 'Edit access')}</button>
+        <button class="btn" data-act="creatortab" data-id="events">◷ ${t('مشاهده رویدادها', 'View events')}</button>
+      </div>
+    </div>
+    <div class="glass card">
+      <h2>${t('توزیع نقشها', 'Role distribution')}</h2>
+      ${USER_ROLES.map(r => `<div class="bar-row"><span class="bar-label">${esc(r)}</span>
+        <div class="bar-track"><i class="bar-fill" style="width:${Math.round(roleCounts[r] / maxRole * 100)}%"></i></div>
+        <b>${num(roleCounts[r])}</b></div>`).join('')}
+    </div>
+    <div class="glass card">
+      <h2>${t('آخرین رویدادها', 'Recent events')}</h2>
+      ${events.slice(0, 8).map(e => `<div class="event-row">
+        <span class="primary mono">${esc(e.action)}</span>
+        <span class="muted">${esc(e.actorId || '')} → ${esc(e.target || '')}</span>
+        <span class="spacer"></span><span class="dim">${ago(e.ts)}</span></div>`).join('') || empty(t('رویدادی ثبت نشده است', 'No events recorded'))}
+    </div>`;
+}
+function creatorUsersPanel() {
+  const q = (state.q.creatorUsers || '').trim().toLowerCase();
+  const users = allUsers().filter(u => !q || [u.username, userDisplayName(u), u.email, u.role]
+    .join(' ').toLowerCase().includes(q));
+  return `<div class="glass card">
+      <h2>👤 ${t('مدیریت کاربران', 'User management')}</h2>
+      <div class="muted">${t('برای تغییر رمز یا حذف کاربر، رمز Creator را وارد کنید (در صورت نیازWorker).', 'Enter the Creator password below when the Worker requires it for password changes or deletion.')}</div>
+      <input class="field" data-input="creatorActorPass" type="password" value="${esc(state.q.creatorActorPass || '')}" placeholder="${t('رمز Creator (اختیاری)', 'Creator password (optional)')}">
+      <div class="row wrap"><button class="btn solid" data-act="creatorNew">+ ${t('کاربر جدید', 'New user')}</button>
+        <button class="btn ghost" data-act="refresh">↻ ${t('بروزرسانی', 'Refresh')}</button></div>
+      ${searchInput('creatorUsers', t('جستجو: نام کاربری، نام، نقش…', 'Search username, name, role…'))}
+    </div>
+    ${users.map((u, i) => {
+      const creator = isCreatorUser(u), active = isActiveUser(u);
+      return `<div class="glass card creator-user" style="--i:${i}">
+        <div class="row wrap"><div class="avatar">👤</div>
+          <div class="col" style="flex:1"><span class="item-title">${esc(userDisplayName(u))}</span>
+            <span class="item-sub">@${esc(u.username)} • ${esc(u.email || '')}</span></div>
+          <span class="tag p3">${esc(u.role)}</span>
+          <span class="tag ${active ? '' : 'p1'}">${active ? t('فعال', 'Active') : t('معلق', 'Suspended')}</span>
+        </div>
+        <div class="dim" style="margin:8px 0">${t('دسترسی', 'Access')}: ${esc(accessLabel(u))}</div>
+        <div class="feature-chips">
+          ${creator ? `<span class="tag">🔒 ${t('Creator — قابل محدود کردن نیست', 'Creator — cannot be restricted')}</span>` :
+        USER_ROLES.map(r => `<button class="chip ${u.role === r ? 'active' : ''}" data-act="creatorRole" data-id="${esc(u.username)}" data-role="${r}">${r}</button>`).join('')}
+        </div>
+        <div class="feature-chips">
+          <button class="chip" data-act="creatorEdit" data-id="${esc(u.username)}">✎ ${t('ویرایش', 'Edit')}</button>
+          ${creator ? '' : `
+            <button class="chip" data-act="creatorPass" data-id="${esc(u.username)}">🔑 ${t('تغییر رمز', 'Reset password')}</button>
+            <button class="chip" data-act="creatorToggleActive" data-id="${esc(u.username)}">${active ? t('معلق کردن', 'Suspend') : t('فعال کردن', 'Activate')}</button>
+            <button class="chip" data-act="creatorAccessOpen" data-id="${esc(u.username)}">🔐 ${t('دسترسی', 'Access')}</button>
+            <button class="chip bad" data-act="creatorDelete" data-id="${esc(u.username)}">✕ ${t('حذف', 'Delete')}</button>`}
+        </div>
+      </div>`;
+    }).join('') || empty(t('کاربری یافت نشد', 'No users found'))}`;
+}
+function creatorAccessPanel() {
+  const users = allUsers();
+  if (!state.creatorAccessUser || !users.some(u => u.username === state.creatorAccessUser)) {
+    state.creatorAccessUser = users.find(u => !isCreatorUser(u))?.username || users[0]?.username || null;
+    const u = users.find(x => x.username === state.creatorAccessUser);
+    state.creatorAccess = u ? { ...accessState(u), selected: new Set(accessState(u).list) } : null;
+  }
+  const user = users.find(u => u.username === state.creatorAccessUser);
+  if (!user) return empty(t('کاربری برای ویرایش دسترسی وجود ندارد', 'No user available for access editing'));
+  if (isCreatorUser(user)) {
+    return `<div class="glass card"><h2>🔐 ${t('دسترسی کاربر', 'User access')}</h2>
+      ${creatorAccessUserList(users)}
+      <div class="hr"></div><div class="muted">🔒 ${t('نقش CREATOR همیشه به تمام صفحهها دسترسی دارد و نمیتوان آن را محدود کرد.', 'The CREATOR role always has access to every screen and cannot be restricted.')}</div></div>`;
+  }
+  const draft = state.creatorAccess || { ...accessState(user), selected: new Set(accessState(user).list) };
+  state.creatorAccess = draft;
+  draft.selected = draft.selected instanceof Set ? draft.selected : new Set(draft.list || []);
+  return `${creatorAccessUserList(users)}
+    <div class="glass card">
+      <h2>🔐 ${esc(userDisplayName(user))} <span class="dim">@${esc(user.username)}</span></h2>
+      <div class="muted">${t('حالت ارثبری یعنی پیروی از نقش؛ حالت سفارشی خالی یعنی بدون هیچ صفحهای.', 'Inherit follows the role; custom-empty means no screens; explicit allows only the selected screens.')}</div>
+      <div class="chips" style="margin-top:8px">
+        <button class="chip ${draft.mode === 'inherit' ? 'active' : ''}" data-act="accessMode" data-id="inherit">${t('ارثبری از نقش (null)', 'Inherit role (null)')}</button>
+        <button class="chip ${draft.mode === 'none' ? 'active' : ''}" data-act="accessMode" data-id="none">${t('سفارشی خالی ()', 'Custom empty ("")')}</button>
+        <button class="chip ${draft.mode === 'custom' ? 'active' : ''}" data-act="accessMode" data-id="custom">${t('انتخاب صریح', 'Explicit selection')}</button>
+      </div>
+      <div class="hr"></div>
+      <h3>${t('صفحههای اپ (نامهای AppScreen اندروید)', 'App screens (Android AppScreen names)')}</h3>
+      <div class="perm-grid">${APP_SCREENS.map(([id, fa, en]) => {
+        const on = draft.selected.has(id);
+        return `<button class="perm-item ${on ? 'on' : ''}" data-act="accessToggle" data-id="${id}">
+          <span>${on ? '☑' : '☐'}</span><span class="mono">${id}</span><span class="dim">${t(fa, en)}</span></button>`;
+      }).join('')}</div>
+      <div class="row wrap" style="margin-top:12px">
+        <button class="btn solid" data-act="accessSave">✓ ${t('ذخیره دسترسی', 'Save access')}</button>
+        <span class="dim mono">${esc(draft.mode === 'inherit' ? 'null' : draft.mode === 'none' ? '""' : [...draft.selected].join(','))}</span>
+      </div>
+    </div>`;
+}
+function creatorAccessUserList(users) {
+  return `<div class="glass card"><h2>${t('انتخاب کاربر', 'Select user')}</h2>
+    <div class="chips">${users.map(u => `<button class="chip ${state.creatorAccessUser === u.username ? 'active' : ''}" data-act="creatorAccessOpen" data-id="${esc(u.username)}">${isCreatorUser(u) ? '🔒 ' : ''}${esc(u.username)}</button>`).join('')}</div></div>`;
+}
+function creatorRolesPanel() {
+  const rows = [
+    [t('مشاهده دادهها', 'View data'), [true, true, true, true]],
+    [t('ویرایش دفتر تلفن', 'Edit phonebook'), [true, true, true, true]],
+    [t('ویرایش سرورها', 'Edit servers'), [true, true, true, false]],
+    [t('اطلاعات شرکت / IP / vCenter', 'Company / IP / vCenter'), [true, true, false, false]],
+    [t('تیکت: ساخت و کامنت', 'Tickets: create / comment'), [true, true, true, false]],
+    [t('حذف تیکت', 'Delete tickets'), [true, true, false, false]],
+    [t('مدیریت کاربران', 'Manage users'), [true, true, false, false]],
+    [t('تغییر نقش و دسترسیها', 'Change roles & access'), [true, false, false, false]],
+    [t('تغییر رمز بقیه', 'Reset other passwords'), [true, false, false, false]],
+    [t('حذف کاربر', 'Delete users'), [true, false, false, false]],
+    [t('کنسول سازنده و رویدادها', 'Creator console & events'), [true, false, false, false]],
+    [t('تغییر رمز خود', 'Change own password'), [true, true, true, true]]
+  ];
+  const mark = ok => `<span class="${ok ? 'ok' : 'dim'}">${ok ? '✓' : '—'}</span>`;
+  return `<div class="glass card">
+    <h2>▦ ${t('ماتریس نقشها', 'Role matrix')}</h2>
+    <div class="muted">${t('قواعد اعمالشده در این وب اپ (همگام با اندروید)', 'Permissions enforced in this web app (in sync with Android)')}</div>
+    <div class="table-wrap"><table class="role-table">
+      <thead><tr><th>${t('قابلیت', 'Capability')}</th>${USER_ROLES.map(r => `<th>${r}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([label, flags]) => `<tr><td>${label}</td>${flags.map(f => `<td>${mark(f)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    <div class="hr"></div>
+    <div class="dim">${t('دسترسی صفحات تک تک توسط allowedScreens مشخص میشود؛ highlight نقشها فقط پیشفرض است.', 'Individual screens are further controlled by allowedScreens; role defaults apply only when it is null.')}</div>
+  </div>`;
+}
+function creatorEventsPanel() {
+  const actor = (state.q.eventActor || '').trim().toLowerCase();
+  const action = (state.q.eventAction || '').trim().toLowerCase();
+  const range = state.q.eventRange || '7d';
+  const hours = { '24h': 24, '7d': 168, '30d': 720, all: Infinity }[range] ?? 168;
+  const cutoff = Date.now() - (isFinite(hours) ? hours * 3600000 : 0);
+  const events = auditEvents().filter(e =>
+    (!actor || String(e.actorId || '').toLowerCase().includes(actor)) &&
+    (!action || String(e.action || '').toLowerCase().includes(action)) &&
+    (!isFinite(hours) || e.ts >= cutoff));
+  const counts = new Map();
+  events.forEach(e => { const a = String(e.action || '(none)'); counts.set(a, (counts.get(a) || 0) + 1); });
+  const byAction = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const maxAction = Math.max(1, ...byAction.map(x => x[1]));
+  const days = range === '24h' ? 1 : range === '7d' ? 7 : range === '30d' ? 30 : 14;
+  const buckets = [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for (let i = days - 1; i >= 0; i--) {
+    const start = today.getTime() - i * 86400000;
+    buckets.push({
+      label: new Date(start).toLocaleDateString(state.lang === 'fa' ? 'fa-IR' : 'en-US', { month: 'numeric', day: 'numeric' }),
+      count: events.filter(e => e.ts >= start && e.ts < start + 86400000).length
+    });
+  }
+  const maxDay = Math.max(1, ...buckets.map(b => b.count));
+  return `<div class="glass card">
+      <h2>◷ ${t('مشاهده رویدادها', 'Event Viewer')}</h2>
+      <div class="muted">${num(events.length)} ${t('رویداد در بازه انتخابی', 'events in the selected range')}</div>
+      <div class="event-filters">
+        <input class="field" data-input="eventActor" value="${esc(state.q.eventActor || '')}" placeholder="${t('جستجو کاربر (actor)', 'Filter by actor')}">
+        <input class="field" data-input="eventAction" value="${esc(state.q.eventAction || '')}" placeholder="${t('جستجو عمل (action)', 'Filter by action')}">
+        <select class="field" data-input="eventRange">
+          ${[['24h', t('۲۴ ساعت', '24 hours')], ['7d', t('۷ روز', '7 days')], ['30d', t('۳۰ روز', '30 days')], ['all', t('همه', 'All time')]]
+    .map(([v, label]) => `<option value="${v}" ${range === v ? 'selected' : ''}>${label}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="glass card">
+      <h3>${t('تعداد رویداد بر اساس عمل', 'Event counts by action')}</h3>
+      ${byAction.length ? byAction.map(([name, count]) => `<div class="bar-row">
+        <span class="bar-label">${esc(name)}</span>
+        <div class="bar-track"><i class="bar-fill" style="width:${Math.round(count / maxAction * 100)}%"></i></div>
+        <b>${num(count)}</b></div>`).join('') : empty(t('رویدادی برای نمودار وجود ندارد', 'No events to chart'))}
+    </div>
+    <div class="glass card">
+      <h3>${t('تعداد رویداد بر اساس روز', 'Event counts by day')}</h3>
+      <div class="day-chart">${buckets.map(b => `<div class="day-col">
+        <div class="day-track"><i class="day-bar" style="height:${Math.round(b.count / maxDay * 100)}%" title="${num(b.count)}"></i></div>
+        <span>${esc(b.label)}</span><b>${num(b.count)}</b></div>`).join('')}</div>
+    </div>
+    <div class="glass card">
+      <h3>${t('جدول رویدادها', 'Event table')}</h3>
+      <div class="table-wrap"><table class="event-table">
+        <thead><tr><th>${t('زمان', 'Time')}</th><th>${t('کاربر', 'Actor')}</th><th>${t('عمل', 'Action')}</th><th>${t('هدف', 'Target')}</th><th>${t('جزئیات', 'Detail')}</th></tr></thead>
+        <tbody>${events.slice(0, 200).map(e => `<tr>
+          <td class="dim">${esc(new Date(e.ts).toLocaleString(state.lang === 'fa' ? 'fa-IR' : 'en-US'))}</td>
+          <td class="mono">${esc(e.actorId || '')}</td><td class="primary mono">${esc(e.action || '')}</td>
+          <td>${esc(e.target || '')}</td><td class="muted">${esc(e.detail || '')}</td></tr>`).join('')}</tbody>
+      </table></div>
+      ${events.length > 200 ? `<div class="dim" style="margin-top:8px">${t('۲۰۰ رویداد اخیر نمایش داده شد', 'Showing the latest 200 events')}</div>` : ''}
+    </div>`;
+}
+function creatorUserModal() {
+  if (!isCreator() || !state.creatorUserModal) return '';
+  const m = state.creatorUserModal;
+  const u = m.user || {};
+  const editing = !!m.username;
+  const name = state.q.cu_username !== undefined ? state.q.cu_username : (u.username || '');
+  const full = state.q.cu_fullName !== undefined ? state.q.cu_fullName : userDisplayName(u);
+  const email = state.q.cu_email !== undefined ? state.q.cu_email : (u.email || '');
+  const phone = state.q.cu_phone !== undefined ? state.q.cu_phone : (u.phone || '');
+  const role = state.q.cu_role || u.role || 'VIEWER';
+  const active = state.q.cu_active !== undefined ? !!state.q.cu_active : isActiveUser(u);
+  return `<div class="modal-back" data-act="closeCreatorUser"><div class="modal" data-stop="1">
+    <div class="modal-head"><button class="icon-btn" data-act="closeCreatorUser">✕</button>
+      <h2>${editing ? t('ویرایش کاربر', 'Edit user') : t('کاربر جدید', 'New user')}</h2></div>
+    <input class="field" data-input="cu_username" value="${esc(name)}" placeholder="${t('نام کاربری', 'Username')}" ${editing ? 'readonly' : ''}>
+    <input class="field" data-input="cu_fullName" value="${esc(full || '')}" placeholder="${t('نام و نام خانوادگی', 'Full name')}">
+    <input class="field" data-input="cu_email" value="${esc(email)}" placeholder="Email">
+    <input class="field" data-input="cu_phone" value="${esc(phone)}" placeholder="${t('تلفن', 'Phone')}">
+    <select class="field" data-input="cu_role">${USER_ROLES.map(r => `<option value="${r}" ${role === r ? 'selected' : ''}>${r}</option>`).join('')}</select>
+    <input class="field" data-input="cu_password" type="password" value="${esc(state.q.cu_password || '')}" placeholder="${t('رمز جدید (حداقل ۶ کاراکتر)', 'New password (min 6 chars, optional on edit)')}">
+    <label class="row" style="margin-bottom:12px"><input type="checkbox" data-change="cu_active" ${active ? 'checked' : ''}>
+      <span class="muted">${t('کاربر فعال باشد', 'User is active')}</span></label>
+    <div class="row wrap"><button class="btn solid" data-act="creatorUserSave">✓ ${t('ذخیره', 'Save')}</button>
+      <button class="btn ghost" data-act="closeCreatorUser">${t('لغو', 'Cancel')}</button></div>
+  </div></div>`;
+}
+async function creatorPassword(username, next, silent = false) {
+  if (!next || String(next).length < 6) {
+    if (!silent) { toast(t('رمز جدید باید حداقل ۶ کاراکتر باشد', 'At least 6 characters')); playSound('deny'); }
+    return false;
+  }
+  const body = { actor: state.user?.username, username, newPassword: next };
+  if (state.q.creatorActorPass) body.actorPassword = state.q.creatorActorPass;
+  try {
+    const res = await api('/password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    if (!silent) {
+      toast(res.ok ? t('رمز تغییر کرد', 'Password changed') : (res.error || 'Error'));
+      playSound(res.ok ? 'success' : 'deny');
+    }
+    return !!res.ok;
+  } catch (ex) {
+    if (!silent) { toast(ex.message); playSound('error'); }
+    return false;
+  }
+}
+async function saveCreatorUser() {
+  if (!isCreator() || !state.creatorUserModal) return;
+  const m = state.creatorUserModal;
+  const editing = !!m.username;
+  const username = String(state.q.cu_username || m.username || '').trim();
+  if (!username) { toast(t('نام کاربری لازم است', 'Username is required')); playSound('deny'); return; }
+  const next = String(state.q.cu_password || '');
+  if (!editing && next.length < 6) { toast(t('رمز حداقل ۶ کاراکتر', 'Password must be at least 6 characters')); playSound('deny'); return; }
+  const existing = allUsers().find(u => u.username === username);
+  const fullName = String(state.q.cu_fullName || userDisplayName(existing)).trim();
+  const active = state.q.cu_active !== undefined ? !!state.q.cu_active : isActiveUser(existing);
+  const role = isCreatorUser(existing) ? 'CREATOR' : (state.q.cu_role || 'VIEWER');
+  const item = {
+    ...(existing || {}),
+    id: existing?.id || username, username, fullName, display_name: fullName,
+    email: String(state.q.cu_email || existing?.email || ''),
+    phone: String(state.q.cu_phone || existing?.phone || ''),
+    role, isActive: active, is_active: active,
+    allowedScreens: existing ? (existing.allowedScreens ?? null) : null,
+    createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now()
+  };
+  state.creatorUserModal = null;
+  await writeCollection('users', editing ? 'upsert' : 'create', item, editing ? item.id : undefined);
+  if (next && !(next === '******')) {
+    const ok = await creatorPassword(username, next, true);
+    if (!ok) {
+      toast(t('کاربر ذخیره شد ولی رمز تنظیم نشد — رمز Creator را وارد کنید', 'User saved but password was not set — enter the Creator password'));
+      playSound('deny');
+    }
+  }
+  logAudit(editing ? 'user_update' : 'user_create', username, role);
+}
+function creatorSetRole(username, role) {
+  if (!isCreator()) return;
+  const u = allUsers().find(x => x.username === username);
+  if (!u || isCreatorUser(u)) { playSound('deny'); return; }
+  if (u.role === role) return;
+  if (role === 'CREATOR' && !confirm(t('این کاربر را CREATOR کنید؟', 'Grant CREATOR role to this user?'))) return;
+  const active = isActiveUser(u);
+  const item = { ...u, role, isActive: active, is_active: active, updatedAt: Date.now() };
+  writeCollection('users', 'upsert', item, u.id || username);
+  logAudit('role_change', username, role);
+}
+function creatorToggleActive(username) {
+  if (!isCreator()) return;
+  const u = allUsers().find(x => x.username === username);
+  if (!u || isCreatorUser(u)) { playSound('deny'); return; }
+  const active = !isActiveUser(u);
+  const item = { ...u, isActive: active, is_active: active, updatedAt: Date.now() };
+  writeCollection('users', 'upsert', item, u.id || username);
+  logAudit(active ? 'user_activate' : 'user_suspend', username, active ? 'active' : 'suspended');
+}
+async function creatorDeleteUser(username) {
+  if (!isCreator()) return;
+  const u = allUsers().find(x => x.username === username);
+  if (!u || isCreatorUser(u)) { playSound('deny'); return; }
+  if (!confirm(t('آیا «' + username + '» حذف شود؟', 'Delete ' + username + '?'))) return;
+  const body = { actor: state.user?.username, username };
+  if (state.q.creatorActorPass) body.actorPassword = state.q.creatorActorPass;
+  try {
+    const res = await api('/user/delete', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    toast(res.ok ? t('کاربر حذف شد', 'User deleted') : (res.error || 'Error'));
+    playSound(res.ok ? 'delete' : 'deny');
+    if (res.ok) logAudit('user_delete', username, 'creator console');
+    loadData();
+  } catch (ex) { toast(ex.message); playSound('error'); }
+}
+function creatorSaveAccess() {
+  if (!isCreator()) return;
+  const u = allUsers().find(x => x.username === state.creatorAccessUser);
+  const draft = state.creatorAccess;
+  if (!u || !draft || isCreatorUser(u)) { playSound('deny'); return; }
+  const value = draft.mode === 'inherit' ? null : draft.mode === 'none' ? '' : [...(draft.selected || [])].join(',');
+  const item = { ...u, allowedScreens: value, updatedAt: Date.now() };
+  writeCollection('users', 'upsert', item, u.id || u.username);
+  logAudit('access_change', u.username, value === null ? 'inherit' : (value || 'none'));
+}
+
 /* ---------------------------------------------------------------- events */
 function render(preserveScroll = false) {
   applyTheme();
   if (!state.user) { loginView(); return; }
+  if (state.screen === 'creator' && !isCreator()) state.screen = 'dashboard';
   appView();
   if (!preserveScroll) window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -1424,7 +1978,8 @@ document.addEventListener('submit', async e => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: fd.get('username'), password: fd.get('password') })
     });
-    if (!res.ok) { err.textContent = res.error || t('ورود ناموفق', 'Login failed'); return; }
+    if (!res.ok) { err.textContent = res.error || t('ورود ناموفق', 'Login failed'); playSound('error'); return; }
+    playSound('login');
     state.user = res.user;
     state.token = res.token || '';
     sessionStorage.setItem('netops.user', JSON.stringify(res.user));
@@ -1432,7 +1987,7 @@ document.addEventListener('submit', async e => {
     loadCached();
     render();
     loadData();
-  } catch (ex) { err.textContent = ex.message; }
+  } catch (ex) { err.textContent = ex.message; playSound('error'); }
 });
 
 document.addEventListener('input', e => {
@@ -1455,10 +2010,19 @@ document.addEventListener('input', e => {
   state.q[key] = e.target.value;
   // فیلدهای دیالوگ ویرایش نباید کل رابط را بازسازی کنند؛ بازسازی باعث از دست رفتن فوکوس میشود
   if (key.startsWith('edit_') || key === 'note') return;
-  const pos = e.target.selectionStart;
+  const isSelect = e.target.tagName === 'SELECT';
+  const pos = isSelect ? null : e.target.selectionStart;
   render();
   const next = document.querySelector(`[data-input="${key}"]`);
-  if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+  if (next) {
+    next.focus();
+    if (!isSelect && pos != null && typeof next.setSelectionRange === 'function') next.setSelectionRange(pos, pos);
+  }
+});
+
+document.addEventListener('change', e => {
+  const key = e.target.dataset.change;
+  if (key) state.q[key] = e.target.checked;
 });
 
 document.addEventListener('click', async e => {
@@ -1466,7 +2030,17 @@ document.addEventListener('click', async e => {
   if (!el) return;
   const act = el.dataset.act;
   const id = el.dataset.id;
-  beep(act === 'logout' || act === 'delnote' ? 'error' : 'click');
+  const soundByAct = {
+    go: 'open', refresh: 'notification', saveedit: 'save', delitem: 'delete',
+    logout: 'error', delnote: 'delete', openusers: 'open', closeusers: 'click',
+    creatortab: 'select', creatorNew: 'open', creatorEdit: 'open',
+    creatorPass: 'select', creatorToggleActive: 'select', creatorDelete: 'delete',
+    creatorAccessOpen: 'open', accessMode: 'select', accessToggle: 'select',
+    accessSave: 'save', creatorRole: 'select', creatorUserSave: 'save',
+    closeCreatorUser: 'click', sound: 'success', cache: 'delete',
+    fav: 'select', article: 'open', ticket: 'open', lesson: 'open'
+  };
+  playSound(soundByAct[act] || 'click');
 
   if (act === 'closemodal' && e.target.closest('[data-stop]')) return;
   if (act === 'closeticket' && e.target.closest('[data-stop]')) return;
@@ -1503,6 +2077,11 @@ document.addEventListener('click', async e => {
       writeCollection(el.dataset.key, 'delete', {}, id);
       break;
     case 'go':
+      if (!screenAllowed(id) || (id === 'creator' && !isCreator())) {
+        playSound('deny');
+        toast(t('دسترسی به این قسمت برای شما فعال نیست', 'This section is not enabled for your account'));
+        return;
+      }
       state.screen = id;
       state.article = null; state.ticket = null;
       if (id !== 'course') state.lesson = null;
@@ -1669,6 +2248,71 @@ document.addEventListener('click', async e => {
       } catch (ex) { toast(ex.message); }
       break;
     }
+    case 'creatortab':
+      if (!isCreator()) { playSound('deny'); return; }
+      state.creatorTab = id; render(); break;
+    case 'creatorNew':
+      if (!isCreator()) { playSound('deny'); return; }
+      state.creatorUserModal = { username: null, user: {} };
+      state.q.cu_username = ''; state.q.cu_fullName = ''; state.q.cu_email = '';
+      state.q.cu_phone = ''; state.q.cu_role = 'VIEWER'; state.q.cu_password = ''; state.q.cu_active = true;
+      render(); break;
+    case 'creatorEdit': {
+      if (!isCreator()) { playSound('deny'); return; }
+      const u = allUsers().find(x => x.username === id);
+      if (!u) return;
+      state.creatorUserModal = { username: u.username, user: u };
+      state.q.cu_username = u.username; state.q.cu_fullName = userDisplayName(u);
+      state.q.cu_email = u.email || ''; state.q.cu_phone = u.phone || '';
+      state.q.cu_role = u.role; state.q.cu_password = ''; state.q.cu_active = isActiveUser(u);
+      render(); break;
+    }
+    case 'closeCreatorUser':
+      if (e.target.closest('[data-stop]')) return;
+      state.creatorUserModal = null; render(); break;
+    case 'creatorUserSave':
+      if (!isCreator()) { playSound('deny'); return; }
+      e.stopPropagation(); await saveCreatorUser(); break;
+    case 'creatorRole':
+      if (!isCreator()) { playSound('deny'); return; }
+      creatorSetRole(id, el.dataset.role); break;
+    case 'creatorPass': {
+      if (!isCreator()) { playSound('deny'); return; }
+      const next = prompt(t('رمز جدید برای ' + id, 'New password for ' + id));
+      if (next) await creatorPassword(id, next);
+      break;
+    }
+    case 'creatorToggleActive':
+      if (!isCreator()) { playSound('deny'); return; }
+      creatorToggleActive(id); break;
+    case 'creatorDelete':
+      if (!isCreator()) { playSound('deny'); return; }
+      await creatorDeleteUser(id); break;
+    case 'creatorAccessOpen': {
+      if (!isCreator()) { playSound('deny'); return; }
+      const u = allUsers().find(x => x.username === id);
+      if (!u) return;
+      const a = accessState(u);
+      state.creatorAccessUser = id;
+      state.creatorAccess = { mode: a.mode, list: a.list, selected: new Set(a.list) };
+      state.creatorTab = 'access'; render(); break;
+    }
+    case 'accessMode':
+      if (!isCreator()) { playSound('deny'); return; }
+      if (state.creatorAccess) { state.creatorAccess.mode = id; render(); }
+      break;
+    case 'accessToggle': {
+      if (!isCreator()) { playSound('deny'); return; }
+      const draft = state.creatorAccess;
+      if (!draft) return;
+      draft.selected = draft.selected instanceof Set ? draft.selected : new Set(draft.list || []);
+      if (draft.selected.has(id)) draft.selected.delete(id); else draft.selected.add(id);
+      draft.mode = 'custom';
+      render(); break;
+    }
+    case 'accessSave':
+      if (!isCreator()) { playSound('deny'); return; }
+      creatorSaveAccess(); break;
     case 'addnote':
       if ((state.q.note || '').trim()) {
         state.notes.unshift({ id: Date.now().toString(), text: state.q.note.trim(), createdAt: Date.now() });
@@ -1685,7 +2329,7 @@ document.addEventListener('click', async e => {
 });
 
 window.addEventListener('online', () => { state.online = true; loadData(); });
-window.addEventListener('offline', () => { state.online = false; toast(t('آفلاین — از کش استفاده میشود', 'Offline — using cache')); });
+window.addEventListener('offline', () => { state.online = false; toast(t('آفلاین — از کش استفاده میشود', 'Offline — using cache'), 'alert'); });
 
 /* ---------------------------------------------------------------- start */
 async function boot() {

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "note": "Register licensed local files here to make the sound engine play them instead of the Web Audio fallback. Keys are Soundstripe catalog ids; values are paths relative to web/. Keep autoDetect false unless the documented files have been placed.",
+  "autoDetect": false,
+  "files": {}
+}
