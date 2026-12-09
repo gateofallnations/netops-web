@@ -42,7 +42,11 @@ const state = {
   itCode: [],
   creatorTab: 'overview',
   creatorAccessUser: null,
-  creatorAccess: null
+  creatorAccess: null,
+  ardakan: null,
+  ardakanSection: null,
+  ardReveal: false,
+  ardCopy: []
 };
 
 /* ---------------------------------------------------------------- sound
@@ -181,14 +185,18 @@ const APP_SCREENS = [
   ['SEARCH', 'جستجو', 'Search'], ['SERVERS', 'سرورها', 'Servers'],
   ['RAHKARAN', 'راهکاران', 'Rahkaran'], ['HELPDESK', 'هلپدسک', 'Helpdesk'],
   ['USERS', 'کاربران', 'Users'], ['AUDIT', 'لاگها', 'Audit'],
-  ['THEME', 'تنظیمات / پوسته', 'Settings / Theme'], ['CREATOR', 'کنسول سازنده', 'Creator']
+  ['THEME', 'تنظیمات / پوسته', 'Settings / Theme'],
+  ['ARDAKAN', 'مجتمع فولاد اردکان', 'Ardakan Steel Complex'],
+  ['CREATOR', 'کنسول سازنده', 'Creator']
 ];
+/* Creator-only screens — never assignable to any other role. */
+const CREATOR_ONLY_SCREENS = ['CREATOR', 'ARDAKAN'];
 const WEB_SCREEN_APP = {
   dashboard: 'DASHBOARD', servers: 'SERVERS', inventory: 'COMPANY',
   phonebook: 'PHONEBOOK', academy: 'ACADEMY', itacademy: 'IT_ACADEMY',
   helpdesk: 'HELPDESK', favorites: 'FAVORITES', search: 'SEARCH',
   tools: 'TOOLS', users: 'USERS', course: 'NETWORK_PLUS',
-  settings: 'THEME', creator: 'CREATOR', audit: 'AUDIT'
+  settings: 'THEME', creator: 'CREATOR', audit: 'AUDIT', ardakan: 'ARDAKAN'
 };
 const USER_ROLES = ['CREATOR', 'ADMIN', 'EDITOR', 'VIEWER'];
 
@@ -209,6 +217,7 @@ function accessState(user) {
 function screenAllowed(screen) {
   if (!state.user) return false;
   if (isCreator()) return true; /* Creator can never be restricted */
+  if (CREATOR_ONLY_SCREENS.includes(WEB_SCREEN_APP[screen])) return false;
   if (screen === 'dashboard' || screen === 'settings') return true; /* no lockout */
   const appScreen = WEB_SCREEN_APP[screen];
   if (!appScreen) return true;
@@ -470,6 +479,22 @@ async function loadItAcademy() {
     };
   } catch (e) {
     toast(t('بارگذاری آکادمی IT ناموفق بود', 'IT Academy failed to load'));
+  }
+}
+
+/* ------------------------------------------------------ Ardakan archive
+   Creator-only operational archive of مجتمع فولاد اردکان, generated at build
+   time by source/tools/build_ardakan_data.py. Read-only, never synced. */
+const ARDAKAN_ASSET_V = 150;
+async function loadArdakan() {
+  if (state.ardakan) return;
+  try {
+    const data = await (await fetch('./ardakan-data.json?v=' + ARDAKAN_ASSET_V)).json();
+    if (!data || !Array.isArray(data.sections) || !data.sections.length) throw new Error('empty');
+    state.ardakan = data;
+    logAudit('ardakan_viewed', 'company', (data.totalRows || 0) + ' records');
+  } catch (e) {
+    toast(t('خواندن داده‌های مجتمع فولاد اردکان ناموفق بود', 'Could not load the Ardakan Steel Complex data'));
   }
 }
 
@@ -857,7 +882,8 @@ function appView() {
     dashboard: dashboardView, servers: serversView, inventory: inventoryView,
     phonebook: phoneView, academy: academyView, itacademy: itAcademyView, helpdesk: helpdeskView,
     favorites: favoritesView, search: searchView, settings: settingsView, tools: toolsView, users: usersView,
-    course: courseView, creator: () => creatorOnly(creatorConsoleView)
+    course: courseView, creator: () => creatorOnly(creatorConsoleView),
+    ardakan: ardakanView
   }[screen] || dashboardView))();
   $app.innerHTML = `<div class="app">${head}${content}${footer()}</div>${state.article ? articleModal() : ''}${state.ticket ? ticketModal() : ''}${usersModal()}${problemModal()}${editModal()}${creatorUserModal()}`;
 }
@@ -875,7 +901,8 @@ function apkHeader(screen) {
     settings: t('شخصیسازی • صدا • امنیت', 'Customization • sound • security'),
     tools: t('ماشینحسابهایnetwork', 'Network calculators'),
     course: t('۳۱ درس • ۵۹ شکل از خود جزوه', '31 lessons • 59 figures from the course'),
-    creator: t('کاربران • دسترسی • نقشها • رویدادها', 'Users • access • roles • events')
+    creator: t('کاربران • دسترسی • نقشها • رویدادها', 'Users • access • roles • events'),
+    ardakan: t('فقط سازنده • سرور • سوییچ • دوربین • رک • خطوط', 'Creator only • servers • switches • cameras • racks • lines')
   };
   return `<div class="apk-header">
     <button class="home-btn" data-act="go" data-id="dashboard" title="${t('داشبورد', 'Home')}">⌂</button>
@@ -895,7 +922,8 @@ function screenTitle(s) {
     tools: t('ابزارهای مهندسی', 'Engineering tools'),
     users: t('مدیریت کاربران', 'Users'),
     course: t('دوره Network+', 'Network+ Course'),
-    creator: t('کنسول سازنده', 'Creator Console')
+    creator: t('کنسول سازنده', 'Creator Console'),
+    ardakan: t('مجتمع فولاد اردکان', 'Ardakan Steel Complex')
   })[s] || t('داشبورد', 'Dashboard');
 }
 function navBar() {
@@ -972,7 +1000,15 @@ function dashboardView() {
         <div class="feature-chips">${chips.map(c => `<button class="tag chip-action" data-act="go" data-id="${id}">${esc(c)}</button>`).join('')}</div>
       </div>`).join('')}
     ${isCreator() ? `
-      <div class="glass feature-card creator-entry" style="--i:${features.length}" data-act="go" data-id="creator">
+      <div class="glass feature-card creator-entry" style="--i:${features.length}" data-act="go" data-id="ardakan">
+        <div class="feature-head"><div class="feature-icon">🏭</div>
+          <div style="flex:1"><div class="feature-title">${t('مجتمع فولاد اردکان', 'Ardakan Steel Complex')}</div>
+            <div class="feature-desc">${t('آرشیو عملیاتی کارخانه از فایل‌های اکسل: سرور، سوییچ، رادیو، دوربین، داخلی، پرینتر، کلاینت، حضور و غیاب، خطوط، NVR، رک، باسکول، ایمیل و UPS', 'Factory operations archive from the spreadsheets: servers, switches, radios, cameras, extensions, printers, clients, attendance, lines, NVRs, racks, weighbridges, mailboxes and UPS')}</div></div></div>
+        <div class="feature-chips"><button class="tag chip-action" data-act="go" data-id="ardakan">${t('سرورها', 'Servers')}</button>
+          <button class="tag chip-action" data-act="go" data-id="ardakan">${t('دوربین‌ها', 'Cameras')}</button>
+          <button class="tag chip-action" data-act="go" data-id="ardakan">${t('رک‌ها', 'Racks')}</button></div>
+      </div>
+      <div class="glass feature-card creator-entry" style="--i:${features.length + 1}" data-act="go" data-id="creator">
         <div class="feature-head"><div class="feature-icon">🛡</div>
           <div style="flex:1"><div class="feature-title">${t('کنسول سازنده', 'Creator Console')}</div>
             <div class="feature-desc">${t('مدیریت کامل کاربران، سطوح دسترسی، نقشها و مشاهده رویدادها', 'Full control of users, per-user access, roles and event logs')}</div></div></div>
@@ -1091,6 +1127,13 @@ function inventoryView() {
   const allRows = state.data[key] || [];
   const items = allRows.filter(x => matches(x, q)).slice().sort(byIp('ip'));
   return `
+    ${isCreator() ? `<div class="glass card feature-card creator-entry" data-act="go" data-id="ardakan">
+      <div class="feature-head"><div class="feature-icon">🏭</div>
+        <div style="flex:1"><div class="feature-title">${t('مجتمع فولاد اردکان', 'Ardakan Steel Complex')}</div>
+          <div class="feature-desc">${t('آرشیو عملیاتی کارخانه: سرورها، سوییچ‌ها، دوربین‌ها، رک‌ها، داخلی‌ها و خطوط — فقط سازنده', 'Factory operations archive: servers, switches, cameras, racks, extensions and lines — Creator only')}</div></div></div>
+      <div class="feature-chips"><span class="tag">${t('فقط سازنده', 'Creator only')}</span>
+        <span class="tag">${state.ardakan ? num(state.ardakan.totalRows) : '…'} ${t('رکورد', 'records')}</span></div>
+    </div>` : ''}
     <div class="chips">${tabs.map(([i, label]) => `<button class="chip ${tab === i ? 'active' : ''}" data-act="tab" data-key="inventory" data-id="${i}">${label}</button>`).join('')}</div>
     ${searchInput('inventory', t('جستجو در موجودی…', 'Search inventory…'))}
     ${tab === 1 ? vcenterHierarchyView(allRows, q) : `
@@ -1105,6 +1148,145 @@ function inventoryView() {
         ${canAdminRole() ? `<button class="chip" data-act="openedit" data-key="${key}" data-id="${esc(x.id)}">${t('ویرایش', 'Edit')}</button>
         <button class="chip" data-act="delitem" data-key="${key}" data-id="${esc(x.id)}">${t('حذف', 'Delete')}</button>` : ''}
       </div>`).join('') : empty(t('رکوردی یافت نشد', 'No records found'))}`}`;
+}
+/* ------------------------------------------------------------ Ardakan view
+   Mirrors the Android ArdakanScreen: overview, sections, global search,
+   credential masking. Data comes from ./ardakan-data.json (build artefact). */
+function ardNorm(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\u200c\u200d\u200e\u200f]/g, '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+    .replace(/[\u06f0-\u06f9]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[\u0660-\u0669]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function ardRows(section) {
+  return (section.groups || []).reduce((n, g) => n + (g.rows || []).length, 0);
+}
+function ardMask(value) {
+  return '•'.repeat(Math.min(12, Math.max(4, String(value || '').length)));
+}
+function ardMatches(row, q) {
+  const nq = ardNorm(q);
+  if (!nq) return true;
+  const blob = ardNorm((row || []).join(' '));
+  return nq.split(' ').every(tok => !tok || blob.includes(tok));
+}
+function ardCopyIdx(value) {
+  return state.ardCopy.push(String(value == null ? '' : value)) - 1;
+}
+function ardValue(col, value) {
+  const hidden = col.sensitive && !state.ardReveal;
+  return `<span class="ard-v ${col.mono ? 'mono' : ''} ${hidden ? 'warn' : ''}" style="flex:1;word-break:break-word;cursor:pointer"
+      data-act="ardcopy" data-id="${ardCopyIdx(value)}" title="${esc(t('کپی', 'Copy'))}">${esc(hidden ? ardMask(value) : value)}</span>`;
+}
+function ardRecord(section, row) {
+  const pairs = [];
+  (section.columns || []).forEach((col, i) => {
+    const value = row[i] == null ? '' : String(row[i]);
+    if (value.trim()) pairs.push([col, value]);
+  });
+  if (!pairs.length) return '';
+  const head = pairs[0], rest = pairs.slice(1);
+  const headHidden = head[0].sensitive && !state.ardReveal;
+  return `<div class="glass ard-record">
+    <div class="row" style="align-items:flex-start">
+      <span class="ard-v ${head[0].mono ? 'mono' : ''} ${headHidden ? 'warn' : ''}"
+        style="flex:1;font-weight:600;font-size:13px;word-break:break-word">${esc(headHidden ? ardMask(head[1]) : head[1])}</span>
+      <button class="chip ard-copy" data-act="ardcopy" data-id="${ardCopyIdx(head[1])}" title="${esc(t('کپی', 'Copy'))}">⧉</button>
+    </div>
+    ${rest.map(([col, value]) => `<div class="row" style="align-items:flex-start;margin-top:4px">
+      <span class="ard-k">${esc(t(col.fa, col.en))}</span>${ardValue(col, value)}
+    </div>`).join('')}
+  </div>`;
+}
+function ardOverview(data) {
+  const meta = data.meta || {};
+  return `<div class="glass card">
+    <div class="row" style="align-items:center">
+      <div class="ard-logo">ASCO</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:16px">${esc(t(meta.site || '', meta.siteEn || meta.site || ''))}</div>
+        <div class="mono dim" style="font-size:11px">${esc(meta.domain || '')}</div>
+      </div>
+      <div style="text-align:end">
+        <div class="ok" style="font-size:22px;font-weight:700">${num(data.totalRows || 0)}</div>
+        <div class="dim" style="font-size:10px">${t('رکورد', 'records')}</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;align-items:flex-start">
+      <span class="warn" style="font-size:11px;line-height:1.7">🔒 ${t('این آرشیو فقط برای سازنده قابل مشاهده است و در ابر همگام نمی‌شود.', 'This archive is visible to the Creator only and is never synced.')}</span>
+    </div>
+  </div>
+  <div class="ard-grid">${(data.sections || []).map(s => `<div class="glass ard-tile" data-act="ardsection" data-id="${esc(s.id)}">
+    <div class="primary" style="font-size:19px;font-weight:700">${num(ardRows(s))}</div>
+    <div class="dim" style="font-size:11px;line-height:1.5">${esc(t(s.fa, s.en))}</div>
+  </div>`).join('')}</div>
+  <div class="glass card"><h3 class="primary">${t('شناسنامه شبکه', 'Network identity')}</h3>
+    ${(data.profile || []).map(f => `<div class="row" style="margin-top:6px;align-items:flex-start">
+      <span class="ard-k">${esc(t(f.fa, f.en))}</span>
+      <span class="mono" style="flex:1;font-size:12px;word-break:break-word">${esc(f.value)}</span>
+    </div>`).join('')}</div>`;
+}
+function ardSectionView(section) {
+  const note = t(section.noteFa, section.noteEn);
+  const groups = (section.groups || []).map(g => {
+    const head = (section.groups || []).length > 1
+      ? `<div class="ard-group"><span class="primary">•</span> ${esc(t(g.fa, g.en))}
+          <span class="dim">(${num((g.rows || []).length)})</span></div>`
+      : '';
+    return head + (g.rows || []).map(r => ardRecord(section, r)).join('');
+  }).join('');
+  return `<div class="row" style="align-items:center;margin-bottom:6px">
+      <span style="flex:1;font-weight:700;font-size:14px">${esc(t(section.fa, section.en))}</span>
+      <span class="dim" style="font-size:11px">${num(ardRows(section))} ${t('رکورد', 'rows')}</span>
+    </div>
+    ${note ? `<div class="glass ard-note">${esc(note)}</div>` : ''}
+    ${groups || empty(t('رکوردی یافت نشد', 'No records'))}`;
+}
+function ardSearchView(data, q) {
+  const hits = [];
+  const limit = 300;
+  outer:
+  for (const section of data.sections || []) {
+    for (const group of section.groups || []) {
+      for (const row of group.rows || []) {
+        if (ardMatches(row, q)) {
+          hits.push([section, row]);
+          if (hits.length >= limit) break outer;
+        }
+      }
+    }
+  }
+  if (!hits.length) return empty(t(`نتیجه‌ای برای «${q}» پیدا نشد`, `No results for “${q}”`));
+  return `<div class="dim" style="font-size:11px;margin-bottom:8px">${num(hits.length)} ${t('نتیجه در همه بخش‌ها', 'results across all sections')}</div>`
+    + hits.map(([section, row]) => `<div class="ard-hit-label primary">${esc(t(section.fa, section.en))}</div>${ardRecord(section, row)}`).join('');
+}
+function ardakanView() {
+  if (!isCreator()) return creatorDenied();
+  state.ardCopy = [];
+  const data = state.ardakan;
+  if (!data) {
+    loadArdakan().then(render);
+    return `<div class="glass card panel">
+      <h2>🏭 ${t('در حال خواندن آرشیو مجتمع…', 'Loading the complex archive…')}</h2>
+      <div class="muted">${t('داده‌ها از فایل‌های اکسل کارخانه استخراج شده‌اند.', 'The data was extracted from the factory spreadsheets.')}</div>
+    </div>`;
+  }
+  const q = state.q.ardakan || '';
+  const section = (data.sections || []).find(s => s.id === state.ardakanSection) || null;
+  return `<div class="row" style="gap:8px;align-items:center">
+      <div style="flex:1;min-width:0"><input class="field" data-input="ardakan" value="${esc(q)}"
+        placeholder="${esc(t('جستجوی IP، نام دستگاه، محل، داخلی…', 'Search IP, device, location, extension…'))}"></div>
+      <button class="chip ${state.ardReveal ? 'active' : ''}" data-act="ardreveal">${state.ardReveal ? '👁' : '🔒'} ${t('رمزها', 'Secrets')}</button>
+    </div>
+    <div class="chips" style="margin-top:8px">
+      <button class="chip ${!q && !section ? 'active' : ''}" data-act="ardhome">${t('نمای کلی', 'Overview')}</button>
+      ${(data.sections || []).map(s => `<button class="chip ${!q && section && section.id === s.id ? 'active' : ''}"
+        data-act="ardsection" data-id="${esc(s.id)}">${esc(t(s.fa, s.en))} • ${num(ardRows(s))}</button>`).join('')}
+    </div>
+    ${q ? ardSearchView(data, q) : section ? ardSectionView(section) : ardOverview(data)}`;
 }
 function phoneView() {
   const q = state.q.phone || '';
@@ -1718,7 +1900,7 @@ function creatorAccessPanel() {
       </div>
       <div class="hr"></div>
       <h3>${t('صفحههای اپ (نامهای AppScreen اندروید)', 'App screens (Android AppScreen names)')}</h3>
-      <div class="perm-grid">${APP_SCREENS.map(([id, fa, en]) => {
+      <div class="perm-grid">${APP_SCREENS.filter(([id]) => !CREATOR_ONLY_SCREENS.includes(id)).map(([id, fa, en]) => {
         const on = draft.selected.has(id);
         return `<button class="perm-item ${on ? 'on' : ''}" data-act="accessToggle" data-id="${id}">
           <span>${on ? '☑' : '☐'}</span><span class="mono">${id}</span><span class="dim">${t(fa, en)}</span></button>`;
@@ -1943,7 +2125,9 @@ function creatorSaveAccess() {
   const u = allUsers().find(x => x.username === state.creatorAccessUser);
   const draft = state.creatorAccess;
   if (!u || !draft || isCreatorUser(u)) { playSound('deny'); return; }
-  const value = draft.mode === 'inherit' ? null : draft.mode === 'none' ? '' : [...(draft.selected || [])].join(',');
+  const value = draft.mode === 'inherit' ? null
+    : draft.mode === 'none' ? ''
+    : [...(draft.selected || [])].filter(x => !CREATOR_ONLY_SCREENS.includes(x)).join(',');
   const item = { ...u, allowedScreens: value, updatedAt: Date.now() };
   writeCollection('users', 'upsert', item, u.id || u.username);
   logAudit('access_change', u.username, value === null ? 'inherit' : (value || 'none'));
@@ -1954,6 +2138,7 @@ function render(preserveScroll = false) {
   applyTheme();
   if (!state.user) { loginView(); return; }
   if (state.screen === 'creator' && !isCreator()) state.screen = 'dashboard';
+  if (state.screen === 'ardakan' && !isCreator()) state.screen = 'dashboard';
   appView();
   if (!preserveScroll) window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -2077,7 +2262,7 @@ document.addEventListener('click', async e => {
       writeCollection(el.dataset.key, 'delete', {}, id);
       break;
     case 'go':
-      if (!screenAllowed(id) || (id === 'creator' && !isCreator())) {
+      if (!screenAllowed(id) || (!isCreator() && CREATOR_ONLY_SCREENS.includes(WEB_SCREEN_APP[id]))) {
         playSound('deny');
         toast(t('دسترسی به این قسمت برای شما فعال نیست', 'This section is not enabled for your account'));
         return;
@@ -2090,7 +2275,25 @@ document.addEventListener('click', async e => {
         state.itcommand = null; state.itscript = null; state.ittool = null; state.itq = '';
         await loadItAcademy();
       }
+      if (id === 'ardakan') {
+        state.ardakanSection = null; state.q.ardakan = '';
+        await loadArdakan();
+      }
       render(); break;
+    case 'ardhome':
+      state.ardakanSection = null; state.q.ardakan = '';
+      playSound('click'); render(); break;
+    case 'ardsection':
+      if (!isCreator()) { playSound('deny'); return; }
+      state.ardakanSection = id; state.q.ardakan = '';
+      playSound('click'); render(); break;
+    case 'ardreveal':
+      state.ardReveal = !state.ardReveal;
+      playSound('select'); render(); break;
+    case 'ardcopy':
+      if (id === undefined) return;
+      copyText(state.ardCopy[+id] || '');
+      playSound('select'); break;
     case 'itlib':
       state.itq = ''; state.itroute = id; render(); break;
     case 'itcat':
